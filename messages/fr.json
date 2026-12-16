@@ -271,7 +271,8 @@
     "resetButton": "Réinitialiser",
     "resetConfirm": "Cela efface tous vos revenus, dépenses, objectifs et catégories personnalisées, et réinitialise vos paramètres par défaut. Continuer ?",
     "resetSuccess": "Compte réinitialisé aux valeurs par défaut.",
-    "resetError": "Impossible de réinitialiser votre compte. Veuillez réessayer."
+    "resetError": "Impossible de réinitialiser votre compte. Veuillez réessayer.",
+    "demoNotEmpty": "Les données de démo ne peuvent être chargées que dans un compte vide. Vos données existantes ne sont jamais remplacées."
   },
   "login": {
     "title": "Bon retour",

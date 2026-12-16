@@ -271,7 +271,8 @@
     "resetButton": "Reset to defaults",
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
-    "resetError": "Could not reset your account. Please try again."
+    "resetError": "Could not reset your account. Please try again.",
+    "demoNotEmpty": "Amakuru y'akarorero ashobora gushirwa gusa kuri konti itarimwo ikintu. Amakuru yawe asanzwe ntasubirizwa."
   },
   "login": {
     "title": "Welcome back",

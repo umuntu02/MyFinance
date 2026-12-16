@@ -271,7 +271,8 @@
     "resetButton": "Reset to defaults",
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
-    "resetError": "Could not reset your account. Please try again."
+    "resetError": "Could not reset your account. Please try again.",
+    "demoNotEmpty": "डेमो डेटा केवल खाली खाते में लोड किया जा सकता है। आपका मौजूदा डेटा कभी नहीं बदला जाता।"
   },
   "login": {
     "title": "Welcome back",

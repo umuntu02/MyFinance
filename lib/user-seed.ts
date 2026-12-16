@@ -127,15 +127,21 @@ export async function resetUserToDefaults(userId: string) {
 
 /**
  * Inject the lib/seed.ts demo dataset (incomes, expenses, savings goals) for the
- * current user. Existing financial records for that user are cleared first so the
- * action is idempotent (re-clicking re-loads a clean demo set).
+ * current user — ONLY when the account holds no financial record yet.
+ *
+ * This used to wipe the user's incomes/expenses/goals before seeding, so a
+ * single click on "Load demo data" destroyed real data. It now refuses (returns
+ * false) as soon as one record exists, and never deletes anything.
  */
-export async function loadDemoDataForUser(userId: string) {
-  await prisma.$transaction([
-    prisma.income.deleteMany({ where: { userId } }),
-    prisma.expense.deleteMany({ where: { userId } }),
-    prisma.savingsGoal.deleteMany({ where: { userId } }),
-    prisma.income.createMany({
+export async function loadDemoDataForUser(userId: string): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const existing =
+      (await tx.income.count({ where: { userId } })) +
+      (await tx.expense.count({ where: { userId } })) +
+      (await tx.savingsGoal.count({ where: { userId } }));
+    if (existing > 0) return false;
+
+    await tx.income.createMany({
       data: SEED_INCOMES.map((i) => ({
         userId,
         date: new Date(i.date),
@@ -144,8 +150,8 @@ export async function loadDemoDataForUser(userId: string) {
         amount: i.amount,
         notes: i.notes ?? null,
       })),
-    }),
-    prisma.expense.createMany({
+    });
+    await tx.expense.createMany({
       data: SEED_EXPENSES.map((e) => ({
         userId,
         date: new Date(e.date),
@@ -154,8 +160,8 @@ export async function loadDemoDataForUser(userId: string) {
         amount: e.amount,
         status: e.status,
       })),
-    }),
-    prisma.savingsGoal.createMany({
+    });
+    await tx.savingsGoal.createMany({
       data: SEED_GOALS.map((g) => ({
         userId,
         name: g.name,
@@ -164,6 +170,7 @@ export async function loadDemoDataForUser(userId: string) {
         target: g.target,
         targetDate: new Date(g.targetDate),
       })),
-    }),
-  ]);
+    });
+    return true;
+  });
 }

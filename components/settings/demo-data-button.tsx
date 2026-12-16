@@ -8,11 +8,16 @@ import { Button } from "@/components/ui/button";
 import { loadDemoDataAction } from "@/app/(app)/settings/actions";
 import { useFinanceStore } from "@/store/useFinanceStore";
 
-type Status = "idle" | "done" | "error";
+type Status = "idle" | "done" | "error" | "notEmpty";
 
 export function DemoDataButton() {
   const t = useTranslations("settings");
   const hydrate = useFinanceStore((s) => s.hydrate);
+  // Demo data is only offered on an empty account: it must never sit next to
+  // (or replace) real records. The server enforces the same rule.
+  const hasData = useFinanceStore(
+    (s) => s.incomes.length + s.expenses.length + s.savingsGoals.length > 0,
+  );
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState<Status>("idle");
 
@@ -25,7 +30,7 @@ export function DemoDataButton() {
         hydrate(res.data);
         setStatus("done");
       } else {
-        setStatus("error");
+        setStatus(res.reason === "NOT_EMPTY" ? "notEmpty" : "error");
       }
     });
   }
@@ -34,7 +39,7 @@ export function DemoDataButton() {
     <div className="flex flex-col gap-3">
       <Button
         onClick={onClick}
-        disabled={isPending}
+        disabled={isPending || hasData}
         variant="outline"
         size="lg"
         className="h-9 w-full sm:w-auto"
@@ -52,6 +57,9 @@ export function DemoDataButton() {
           <CheckCircle2 className="h-4 w-4" />
           {t("demoLoaded")}
         </p>
+      )}
+      {(hasData || status === "notEmpty") && status !== "done" && (
+        <p className="text-sm text-muted-foreground">{t("demoNotEmpty")}</p>
       )}
       {status === "error" && (
         <p className="text-sm text-destructive">{t("demoError")}</p>

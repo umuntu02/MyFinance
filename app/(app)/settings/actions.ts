@@ -11,13 +11,16 @@ import type { FinanceSnapshot } from "@/store/useFinanceStore";
 // Auth is re-checked here (never trust the client) before touching the DB.
 // Returns the fresh snapshot so the client can re-hydrate the Zustand cache
 // without a full page reload.
+// Refused (reason "NOT_EMPTY") when the account already holds data: demo data
+// is only ever added to an empty account and never replaces real records.
 export async function loadDemoDataAction(): Promise<
-  { ok: true; data: FinanceSnapshot } | { ok: false }
+  { ok: true; data: FinanceSnapshot } | { ok: false; reason?: "NOT_EMPTY" }
 > {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false };
 
-  await loadDemoDataForUser(session.user.id);
+  const loaded = await loadDemoDataForUser(session.user.id);
+  if (!loaded) return { ok: false, reason: "NOT_EMPTY" };
   const data = await getUserData();
   return { ok: true, data };
 }
