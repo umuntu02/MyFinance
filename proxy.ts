@@ -29,6 +29,7 @@ export const config = {
     "/dashboard/:path*",
     "/income/:path*",
     "/expenses/:path*",
+    "/import/:path*",
     "/savings-goals/:path*",
     "/monthly-report/:path*",
     "/categories/:path*",
