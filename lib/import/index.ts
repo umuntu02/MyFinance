@@ -13,7 +13,7 @@ export type {
 
 export { BLOCKING_ISSUES } from "./types";
 export { MAX_IMPORT_ROWS, MAX_IMPORT_FILE_BYTES } from "./limits";
-export { readSpreadsheet } from "./parse-file";
+export { readSpreadsheet, parseSpreadsheet, decodeText } from "./parse-file";
 export { detectHeaderRow, extractTable, buildHeaders } from "./header-detect";
 export { suggestMapping, emptyMapping, reconcileMapping } from "./column-suggest";
 export { detectDateFormat, parseDate } from "./date";
