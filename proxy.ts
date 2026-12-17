@@ -37,6 +37,8 @@ export const config = {
     "/transfers/:path*",
     "/accounts/:path*",
     "/forecast/:path*",
+    "/tontines/:path*",
+    "/couple/:path*",
     "/settings/:path*",
   ],
 };

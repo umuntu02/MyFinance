@@ -27,6 +27,8 @@ import {
   Wand2,
   Landmark,
   CalendarClock,
+  Users,
+  Heart,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -74,6 +76,13 @@ export function AppSidebar() {
         },
         { title: tn("categories"), href: "/categories", icon: Tag },
         { title: tn("rules"), href: "/rules", icon: Wand2 },
+      ],
+    },
+    {
+      label: t("sharing"),
+      items: [
+        { title: tn("tontines"), href: "/tontines", icon: Users },
+        { title: tn("couple"), href: "/couple", icon: Heart },
       ],
     },
     {

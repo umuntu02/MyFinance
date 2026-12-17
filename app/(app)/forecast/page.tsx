@@ -9,7 +9,8 @@ import { useFinanceStore } from "@/store/useFinanceStore";
 import { decideRecurring, removeRecurring } from "@/app/actions/recurring";
 import { buildForecast } from "@/lib/forecast";
 import { findRecurringCandidates, type RecurringCandidate } from "@/lib/recurring";
-import { localToday } from "@/lib/dates";
+import { addDays, localToday } from "@/lib/dates";
+import { tontineForecastItems } from "@/lib/tontine";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { SectionCard } from "@/components/shared/section-card";
@@ -32,9 +33,11 @@ export default function ForecastPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
   const recurrings = useFinanceStore((s) => s.recurrings);
+  const tontines = useFinanceStore((s) => s.tontines);
   const upsertRecurring = useFinanceStore((s) => s.upsertRecurring);
   const t = useTranslations("forecast");
   const tc = useTranslations("common");
+  const tt = useTranslations("tontines");
   const fmt = useFormat();
   const catLabel = useCategoryLabel();
 
@@ -43,8 +46,13 @@ export default function ForecastPage() {
 
   const today = useMemo(() => localToday(), []);
   const forecast = useMemo(
-    () => buildForecast({ today, accounts, incomes, expenses, recurrings }),
-    [today, accounts, incomes, expenses, recurrings],
+    () =>
+      buildForecast({
+        today, accounts, incomes, expenses, recurrings,
+        // Phase 4: unpaid tontine rounds and the pot to come (cut at the horizon).
+        extra: tontineForecastItems(tontines, today, addDays(today, 400)),
+      }),
+    [today, accounts, incomes, expenses, recurrings, tontines],
   );
   const candidates = useMemo(
     () => findRecurringCandidates(incomes, expenses, recurrings, today),
@@ -87,7 +95,9 @@ export default function ForecastPage() {
 
   const freq = (f: "weekly" | "monthly") => t(f === "weekly" ? "weekly" : "monthly");
   const sourceLabel = (it: ForecastItem) =>
-    it.late ? t("late") : it.source === "pending" ? t("pending") : it.source === "tontine" ? t("tontine") : t("recurring");
+    it.source === "tontine"
+      ? it.late ? `${t("tontine")} · ${tt("roundLate")}` : t("tontine")
+      : it.late ? t("late") : it.source === "pending" ? t("pending") : t("recurring");
 
   return (
     <>

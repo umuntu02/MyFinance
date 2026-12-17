@@ -43,6 +43,8 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   "/transfers": "transfers",
   "/accounts": "accounts",
   "/forecast": "forecast",
+  "/tontines": "tontines",
+  "/couple": "couple",
   "/settings": "settings",
 };
 

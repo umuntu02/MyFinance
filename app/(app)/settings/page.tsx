@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DemoDataButton } from "@/components/settings/demo-data-button";
 import { BackupRestore } from "@/components/settings/backup-restore";
+import { CoupleManager } from "@/components/couple/couple-manager";
 import type { Currency, Language } from "@/types";
 
 const LANGUAGES: { code: Language; label: string }[] = [
@@ -197,6 +198,11 @@ export default function SettingsPage() {
             <DemoDataButton />
           </div>
         </SectionCard>
+
+        {/* Couple space (phase 4): invite, answer, change what I share */}
+        <div className="lg:col-span-2">
+          <CoupleManager />
+        </div>
 
         {/* Backup & Restore — full width */}
         <div className="lg:col-span-2">

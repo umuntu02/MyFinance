@@ -38,6 +38,8 @@ export default function SavingsGoalsPage() {
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addGoal = useFinanceStore((s) => s.addGoal);
   const updateGoalCache = useFinanceStore((s) => s.updateGoal);
+  // Phase 4: a goal can be shown to the partner once the couple space is set up.
+  const coupleLinked = useFinanceStore((s) => s.couple.link?.status === "accepted");
   const t  = useTranslations("savingsGoals");
   const tc = useTranslations("common");
   const fmt = useFormat();
@@ -64,7 +66,7 @@ export default function SavingsGoalsPage() {
   function openEdit(goal: SavingsGoal) {
     setEditing(goal);
     setError(false);
-    setForm({ name: goal.name, icon: goal.icon, saved: goal.saved, target: goal.target, targetDate: goal.targetDate });
+    setForm({ name: goal.name, icon: goal.icon, saved: goal.saved, target: goal.target, targetDate: goal.targetDate, shared: goal.shared ?? false });
     setDialogOpen(true);
   }
 
@@ -74,10 +76,10 @@ export default function SavingsGoalsPage() {
     setError(false);
     try {
       if (editing) {
-        const updated = await updateGoalAction(editing.id, form);
-        updateGoalCache(editing.id, updated);
+        const updated = await updateGoalAction(editing.id, { ...form, shared: coupleLinked ? Boolean(form.shared) : undefined });
+        updateGoalCache(editing.id, { ...updated, shared: updated.shared });
       } else {
-        const created = await createGoalAction(form);
+        const created = await createGoalAction({ ...form, shared: coupleLinked ? Boolean(form.shared) : undefined });
         addGoal(created);
       }
       setDialogOpen(false);
@@ -266,6 +268,12 @@ export default function SavingsGoalsPage() {
               {GOAL_ICONS.map((ic) => <option key={ic} value={ic}>{ic}</option>)}
             </select>
           </div>
+          {coupleLinked && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 cursor-pointer accent-primary" checked={Boolean(form.shared)} onChange={(e) => setForm((f) => ({ ...f, shared: e.target.checked }))} />
+              {tc("sharedWithPartner")}
+            </label>
+          )}
           {error && <p className="text-sm text-destructive">{tc("errorGeneric")}</p>}
         </div>
       </AddEditDialog>

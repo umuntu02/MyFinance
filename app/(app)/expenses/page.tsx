@@ -55,6 +55,7 @@ function emptyForm(): Omit<Expense, "id"> {
 }
 
 export default function ExpensesPage() {
+  const coupleLinked = useFinanceStore((s) => s.couple.link?.status === "accepted");
   const expenses = useFinanceStore((s) => s.expenses);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const prefs = useFinanceStore((s) => s.prefs);
@@ -109,7 +110,7 @@ export default function ExpensesPage() {
   const openEdit = useCallback((row: Expense) => {
     setEditing(row);
     setError(false);
-    setForm({ date: row.date, description: row.description, category: row.category, amount: row.amount, status: row.status , accountId: row.accountId ?? "" });
+    setForm({ date: row.date, description: row.description, category: row.category, amount: row.amount, status: row.status , accountId: row.accountId ?? "", sharedPercent: row.sharedPercent });
     setDialogOpen(true);
   }, [setEditing, setError, setForm, setDialogOpen]);
 
@@ -134,11 +135,13 @@ export default function ExpensesPage() {
       status: form.status,
       // Only sent when the user can choose (undefined = unchanged).
       accountId: useFinanceStore.getState().bankAccounts.length > 1 ? form.accountId || null : undefined,
+      // Phase 4: shared charge, only offered once the couple space is set up.
+      sharedPercent: coupleLinked ? (form.sharedPercent ?? null) : undefined,
     };
     try {
       if (editing) {
         const updated = await updateExpenseAction(editing.id, payload);
-        updateExpenseCache(editing.id, { ...updated, accountId: updated.accountId });
+        updateExpenseCache(editing.id, { ...updated, accountId: updated.accountId, sharedPercent: updated.sharedPercent });
         // Learn from the correction: next time this label gets this category.
         if (updated.category !== editing.category) learnCategory(updated.description, updated.category);
       } else {
@@ -391,6 +394,33 @@ export default function ExpensesPage() {
               </select>
             </div>
           </div>
+          {coupleLinked && (
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 cursor-pointer accent-primary"
+                  checked={form.sharedPercent != null}
+                  onChange={(e) => setForm((f) => ({ ...f, sharedPercent: e.target.checked ? 50 : undefined }))}
+                />
+                {tc("sharedCharge")}
+              </label>
+              {form.sharedPercent != null && (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {tc("myShare")}
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    className="h-8 w-20"
+                    value={form.sharedPercent}
+                    onChange={(e) => setForm((f) => ({ ...f, sharedPercent: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) }))}
+                  />
+                  %
+                </label>
+              )}
+            </div>
+          )}
           <AccountSelect value={form.accountId ?? ""} onChange={(v) => setForm((f) => ({ ...f, accountId: v }))} />
           {error && <p className="text-sm text-destructive">{tc("errorGeneric")}</p>}
         </div>
