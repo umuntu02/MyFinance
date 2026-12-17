@@ -56,7 +56,21 @@
     "next": "Siguiente",
     "pageOf": "Página {page} de {count}",
     "rangeOf": "{from}–{to} de {total}",
-    "viewAll": "Ver todo"
+    "viewAll": "Ver todo",
+    "internalTransfer": "Transferencia interna",
+    "internalTransferHint": "Dinero movido entre tus propias cuentas: se muestra, pero no cuenta en los totales.",
+    "selected": "{count, plural, one {# seleccionada} other {# seleccionadas}}",
+    "selectRow": "Seleccionar esta línea",
+    "selectPage": "Seleccionar todas las líneas de la página",
+    "changeCategory": "Cambiar la categoría",
+    "apply": "Aplicar",
+    "clearSelection": "Deseleccionar todo",
+    "bulkDeleteTitle": "¿Eliminar {count, plural, one {# operación} other {# operaciones}}?",
+    "bulkCategoryTitle": "¿Cambiar la categoría de {count, plural, one {# operación} other {# operaciones}}?",
+    "bulkCategoryTo": "Nueva categoría: {category}",
+    "bulkDeletedToast": "{count, plural, one {# operación eliminada} other {# operaciones eliminadas}}",
+    "bulkUpdatedToast": "{count, plural, one {# operación movida} other {# operaciones movidas}} a {category}",
+    "bulkFailed": "No se pudo guardar el cambio y se ha deshecho."
   },
   "sidebar": {
     "overview": "RESUMEN",
@@ -76,7 +90,9 @@
     "categories": "Categorías",
     "settings": "Configuración",
     "myFinance": "Mis Finanzas",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Reglas",
+    "transfers": "Transferencias internas"
   },
   "nav": {
     "dashboard": "Panel de control",
@@ -86,7 +102,9 @@
     "monthlyReport": "Informe mensual",
     "categories": "Categorías",
     "settings": "Configuración",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Reglas",
+    "transfers": "Transferencias internas"
   },
   "dashboard": {
     "title": "Panel de control",
@@ -448,5 +466,40 @@
     "insurance": "Seguros",
     "bankFees": "Comisiones bancarias",
     "savings": "Ahorro"
+  },
+  "rules": {
+    "title": "Reglas de categorización",
+    "subtitle": "Cómo reciben su categoría las operaciones importadas",
+    "yourRules": "Tus reglas",
+    "addRule": "Añadir una regla",
+    "priorityNote": "Tus reglas van primero. Se añade una regla automáticamente cada vez que cambias la categoría de una operación (palabra principal del concepto → categoría elegida).",
+    "empty": "Aún no hay reglas. Cambia la categoría de una operación o añade una regla aquí.",
+    "builtInRules": "Reglas integradas",
+    "builtInNote": "Se usan cuando ninguna de tus reglas coincide: comercios habituales. Una palabra clave coincide con palabras completas del concepto.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "addTitle": "Nueva regla",
+    "editTitle": "Editar regla",
+    "dialogDesc": "Las operaciones cuyo concepto contiene esta palabra clave reciben esta categoría al importar.",
+    "keyword": "Palabra clave",
+    "keywordPlaceholder": "p. ej. carrefour",
+    "keywordHint": "Una o varias palabras del concepto; se ignoran acentos y mayúsculas.",
+    "type": "Tipo",
+    "typeExpense": "Gasto",
+    "typeIncome": "Ingreso",
+    "deleteTitle": "¿Eliminar esta regla?"
+  },
+  "transfers": {
+    "title": "Transferencias internas",
+    "subtitle": "El dinero movido entre tus propias cuentas no es ni gasto ni ingreso",
+    "proposed": "Por revisar ({count})",
+    "howDetected": "Propuestas: un gasto y un ingreso del mismo importe, con {days} días de diferencia como máximo y un concepto de transferencia (o el mismo día).",
+    "noneProposed": "Nada por revisar.",
+    "confirm": "Transferencia interna",
+    "dismiss": "No lo es",
+    "confirmed": "Confirmadas ({count})",
+    "confirmedNote": "Ambas operaciones siguen en tus listas pero quedan fuera de todos los totales. No se elimina nada.",
+    "noneConfirmed": "Aún no hay transferencias confirmadas.",
+    "unconfirm": "Volver a contar"
   }
 }

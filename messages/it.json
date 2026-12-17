@@ -56,7 +56,21 @@
     "next": "Successiva",
     "pageOf": "Pagina {page} di {count}",
     "rangeOf": "{from}–{to} di {total}",
-    "viewAll": "Vedi tutto"
+    "viewAll": "Vedi tutto",
+    "internalTransfer": "Trasferimento interno",
+    "internalTransferHint": "Denaro spostato tra i tuoi conti: mostrato, ma escluso dai totali.",
+    "selected": "{count, plural, one {# selezionata} other {# selezionate}}",
+    "selectRow": "Seleziona questa riga",
+    "selectPage": "Seleziona tutte le righe della pagina",
+    "changeCategory": "Cambia categoria",
+    "apply": "Applica",
+    "clearSelection": "Deseleziona tutto",
+    "bulkDeleteTitle": "Eliminare {count, plural, one {# operazione} other {# operazioni}}?",
+    "bulkCategoryTitle": "Cambiare la categoria di {count, plural, one {# operazione} other {# operazioni}}?",
+    "bulkCategoryTo": "Nuova categoria: {category}",
+    "bulkDeletedToast": "{count, plural, one {# operazione eliminata} other {# operazioni eliminate}}",
+    "bulkUpdatedToast": "{count, plural, one {# operazione spostata} other {# operazioni spostate}} in {category}",
+    "bulkFailed": "Impossibile salvare la modifica: è stata annullata."
   },
   "sidebar": {
     "overview": "PANORAMICA",
@@ -76,7 +90,9 @@
     "categories": "Categorie",
     "settings": "Impostazioni",
     "myFinance": "Le Mie Finanze",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Regole",
+    "transfers": "Trasferimenti interni"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -86,7 +102,9 @@
     "monthlyReport": "Report Mensile",
     "categories": "Categorie",
     "settings": "Impostazioni",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Regole",
+    "transfers": "Trasferimenti interni"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -448,5 +466,40 @@
     "insurance": "Assicurazioni",
     "bankFees": "Spese bancarie",
     "savings": "Risparmio"
+  },
+  "rules": {
+    "title": "Regole di categorizzazione",
+    "subtitle": "Come le operazioni importate ricevono la categoria",
+    "yourRules": "Le tue regole",
+    "addRule": "Aggiungi una regola",
+    "priorityNote": "Le tue regole hanno la precedenza. Una regola viene aggiunta automaticamente ogni volta che cambi la categoria di un'operazione (parola principale della descrizione → categoria scelta).",
+    "empty": "Ancora nessuna regola. Cambia la categoria di un'operazione o aggiungi una regola qui.",
+    "builtInRules": "Regole integrate",
+    "builtInNote": "Usate quando nessuna delle tue regole corrisponde: esercenti comuni. Una parola chiave corrisponde a parole intere della descrizione.",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "addTitle": "Nuova regola",
+    "editTitle": "Modifica regola",
+    "dialogDesc": "Le operazioni la cui descrizione contiene questa parola chiave ricevono questa categoria all'importazione.",
+    "keyword": "Parola chiave",
+    "keywordPlaceholder": "es. carrefour",
+    "keywordHint": "Una o più parole della descrizione; accenti e maiuscole sono ignorati.",
+    "type": "Tipo",
+    "typeExpense": "Spesa",
+    "typeIncome": "Entrata",
+    "deleteTitle": "Eliminare questa regola?"
+  },
+  "transfers": {
+    "title": "Trasferimenti interni",
+    "subtitle": "Il denaro spostato tra i tuoi conti non è né spesa né entrata",
+    "proposed": "Da verificare ({count})",
+    "howDetected": "Proposti: una spesa e un'entrata dello stesso importo, al massimo a {days} giorni di distanza, con una descrizione da bonifico (o nello stesso giorno).",
+    "noneProposed": "Niente da verificare.",
+    "confirm": "Trasferimento interno",
+    "dismiss": "Non lo è",
+    "confirmed": "Confermati ({count})",
+    "confirmedNote": "Entrambe le operazioni restano negli elenchi ma sono escluse da tutti i totali. Nulla viene eliminato.",
+    "noneConfirmed": "Ancora nessun trasferimento confermato.",
+    "unconfirm": "Conta di nuovo"
   }
 }

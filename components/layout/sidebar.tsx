@@ -23,6 +23,8 @@ import {
   TrendingDown,
   TrendingUp,
   Upload,
+  ArrowRightLeft,
+  Wand2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -54,6 +56,7 @@ export function AppSidebar() {
         { title: tn("income"), href: "/income", icon: TrendingUp },
         { title: tn("expenses"), href: "/expenses", icon: TrendingDown },
         { title: tn("import"), href: "/import", icon: Upload },
+        { title: tn("transfers"), href: "/transfers", icon: ArrowRightLeft },
       ],
     },
     {
@@ -66,6 +69,7 @@ export function AppSidebar() {
           icon: BarChart3,
         },
         { title: tn("categories"), href: "/categories", icon: Tag },
+        { title: tn("rules"), href: "/rules", icon: Wand2 },
       ],
     },
     {

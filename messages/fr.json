@@ -56,7 +56,21 @@
     "next": "Suivant",
     "pageOf": "Page {page} sur {count}",
     "rangeOf": "{from}–{to} sur {total}",
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "internalTransfer": "Virement interne",
+    "internalTransferHint": "Argent déplacé entre vos propres comptes : affiché, mais exclu des totaux.",
+    "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
+    "selectRow": "Sélectionner cette ligne",
+    "selectPage": "Sélectionner toutes les lignes de la page",
+    "changeCategory": "Changer la catégorie",
+    "apply": "Appliquer",
+    "clearSelection": "Tout désélectionner",
+    "bulkDeleteTitle": "Supprimer {count, plural, one {# opération} other {# opérations}} ?",
+    "bulkCategoryTitle": "Changer la catégorie de {count, plural, one {# opération} other {# opérations}} ?",
+    "bulkCategoryTo": "Nouvelle catégorie : {category}",
+    "bulkDeletedToast": "{count, plural, one {# opération supprimée} other {# opérations supprimées}}",
+    "bulkUpdatedToast": "{count, plural, one {# opération déplacée} other {# opérations déplacées}} vers {category}",
+    "bulkFailed": "La modification n'a pas pu être enregistrée et a été annulée."
   },
   "sidebar": {
     "overview": "APERÇU",
@@ -76,7 +90,9 @@
     "categories": "Catégories",
     "settings": "Paramètres",
     "myFinance": "MyFinance",
-    "import": "Importer"
+    "import": "Importer",
+    "rules": "Règles",
+    "transfers": "Virements internes"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -86,7 +102,9 @@
     "monthlyReport": "Rapport mensuel",
     "categories": "Catégories",
     "settings": "Paramètres",
-    "import": "Importer"
+    "import": "Importer",
+    "rules": "Règles",
+    "transfers": "Virements internes"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -448,5 +466,40 @@
     "insurance": "Assurances",
     "bankFees": "Frais bancaires",
     "savings": "Épargne"
+  },
+  "rules": {
+    "title": "Règles de catégorisation",
+    "subtitle": "Comment les opérations importées reçoivent leur catégorie",
+    "yourRules": "Vos règles",
+    "addRule": "Ajouter une règle",
+    "priorityNote": "Vos règles passent en premier. Une règle est ajoutée automatiquement chaque fois que vous changez la catégorie d'une opération (mot principal du libellé → catégorie choisie).",
+    "empty": "Aucune règle pour l'instant. Changez la catégorie d'une opération, ou ajoutez une règle ici.",
+    "builtInRules": "Règles intégrées",
+    "builtInNote": "Utilisées quand aucune de vos règles ne correspond : commerçants courants (Carrefour, SNCF, Free Mobile…). Un mot-clé correspond à des mots entiers du libellé.",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "addTitle": "Nouvelle règle",
+    "editTitle": "Modifier la règle",
+    "dialogDesc": "Les opérations dont le libellé contient ce mot-clé reçoivent cette catégorie à l'import.",
+    "keyword": "Mot-clé",
+    "keywordPlaceholder": "ex. carrefour",
+    "keywordHint": "Un ou plusieurs mots du libellé ; accents et majuscules sont ignorés.",
+    "type": "Type",
+    "typeExpense": "Dépense",
+    "typeIncome": "Revenu",
+    "deleteTitle": "Supprimer cette règle ?"
+  },
+  "transfers": {
+    "title": "Virements internes",
+    "subtitle": "L'argent déplacé entre vos propres comptes n'est ni une dépense ni un revenu",
+    "proposed": "À valider ({count})",
+    "howDetected": "Proposés : une dépense et un revenu du même montant, à {days} jours d'écart au plus, avec un libellé de virement (ou le même jour).",
+    "noneProposed": "Rien à valider.",
+    "confirm": "Virement interne",
+    "dismiss": "Ce n'en est pas un",
+    "confirmed": "Confirmés ({count})",
+    "confirmedNote": "Les deux opérations restent dans vos listes mais sont exclues de tous les totaux. Rien n'est supprimé.",
+    "noneConfirmed": "Aucun virement confirmé pour l'instant.",
+    "unconfirm": "Compter à nouveau"
   }
 }

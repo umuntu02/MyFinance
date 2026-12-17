@@ -25,7 +25,15 @@ import {
   deleteImportProfile as deleteImportProfileAction,
 } from "@/app/actions/import-profiles";
 import { importTransactions } from "@/app/actions/import";
-import type { ImportMapping, ImportProfile } from "@/types";
+import { learnFromCorrections } from "@/app/actions/rules";
+import { createCategorizer } from "@/lib/categorize";
+
+function mergeRules(base: CategoryRule[], learnt: CategoryRule[]): CategoryRule[] {
+  const byId = new Map(base.map((r) => [r.id, r]));
+  for (const r of learnt) byId.set(r.id, r);
+  return [...byId.values()].sort((a, b) => a.keyword.localeCompare(b.keyword));
+}
+import type { CategoryRule, ImportMapping, ImportProfile } from "@/types";
 import { FileDrop } from "./file-drop";
 import { MappingStep } from "./mapping-step";
 import { PreviewStep } from "./preview-step";
@@ -86,6 +94,7 @@ export function ImportWizard() {
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const importProfiles = useFinanceStore((s) => s.importProfiles);
+  const categoryRules = useFinanceStore((s) => s.categoryRules);
   const hydrate = useFinanceStore((s) => s.hydrate);
   const upsertProfileCache = useFinanceStore((s) => s.upsertImportProfile);
 
@@ -177,7 +186,13 @@ export function ImportWizard() {
 
   function goToPreview() {
     if (!table || !mapping) return;
-    const { rows } = buildPreview(table, mapping, existing);
+    // Categories: the user's rules first, then the built-in keywords; only
+    // categories the user still has.
+    const categorize = createCategorizer(categoryRules, {
+      income: incomeCategories.map((c) => c.name),
+      expense: expenseCategories.map((c) => c.name),
+    });
+    const { rows } = buildPreview(table, mapping, existing, categorize);
     setPreviewRows(rows);
     setImportError(null);
     setStep("preview");
@@ -211,6 +226,18 @@ export function ImportWizard() {
     setImportError(null);
     try {
       const fresh = await importTransactions(toImport);
+      // Learn from the categories the user corrected in the preview. Best
+      // effort: the import itself is already saved.
+      const corrections = previewRows
+        .filter((r) => r.included && r.valid && r.type && r.category !== r.suggestedCategory)
+        .map((r) => ({ label: r.description, type: r.type as "income" | "expense", category: r.category }));
+      if (corrections.length > 0) {
+        try {
+          fresh.categoryRules = mergeRules(fresh.categoryRules, await learnFromCorrections(corrections));
+        } catch {
+          // ignore: learning is a convenience
+        }
+      }
       hydrate(fresh);
       setImportedCount(toImport.length);
       setStep("done");

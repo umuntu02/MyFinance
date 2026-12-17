@@ -39,6 +39,8 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   "/savings-goals": "savingsGoals",
   "/monthly-report": "monthlyReport",
   "/categories": "categories",
+  "/rules": "rules",
+  "/transfers": "transfers",
   "/settings": "settings",
 };
 

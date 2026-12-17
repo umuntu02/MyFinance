@@ -56,7 +56,21 @@
     "next": "下一页",
     "pageOf": "第 {page} / {count} 页",
     "rangeOf": "第 {from}–{to} 条，共 {total} 条",
-    "viewAll": "查看全部"
+    "viewAll": "查看全部",
+    "internalTransfer": "内部转账",
+    "internalTransferHint": "在您自己的账户之间转移的资金：会显示，但不计入合计。",
+    "selected": "已选 {count} 条",
+    "selectRow": "选择此行",
+    "selectPage": "选择本页所有行",
+    "changeCategory": "更改类别",
+    "apply": "应用",
+    "clearSelection": "取消全部选择",
+    "bulkDeleteTitle": "删除 {count} 条交易？",
+    "bulkCategoryTitle": "更改 {count} 条交易的类别？",
+    "bulkCategoryTo": "新类别：{category}",
+    "bulkDeletedToast": "已删除 {count} 条交易",
+    "bulkUpdatedToast": "已将 {count} 条交易移至 {category}",
+    "bulkFailed": "无法保存更改，已撤销。"
   },
   "sidebar": {
     "overview": "概览",
@@ -76,7 +90,9 @@
     "categories": "类别",
     "settings": "设置",
     "myFinance": "我的财务",
-    "import": "Import"
+    "import": "Import",
+    "rules": "规则",
+    "transfers": "内部转账"
   },
   "nav": {
     "dashboard": "仪表板",
@@ -86,7 +102,9 @@
     "monthlyReport": "月度报告",
     "categories": "类别",
     "settings": "设置",
-    "import": "Import"
+    "import": "Import",
+    "rules": "规则",
+    "transfers": "内部转账"
   },
   "dashboard": {
     "title": "仪表板",
@@ -448,5 +466,40 @@
     "insurance": "保险",
     "bankFees": "银行费用",
     "savings": "储蓄"
+  },
+  "rules": {
+    "title": "分类规则",
+    "subtitle": "导入的交易如何获得类别",
+    "yourRules": "您的规则",
+    "addRule": "添加规则",
+    "priorityNote": "您的规则优先。每次您更改交易的类别时，都会自动添加一条规则（描述中的主要词 → 所选类别）。",
+    "empty": "还没有规则。更改某笔交易的类别，或在此添加规则。",
+    "builtInRules": "内置规则",
+    "builtInNote": "当您的规则都不匹配时使用：常见商户。关键词按描述中的完整单词匹配。",
+    "show": "显示",
+    "hide": "隐藏",
+    "addTitle": "新规则",
+    "editTitle": "编辑规则",
+    "dialogDesc": "描述中包含此关键词的交易在导入时会获得此类别。",
+    "keyword": "关键词",
+    "keywordPlaceholder": "例如 carrefour",
+    "keywordHint": "描述中的一个或多个词；忽略重音和大小写。",
+    "type": "类型",
+    "typeExpense": "支出",
+    "typeIncome": "收入",
+    "deleteTitle": "删除此规则？"
+  },
+  "transfers": {
+    "title": "内部转账",
+    "subtitle": "在您自己的账户之间转移的资金既不是支出也不是收入",
+    "proposed": "待确认（{count}）",
+    "howDetected": "建议：金额相同的一笔支出和一笔收入，相隔不超过 {days} 天，且描述像转账（或在同一天）。",
+    "noneProposed": "没有待确认的内容。",
+    "confirm": "内部转账",
+    "dismiss": "不是转账",
+    "confirmed": "已确认（{count}）",
+    "confirmedNote": "两笔交易仍在列表中，但不计入任何合计。不会删除任何内容。",
+    "noneConfirmed": "还没有已确认的转账。",
+    "unconfirm": "重新计入"
   }
 }

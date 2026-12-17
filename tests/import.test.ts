@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildPreview, extractTable, detectHeaderRow, parseAmount, parseDate, summarize } from "@/lib/import";
 import type { Cell } from "@/lib/import";
 import type { ImportMapping } from "@/types";
+import { createCategorizer } from "@/lib/categorize";
 
 // All rows below are invented; no real bank data.
 
@@ -178,5 +179,20 @@ describe("import — amount formats", () => {
       ["expense", 10],
       ["income", 20],
     ]);
+  });
+});
+
+describe("import — automatic categories", () => {
+  it("uses the user's rules first, then built-in keywords, and remembers the suggestion", () => {
+    const grid: Cell[][] = [
+      ["Date", "Libellé", "Montant"],
+      ["01/12/2026", "CB CARREFOUR FICTIF", "-10,00"],
+      ["01/12/2026", "CB CRECHE FICTIVE", "-300,00"],
+      ["01/12/2026", "CB INCONNU FICTIF", "-5,00"],
+    ];
+    const categorize = createCategorizer([{ keyword: "creche", category: "Family", type: "expense" }]);
+    const rows = buildPreview(extractTable(grid, 0), mapping, [], categorize).rows;
+    expect(rows.map((r) => r.category)).toEqual(["Food & Dining", "Family", "Other"]);
+    expect(rows.map((r) => r.suggestedCategory)).toEqual(["Food & Dining", "Family", "Other"]);
   });
 });

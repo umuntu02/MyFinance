@@ -52,6 +52,9 @@ export type PreviewRow = {
   type: "income" | "expense" | null;
   description: string;
   category: string;
+  /** Category proposed automatically (bank column, keyword rule or "Other"):
+   *  when the user picks another one, that correction is learnt. */
+  suggestedCategory: string;
   duplicate: boolean;
   issues: ImportIssue[];
   valid: boolean; // importable: date + amount + type, and no blocking issue

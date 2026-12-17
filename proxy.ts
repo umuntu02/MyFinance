@@ -33,6 +33,8 @@ export const config = {
     "/savings-goals/:path*",
     "/monthly-report/:path*",
     "/categories/:path*",
+    "/rules/:path*",
+    "/transfers/:path*",
     "/settings/:path*",
   ],
 };

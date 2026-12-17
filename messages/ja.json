@@ -56,7 +56,21 @@
     "next": "次へ",
     "pageOf": "{page} / {count} ページ",
     "rangeOf": "{total} 件中 {from}–{to} 件",
-    "viewAll": "すべて表示"
+    "viewAll": "すべて表示",
+    "internalTransfer": "口座間振替",
+    "internalTransferHint": "自分の口座間で移動したお金：表示されますが、合計には含まれません。",
+    "selected": "{count} 件選択",
+    "selectRow": "この行を選択",
+    "selectPage": "このページのすべての行を選択",
+    "changeCategory": "カテゴリを変更",
+    "apply": "適用",
+    "clearSelection": "選択をすべて解除",
+    "bulkDeleteTitle": "{count} 件の取引を削除しますか？",
+    "bulkCategoryTitle": "{count} 件の取引のカテゴリを変更しますか？",
+    "bulkCategoryTo": "新しいカテゴリ：{category}",
+    "bulkDeletedToast": "{count} 件の取引を削除しました",
+    "bulkUpdatedToast": "{count} 件の取引を {category} に移動しました",
+    "bulkFailed": "変更を保存できなかったため、元に戻しました。"
   },
   "sidebar": {
     "overview": "概要",
@@ -76,7 +90,9 @@
     "categories": "カテゴリ",
     "settings": "設定",
     "myFinance": "マイファイナンス",
-    "import": "Import"
+    "import": "Import",
+    "rules": "ルール",
+    "transfers": "口座間振替"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -86,7 +102,9 @@
     "monthlyReport": "月次レポート",
     "categories": "カテゴリ",
     "settings": "設定",
-    "import": "Import"
+    "import": "Import",
+    "rules": "ルール",
+    "transfers": "口座間振替"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -448,5 +466,40 @@
     "insurance": "保険",
     "bankFees": "銀行手数料",
     "savings": "貯蓄"
+  },
+  "rules": {
+    "title": "カテゴリ分けのルール",
+    "subtitle": "インポートした取引にカテゴリが付く仕組み",
+    "yourRules": "あなたのルール",
+    "addRule": "ルールを追加",
+    "priorityNote": "あなたのルールが優先されます。取引のカテゴリを変更するたびに、ルールが自動で追加されます（摘要の主な単語 → 選んだカテゴリ）。",
+    "empty": "まだルールはありません。取引のカテゴリを変更するか、ここでルールを追加してください。",
+    "builtInRules": "組み込みルール",
+    "builtInNote": "あなたのルールが一致しないときに使われます：よくある店舗など。キーワードは摘要の単語単位で一致します。",
+    "show": "表示",
+    "hide": "隠す",
+    "addTitle": "新しいルール",
+    "editTitle": "ルールを編集",
+    "dialogDesc": "摘要にこのキーワードを含む取引は、インポート時にこのカテゴリになります。",
+    "keyword": "キーワード",
+    "keywordPlaceholder": "例：carrefour",
+    "keywordHint": "摘要の 1 語以上。アクセントと大文字小文字は区別しません。",
+    "type": "種類",
+    "typeExpense": "支出",
+    "typeIncome": "収入",
+    "deleteTitle": "このルールを削除しますか？"
+  },
+  "transfers": {
+    "title": "口座間振替",
+    "subtitle": "自分の口座間で移動したお金は支出でも収入でもありません",
+    "proposed": "確認待ち（{count}）",
+    "howDetected": "候補：同じ金額の支出と収入で、間隔が最大 {days} 日、摘要が振替らしいもの（または同じ日）。",
+    "noneProposed": "確認待ちはありません。",
+    "confirm": "口座間振替",
+    "dismiss": "振替ではない",
+    "confirmed": "確認済み（{count}）",
+    "confirmedNote": "両方の取引は一覧に残りますが、すべての合計から除外されます。何も削除されません。",
+    "noneConfirmed": "確認済みの振替はまだありません。",
+    "unconfirm": "再び集計する"
   }
 }

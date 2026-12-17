@@ -79,6 +79,8 @@ export function buildPreview(
   table: SheetTable,
   mapping: ImportMapping,
   existing: ExistingEntry[] = [],
+  /** Keyword categoriser (lib/categorize) used when the file has no category. */
+  categorize?: (label: string, type: "income" | "expense") => string | null,
 ): { rows: PreviewRow[]; summary: PreviewSummary } {
   const { headers, dataRows } = table;
 
@@ -138,7 +140,8 @@ export function buildPreview(
     const description = cleanupLabel(joined, mapping.labelCleanup ?? "") || "—";
 
     const rawCategory = categoryIdx >= 0 ? cellToString(row[categoryIdx]) : "";
-    const category = rawCategory || DEFAULT_CATEGORY;
+    const category =
+      rawCategory || (type && categorize?.(description, type)) || DEFAULT_CATEGORY;
 
     // A repeated header line only needs that one explanation.
     if (issues.includes("headerRow")) issues.splice(0, issues.length, "headerRow");
@@ -173,6 +176,7 @@ export function buildPreview(
       type,
       description,
       category,
+      suggestedCategory: category,
       duplicate,
       issues,
       valid,

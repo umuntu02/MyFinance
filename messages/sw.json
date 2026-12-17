@@ -56,7 +56,21 @@
     "next": "Inayofuata",
     "pageOf": "Ukurasa {page} kati ya {count}",
     "rangeOf": "{from}–{to} kati ya {total}",
-    "viewAll": "Tazama zote"
+    "viewAll": "Tazama zote",
+    "internalTransfer": "Uhamisho wa ndani",
+    "internalTransferHint": "Pesa zilizohamishwa kati ya akaunti zako: zinaonyeshwa, lakini hazihesabiwi kwenye jumla.",
+    "selected": "{count} zimechaguliwa",
+    "selectRow": "Chagua mstari huu",
+    "selectPage": "Chagua mistari yote ya ukurasa huu",
+    "changeCategory": "Badilisha aina",
+    "apply": "Tekeleza",
+    "clearSelection": "Ondoa uchaguzi wote",
+    "bulkDeleteTitle": "Futa miamala {count}?",
+    "bulkCategoryTitle": "Badilisha aina ya miamala {count}?",
+    "bulkCategoryTo": "Aina mpya: {category}",
+    "bulkDeletedToast": "Miamala {count} imefutwa",
+    "bulkUpdatedToast": "Miamala {count} imehamishiwa {category}",
+    "bulkFailed": "Mabadiliko hayakuweza kuhifadhiwa na yamerudishwa."
   },
   "sidebar": {
     "overview": "MUHTASARI",
@@ -76,7 +90,9 @@
     "categories": "Kategoria",
     "settings": "Mipangilio",
     "myFinance": "Fedha Zangu",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Kanuni",
+    "transfers": "Uhamisho wa ndani"
   },
   "nav": {
     "dashboard": "Dashibodi",
@@ -86,7 +102,9 @@
     "monthlyReport": "Ripoti ya Mwezi",
     "categories": "Kategoria",
     "settings": "Mipangilio",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Kanuni",
+    "transfers": "Uhamisho wa ndani"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -448,5 +466,40 @@
     "insurance": "Bima",
     "bankFees": "Ada za benki",
     "savings": "Akiba"
+  },
+  "rules": {
+    "title": "Kanuni za kupanga aina",
+    "subtitle": "Jinsi miamala iliyoingizwa inavyopata aina",
+    "yourRules": "Kanuni zako",
+    "addRule": "Ongeza kanuni",
+    "priorityNote": "Kanuni zako zinatangulia. Kanuni huongezwa kiotomatiki kila unapobadilisha aina ya muamala (neno kuu la maelezo → aina uliyochagua).",
+    "empty": "Bado hakuna kanuni. Badilisha aina ya muamala, au ongeza kanuni hapa.",
+    "builtInRules": "Kanuni zilizojengwa",
+    "builtInNote": "Hutumika pale ambapo hakuna kanuni yako inayolingana: wafanyabiashara wa kawaida. Neno kuu hulingana na maneno kamili ya maelezo.",
+    "show": "Onyesha",
+    "hide": "Ficha",
+    "addTitle": "Kanuni mpya",
+    "editTitle": "Hariri kanuni",
+    "dialogDesc": "Miamala ambayo maelezo yake yana neno hili hupata aina hii wakati wa kuingiza.",
+    "keyword": "Neno kuu",
+    "keywordPlaceholder": "mfano carrefour",
+    "keywordHint": "Neno moja au zaidi la maelezo; alama za lafudhi na herufi kubwa hupuuzwa.",
+    "type": "Aina ya muamala",
+    "typeExpense": "Matumizi",
+    "typeIncome": "Mapato",
+    "deleteTitle": "Futa kanuni hii?"
+  },
+  "transfers": {
+    "title": "Uhamisho wa ndani",
+    "subtitle": "Pesa zinazohamishwa kati ya akaunti zako si matumizi wala mapato",
+    "proposed": "Za kukagua ({count})",
+    "howDetected": "Zinapendekezwa: matumizi na mapato ya kiasi sawa, tofauti ya siku {days} kwa juu, yenye maelezo ya uhamisho (au siku moja).",
+    "noneProposed": "Hakuna cha kukagua.",
+    "confirm": "Uhamisho wa ndani",
+    "dismiss": "Si uhamisho",
+    "confirmed": "Zimethibitishwa ({count})",
+    "confirmedNote": "Miamala yote miwili inabaki kwenye orodha lakini haihesabiwi kwenye jumla yoyote. Hakuna kinachofutwa.",
+    "noneConfirmed": "Bado hakuna uhamisho uliothibitishwa.",
+    "unconfirm": "Hesabu tena"
   }
 }

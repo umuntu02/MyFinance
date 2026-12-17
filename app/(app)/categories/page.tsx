@@ -26,7 +26,8 @@ import type { Category, CategoryKind } from "@/types";
 const CATEGORY_ICONS = [
   "briefcase", "code-2", "trending-up", "gift", "dollar-sign", "wallet",
   "home", "utensils", "car", "zap", "tv-2", "heart-pulse", "shopping-bag",
-  "bar-chart-3", "tag", "circle-dot",
+  "bar-chart-3", "tag", "circle-dot", "users", "heart-handshake", "repeat",
+  "landmark", "piggy-bank", "shield-check",
 ];
 
 const deleteCategoriesOnServer = (ids: string[]) =>

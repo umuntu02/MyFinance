@@ -56,7 +56,21 @@
     "next": "Ikurikira",
     "pageOf": "Urupapuro {page} kuri {count}",
     "rangeOf": "{from}–{to} kuri {total}",
-    "viewAll": "Raba vyose"
+    "viewAll": "Raba vyose",
+    "internalTransfer": "Ukwimura amahera imbere",
+    "internalTransferHint": "Amahera yimuwe hagati ya konti zawe: arerekanwa, mugabo ntaharurwa mu giteranyo.",
+    "selected": "{count} vyatoranijwe",
+    "selectRow": "Tora uyu murongo",
+    "selectPage": "Tora imirongo yose y'uru rupapuro",
+    "changeCategory": "Hindura umurwi",
+    "apply": "Shira mu ngiro",
+    "clearSelection": "Kura ihitamwo ryose",
+    "bulkDeleteTitle": "Gufuta ibikorwa {count}?",
+    "bulkCategoryTitle": "Guhindura umurwi w'ibikorwa {count}?",
+    "bulkCategoryTo": "Umurwi mushasha: {category}",
+    "bulkDeletedToast": "Ibikorwa {count} vyafuswe",
+    "bulkUpdatedToast": "Ibikorwa {count} vyimuriwe muri {category}",
+    "bulkFailed": "Ihinduka ntiryashoboye kubikwa, ryasubijwe inyuma."
   },
   "sidebar": {
     "overview": "INCAMAKE",
@@ -76,7 +90,9 @@
     "categories": "Ivyiciro",
     "settings": "Amagenamiterere",
     "myFinance": "Amahera Yanje",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Amategeko",
+    "transfers": "Ukwimura amahera imbere"
   },
   "nav": {
     "dashboard": "Ikibaho c'Icungamutungo",
@@ -86,7 +102,9 @@
     "monthlyReport": "Raporo y'Ukwezi",
     "categories": "Ivyiciro",
     "settings": "Amagenamiterere",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Amategeko",
+    "transfers": "Ukwimura amahera imbere"
   },
   "dashboard": {
     "title": "Ikibaho c'Icungamutungo",
@@ -448,5 +466,40 @@
     "insurance": "Ubwishingizi",
     "bankFees": "Amafaranga ya banki",
     "savings": "Kuzigama"
+  },
+  "rules": {
+    "title": "Amategeko yo gutondeka",
+    "subtitle": "Ingene ibikorwa vyinjijwe bironka umurwi",
+    "yourRules": "Amategeko yawe",
+    "addRule": "Ongerako itegeko",
+    "priorityNote": "Amategeko yawe ni yo abanza. Itegeko ryongerwako ubwaryo igihe cose uhinduye umurwi w'igikorwa (ijambo nyamukuru ry'insiguro → umurwi watoranije).",
+    "empty": "Nta tegeko rirabaho. Hindura umurwi w'igikorwa, canke wongereko itegeko hano.",
+    "builtInRules": "Amategeko asanzwe",
+    "builtInNote": "Akoreshwa iyo nta tegeko ryawe rihuye: abadandaza basanzwe. Ijambo nyamukuru rihura n'amajambo yuzuye y'insiguro.",
+    "show": "Erekana",
+    "hide": "Hisha",
+    "addTitle": "Itegeko rishasha",
+    "editTitle": "Hindura itegeko",
+    "dialogDesc": "Ibikorwa bifise iri jambo mu nsiguro biraronka uyu murwi mu kwinjiza.",
+    "keyword": "Ijambo nyamukuru",
+    "keywordPlaceholder": "nk'akarorero carrefour",
+    "keywordHint": "Ijambo rimwe canke menshi ry'insiguro; utumenyetso n'inyuguti nkuru ntibiharurwa.",
+    "type": "Ubwoko",
+    "typeExpense": "Ivyakoreshejwe",
+    "typeIncome": "Ivyinjijwe",
+    "deleteTitle": "Gufuta iri tegeko?"
+  },
+  "transfers": {
+    "title": "Ukwimura amahera imbere",
+    "subtitle": "Amahera yimuwe hagati ya konti zawe si ivyakoreshejwe canke ivyinjijwe",
+    "proposed": "Ivyo gusuzuma ({count})",
+    "howDetected": "Ivyerekanwa: ivyakoreshejwe n'ivyinjijwe vy'amahera angana, hagati y'imisi {days} gusa, bifise insiguro y'ukwimura (canke umunsi umwe).",
+    "noneProposed": "Nta co gusuzuma.",
+    "confirm": "Ukwimura imbere",
+    "dismiss": "Si ukwimura",
+    "confirmed": "Vyemejwe ({count})",
+    "confirmedNote": "Ibikorwa vyompi biguma mu rutonde mugabo ntiviharurwa mu giteranyo na kimwe. Nta na kimwe gifutwa.",
+    "noneConfirmed": "Nta kwimura kuremezwa.",
+    "unconfirm": "Subira uharure"
   }
 }

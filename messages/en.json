@@ -56,7 +56,21 @@
     "next": "Next",
     "pageOf": "Page {page} of {count}",
     "rangeOf": "{from}–{to} of {total}",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "internalTransfer": "Internal transfer",
+    "internalTransferHint": "Money moved between your own accounts: listed, but left out of totals.",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "selectRow": "Select this line",
+    "selectPage": "Select all lines of this page",
+    "changeCategory": "Change category",
+    "apply": "Apply",
+    "clearSelection": "Clear selection",
+    "bulkDeleteTitle": "Delete {count, plural, one {# operation} other {# operations}}?",
+    "bulkCategoryTitle": "Change the category of {count, plural, one {# operation} other {# operations}}?",
+    "bulkCategoryTo": "New category: {category}",
+    "bulkDeletedToast": "{count, plural, one {# operation deleted} other {# operations deleted}}",
+    "bulkUpdatedToast": "{count, plural, one {# operation moved} other {# operations moved}} to {category}",
+    "bulkFailed": "The change could not be saved and was undone."
   },
   "sidebar": {
     "overview": "OVERVIEW",
@@ -76,7 +90,9 @@
     "categories": "Categories",
     "settings": "Settings",
     "myFinance": "MyFinance",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Rules",
+    "transfers": "Transfers"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -86,7 +102,9 @@
     "monthlyReport": "Monthly Report",
     "categories": "Categories",
     "settings": "Settings",
-    "import": "Import"
+    "import": "Import",
+    "rules": "Rules",
+    "transfers": "Transfers"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -448,5 +466,40 @@
     "insurance": "Insurance",
     "bankFees": "Bank fees",
     "savings": "Savings"
+  },
+  "rules": {
+    "title": "Categorisation rules",
+    "subtitle": "How imported operations get their category",
+    "yourRules": "Your rules",
+    "addRule": "Add a rule",
+    "priorityNote": "Your rules come first. A rule is added automatically each time you change the category of an operation (main word of its label → chosen category).",
+    "empty": "No rule yet. Change the category of an operation, or add a rule here.",
+    "builtInRules": "Built-in rules",
+    "builtInNote": "Used when none of your rules matches: common merchants (Carrefour, SNCF, Free Mobile…). A keyword matches whole words of the label.",
+    "show": "Show",
+    "hide": "Hide",
+    "addTitle": "New rule",
+    "editTitle": "Edit rule",
+    "dialogDesc": "Operations whose label contains this keyword get this category at import.",
+    "keyword": "Keyword",
+    "keywordPlaceholder": "e.g. carrefour",
+    "keywordHint": "One or more words of the label; accents and case are ignored.",
+    "type": "Type",
+    "typeExpense": "Expense",
+    "typeIncome": "Income",
+    "deleteTitle": "Delete this rule?"
+  },
+  "transfers": {
+    "title": "Internal transfers",
+    "subtitle": "Money moved between your own accounts is neither spending nor income",
+    "proposed": "To review ({count})",
+    "howDetected": "Proposed: an expense and an income of the same amount, at most {days} days apart, with a transfer-like label (or on the same day).",
+    "noneProposed": "Nothing to review.",
+    "confirm": "Internal transfer",
+    "dismiss": "Not a transfer",
+    "confirmed": "Confirmed ({count})",
+    "confirmedNote": "Both operations stay in your lists but are left out of all totals. Nothing is deleted.",
+    "noneConfirmed": "No confirmed transfer yet.",
+    "unconfirm": "Count again"
   }
 }
