@@ -39,7 +39,14 @@
     "system": "Sistema",
     "optional": "opcional",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "records": "{count, plural, one {# registro} other {# registros}}",
+    "complete": "{percent} completado",
+    "left": "Quedan {amount}",
+    "noRecords": "No hay registros."
   },
   "sidebar": {
     "overview": "RESUMEN",
@@ -389,5 +396,19 @@
     "income": "Ingresos",
     "expenses": "Gastos",
     "netSavings": "Ahorro neto"
+  },
+  "categoryNames": {
+    "salary": "Salario",
+    "freelance": "Freelance",
+    "investment": "Inversiones",
+    "bonus": "Bonificaciones",
+    "other": "Otros",
+    "housing": "Vivienda",
+    "foodDining": "Alimentación y restaurantes",
+    "transport": "Transporte",
+    "utilities": "Suministros",
+    "entertainment": "Ocio",
+    "healthcare": "Salud",
+    "shopping": "Compras"
   }
 }

@@ -39,7 +39,14 @@
     "system": "सिस्टम",
     "optional": "वैकल्पिक",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "कार्रवाइयाँ",
+    "edit": "संपादित करें",
+    "delete": "हटाएँ",
+    "records": "{count} रिकॉर्ड",
+    "complete": "{percent} पूरा",
+    "left": "{amount} शेष",
+    "noRecords": "कोई रिकॉर्ड नहीं।"
   },
   "sidebar": {
     "overview": "अवलोकन",
@@ -389,5 +396,19 @@
     "income": "आय",
     "expenses": "खर्च",
     "netSavings": "शुद्ध बचत"
+  },
+  "categoryNames": {
+    "salary": "वेतन",
+    "freelance": "फ्रीलांस",
+    "investment": "निवेश",
+    "bonus": "बोनस",
+    "other": "अन्य",
+    "housing": "आवास",
+    "foodDining": "भोजन और रेस्तरां",
+    "transport": "परिवहन",
+    "utilities": "बिजली-पानी",
+    "entertainment": "मनोरंजन",
+    "healthcare": "स्वास्थ्य",
+    "shopping": "खरीदारी"
   }
 }

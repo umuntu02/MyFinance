@@ -34,6 +34,7 @@ import {
   avgSavingsRate,
 } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import type { Formatter } from "@/lib/format";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -134,6 +135,7 @@ export default function DashboardPage() {
   const t  = useTranslations("dashboard");
   const tc = useTranslations("common");
   const fmt = useFormat();
+  const catLabel = useCategoryLabel();
 
   // Date Range — a real filter applied to every dashboard widget below.
   const [range, setRange] = useState<RangeKey>("all");
@@ -177,8 +179,8 @@ export default function DashboardPage() {
   );
   const expCats   = useMemo(() => expenseByCategory(expensesF), [expensesF]);
   const donutData: DonutSlice[] = useMemo(
-    () => expCats.map((c) => ({ name: c.name, value: c.total, color: EXPENSE_COLORS[c.name] ?? "#adb5bd" })),
-    [expCats],
+    () => expCats.map((c) => ({ name: catLabel(c.name), value: c.total, color: EXPENSE_COLORS[c.name] ?? "#adb5bd" })),
+    [expCats, catLabel],
   );
 
   const recentTransactions = useMemo(() => {
@@ -386,7 +388,7 @@ export default function DashboardPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground truncate">{tx.label}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {fmt.date(tx.date)} · {tx.category}
+                      {fmt.date(tx.date)} · {catLabel(tx.category)}
                     </p>
                   </div>
                   <span className={tx.type === "income" ? "text-sm font-semibold text-income shrink-0" : "text-sm font-semibold text-expense shrink-0"}>
@@ -458,7 +460,7 @@ export default function DashboardPage() {
               value={incomeForm.category}
               onChange={(e) => setIncomeForm((f) => ({ ...f, category: e.target.value as IncomeCategoryName }))}
             >
-              {incomeCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+              {incomeCategories.map((c) => <option key={c.id} value={c.name}>{catLabel(c.name)}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
@@ -506,7 +508,7 @@ export default function DashboardPage() {
                 value={expenseForm.category}
                 onChange={(e) => setExpenseForm((f) => ({ ...f, category: e.target.value as ExpenseCategoryName }))}
               >
-                {expenseCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                {expenseCategories.map((c) => <option key={c.id} value={c.name}>{catLabel(c.name)}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">

@@ -39,7 +39,14 @@
     "system": "系统",
     "optional": "可选",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "操作",
+    "edit": "编辑",
+    "delete": "删除",
+    "records": "{count} 条记录",
+    "complete": "已完成 {percent}",
+    "left": "剩余 {amount}",
+    "noRecords": "暂无记录。"
   },
   "sidebar": {
     "overview": "概览",
@@ -389,5 +396,19 @@
     "income": "收入",
     "expenses": "支出",
     "netSavings": "净储蓄"
+  },
+  "categoryNames": {
+    "salary": "工资",
+    "freelance": "自由职业",
+    "investment": "投资",
+    "bonus": "奖金",
+    "other": "其他",
+    "housing": "住房",
+    "foodDining": "餐饮",
+    "transport": "交通",
+    "utilities": "水电燃气",
+    "entertainment": "娱乐",
+    "healthcare": "医疗",
+    "shopping": "购物"
   }
 }

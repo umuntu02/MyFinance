@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import {
   createCategory as createCategoryAction,
@@ -36,6 +37,7 @@ export default function CategoriesPage() {
   const deleteCategoryCache = useFinanceStore((s) => s.deleteCategory);
   const t = useTranslations("categories");
   const tc = useTranslations("common");
+  const catLabel = useCategoryLabel();
 
   const totalInc = useMemo(() => totalIncome(incomes), [incomes]);
   const totalExp = useMemo(() => totalExpenses(expenses), [expenses]);
@@ -138,7 +140,7 @@ export default function CategoriesPage() {
                 <CategoryRow
                   key={cat.id}
                   icon={cat.icon}
-                  name={cat.name}
+                  name={catLabel(cat.name)}
                   recordCount={cat.recordCount}
                   total={cat.total}
                   percentage={totalInc > 0 ? (cat.total / totalInc) * 100 : 0}
@@ -161,7 +163,7 @@ export default function CategoriesPage() {
                 <CategoryRow
                   key={cat.id}
                   icon={cat.icon}
-                  name={cat.name}
+                  name={catLabel(cat.name)}
                   recordCount={cat.recordCount}
                   total={cat.total}
                   percentage={totalExp > 0 ? (cat.total / totalExp) * 100 : 0}

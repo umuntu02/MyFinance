@@ -39,7 +39,14 @@
     "system": "システム",
     "optional": "任意",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "操作",
+    "edit": "編集",
+    "delete": "削除",
+    "records": "{count} 件",
+    "complete": "{percent} 達成",
+    "left": "残り {amount}",
+    "noRecords": "記録がありません。"
   },
   "sidebar": {
     "overview": "概要",
@@ -389,5 +396,19 @@
     "income": "収入",
     "expenses": "支出",
     "netSavings": "純貯蓄額"
+  },
+  "categoryNames": {
+    "salary": "給与",
+    "freelance": "フリーランス",
+    "investment": "投資",
+    "bonus": "ボーナス",
+    "other": "その他",
+    "housing": "住居",
+    "foodDining": "食費・外食",
+    "transport": "交通",
+    "utilities": "光熱費",
+    "entertainment": "娯楽",
+    "healthcare": "医療",
+    "shopping": "買い物"
   }
 }

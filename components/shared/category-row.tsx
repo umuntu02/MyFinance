@@ -1,4 +1,6 @@
+import { createElement } from "react";
 import { Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useFormat } from "@/hooks/use-format";
 import { getIcon } from "@/lib/icon-map";
 import { cn } from "@/lib/utils";
@@ -25,10 +27,10 @@ export function CategoryRow({
   iconBgClassName,
   className,
   onDelete,
-  deleteLabel = "Delete",
+  deleteLabel,
 }: CategoryRowProps) {
-  const Icon = getIcon(icon);
   const fmt = useFormat();
+  const tc = useTranslations("common");
 
   return (
     <div className={cn("flex items-center gap-3 py-2.5", className)}>
@@ -39,7 +41,7 @@ export function CategoryRow({
           iconBgClassName
         )}
       >
-        <Icon className="h-4 w-4" />
+        {createElement(getIcon(icon), { className: "h-4 w-4" })}
       </div>
 
       {/* Name + count */}
@@ -48,7 +50,7 @@ export function CategoryRow({
           {name}
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {recordCount} {recordCount === 1 ? "record" : "records"}
+          {tc("records", { count: recordCount })}
         </p>
       </div>
 
@@ -71,7 +73,7 @@ export function CategoryRow({
           size="icon"
           className="h-7 w-7 shrink-0 cursor-pointer text-muted-foreground hover:text-expense"
           onClick={onDelete}
-          aria-label={deleteLabel}
+          aria-label={deleteLabel ?? tc("delete")}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>

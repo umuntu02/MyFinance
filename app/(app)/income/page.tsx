@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/incomes";
 import { totalIncome, thisMonthIncome, monthlyAvg } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
@@ -43,6 +44,7 @@ export default function IncomePage() {
   const t  = useTranslations("income");
   const tc = useTranslations("common");
   const fmt = useFormat();
+  const catLabel = useCategoryLabel();
 
   const totalInc    = useMemo(() => totalIncome(incomes), [incomes]);
   const thisMonth   = useMemo(() => thisMonthIncome(incomes), [incomes]);
@@ -57,14 +59,18 @@ export default function IncomePage() {
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(
-        (i) => i.source.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || (i.notes ?? "").toLowerCase().includes(q),
+        (i) =>
+          i.source.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q) ||
+          catLabel(i.category).toLowerCase().includes(q) ||
+          (i.notes ?? "").toLowerCase().includes(q),
       );
     }
     if (filterDate) {
       list = list.filter((i) => i.date.startsWith(filterDate));
     }
     return list;
-  }, [incomes, search, filterDate]);
+  }, [incomes, search, filterDate, catLabel]);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing]       = useState<Income | null>(null);
@@ -147,7 +153,7 @@ export default function IncomePage() {
       header: t("colCategory"),
       cell: (row) => (
         <Badge className={`text-xs font-medium border-0 ${CATEGORY_COLORS[row.category] ?? "bg-muted text-muted-foreground"}`}>
-          {row.category}
+          {catLabel(row.category)}
         </Badge>
       ),
     },
@@ -278,7 +284,7 @@ export default function IncomePage() {
               value={form.category}
               onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as IncomeCategoryName }))}
             >
-              {incomeCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+              {incomeCategories.map((c) => <option key={c.id} value={c.name}>{catLabel(c.name)}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">

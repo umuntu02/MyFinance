@@ -39,7 +39,14 @@
     "system": "System",
     "optional": "optional",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "records": "{count, plural, one {# record} other {# records}}",
+    "complete": "{percent} complete",
+    "left": "{amount} left",
+    "noRecords": "No records found."
   },
   "sidebar": {
     "overview": "OVERVIEW",
@@ -389,5 +396,19 @@
     "income": "Income",
     "expenses": "Expenses",
     "netSavings": "Net Savings"
+  },
+  "categoryNames": {
+    "salary": "Salary",
+    "freelance": "Freelance",
+    "investment": "Investment",
+    "bonus": "Bonus",
+    "other": "Other",
+    "housing": "Housing",
+    "foodDining": "Food & Dining",
+    "transport": "Transport",
+    "utilities": "Utilities",
+    "entertainment": "Entertainment",
+    "healthcare": "Healthcare",
+    "shopping": "Shopping"
   }
 }

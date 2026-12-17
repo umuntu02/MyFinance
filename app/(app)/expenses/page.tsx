@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/expenses";
 import { totalExpenses, thisMonthExpenses, monthlyAvg } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
@@ -38,6 +39,7 @@ export default function ExpensesPage() {
   const t  = useTranslations("expenses");
   const tc = useTranslations("common");
   const fmt = useFormat();
+  const catLabel = useCategoryLabel();
 
   const totalExp   = useMemo(() => totalExpenses(expenses), [expenses]);
   const thisMonth  = useMemo(() => thisMonthExpenses(expenses), [expenses]);
@@ -52,14 +54,17 @@ export default function ExpensesPage() {
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(
-        (e) => e.description.toLowerCase().includes(q) || e.category.toLowerCase().includes(q),
+        (e) =>
+          e.description.toLowerCase().includes(q) ||
+          e.category.toLowerCase().includes(q) ||
+          catLabel(e.category).toLowerCase().includes(q),
       );
     }
     if (filterDate) {
       list = list.filter((e) => e.date.startsWith(filterDate));
     }
     return list;
-  }, [expenses, search, filterDate]);
+  }, [expenses, search, filterDate, catLabel]);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing]       = useState<Expense | null>(null);
@@ -137,7 +142,7 @@ export default function ExpensesPage() {
       header: t("colCategory"),
       cell: (row) => (
         <Badge className="text-xs font-medium border-0 bg-muted text-muted-foreground">
-          {row.category}
+          {catLabel(row.category)}
         </Badge>
       ),
     },
@@ -279,7 +284,7 @@ export default function ExpensesPage() {
                 value={form.category}
                 onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as ExpenseCategoryName }))}
               >
-                {expenseCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                {expenseCategories.map((c) => <option key={c.id} value={c.name}>{catLabel(c.name)}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">

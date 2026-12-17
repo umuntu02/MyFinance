@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,9 +45,10 @@ export function DataTable<T>({
   data,
   onEdit,
   onDelete,
-  emptyText = "No records found.",
+  emptyText,
   keyExtractor,
 }: DataTableProps<T>) {
+  const tc = useTranslations("common");
   const hasActions = Boolean(onEdit ?? onDelete);
 
   return (
@@ -65,7 +69,7 @@ export function DataTable<T>({
             ))}
             {hasActions && (
               <TableHead className="text-xs font-semibold tracking-wider uppercase text-muted-foreground py-3 text-right w-22.5">
-                Actions
+                {tc("actions")}
               </TableHead>
             )}
           </TableRow>
@@ -78,7 +82,7 @@ export function DataTable<T>({
                 colSpan={columns.length + (hasActions ? 1 : 0)}
                 className="h-24 text-center text-sm text-muted-foreground"
               >
-                {emptyText}
+                {emptyText ?? tc("noRecords")}
               </TableCell>
             </TableRow>
           ) : (
@@ -110,7 +114,7 @@ export function DataTable<T>({
                           size="icon"
                           className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-foreground"
                           onClick={() => onEdit(row)}
-                          aria-label="Edit"
+                          aria-label={tc("edit")}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
@@ -121,7 +125,7 @@ export function DataTable<T>({
                           size="icon"
                           className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-expense"
                           onClick={() => onDelete(row)}
-                          aria-label="Delete"
+                          aria-label={tc("delete")}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>

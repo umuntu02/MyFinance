@@ -39,7 +39,14 @@
     "system": "Système",
     "optional": "optionnel",
     "logout": "Déconnexion",
-    "errorGeneric": "Une erreur s'est produite. Veuillez réessayer."
+    "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "records": "{count, plural, one {# opération} other {# opérations}}",
+    "complete": "{percent} atteint",
+    "left": "Reste {amount}",
+    "noRecords": "Aucune opération."
   },
   "sidebar": {
     "overview": "APERÇU",
@@ -389,5 +396,19 @@
     "income": "Revenus",
     "expenses": "Dépenses",
     "netSavings": "Épargne nette"
+  },
+  "categoryNames": {
+    "salary": "Salaire",
+    "freelance": "Freelance",
+    "investment": "Investissements",
+    "bonus": "Primes",
+    "other": "Autre",
+    "housing": "Logement",
+    "foodDining": "Alimentation & restaurants",
+    "transport": "Transport",
+    "utilities": "Énergie & charges",
+    "entertainment": "Loisirs",
+    "healthcare": "Santé",
+    "shopping": "Achats"
   }
 }

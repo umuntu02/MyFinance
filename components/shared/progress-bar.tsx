@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useFormat } from "@/hooks/use-format";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ export function ProgressBar({
   className,
 }: ProgressBarProps) {
   const fmt = useFormat();
+  const tc = useTranslations("common");
   const clamped = Math.min(100, Math.max(0, value));
   const remaining = Math.max(0, target - saved);
 
@@ -33,9 +35,9 @@ export function ProgressBar({
       </div>
       {/* Labels */}
       <div className="flex items-center justify-between text-xs">
-        <span className="text-income font-medium">{fmt.percent(clamped)} complete</span>
+        <span className="text-income font-medium">{tc("complete", { percent: fmt.percent(clamped) })}</span>
         <span className="text-expense font-medium">
-          {fmt.money(remaining)} left
+          {tc("left", { amount: fmt.money(remaining) })}
         </span>
       </div>
     </div>

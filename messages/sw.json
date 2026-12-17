@@ -39,7 +39,14 @@
     "system": "Mfumo",
     "optional": "hiari",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "Vitendo",
+    "edit": "Hariri",
+    "delete": "Futa",
+    "records": "{count, plural, one {rekodi #} other {rekodi #}}",
+    "complete": "{percent} imekamilika",
+    "left": "Imebaki {amount}",
+    "noRecords": "Hakuna rekodi."
   },
   "sidebar": {
     "overview": "MUHTASARI",
@@ -389,5 +396,19 @@
     "income": "Mapato",
     "expenses": "Matumizi",
     "netSavings": "Akiba Halisi"
+  },
+  "categoryNames": {
+    "salary": "Mshahara",
+    "freelance": "Kazi huru",
+    "investment": "Uwekezaji",
+    "bonus": "Bonasi",
+    "other": "Nyingine",
+    "housing": "Makazi",
+    "foodDining": "Chakula na mikahawa",
+    "transport": "Usafiri",
+    "utilities": "Huduma za nyumbani",
+    "entertainment": "Burudani",
+    "healthcare": "Afya",
+    "shopping": "Manunuzi"
   }
 }

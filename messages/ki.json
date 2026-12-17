@@ -39,7 +39,14 @@
     "system": "Sisitemu",
     "optional": "si ngombwa",
     "logout": "Log out",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "actions": "Ibikorwa",
+    "edit": "Hindura",
+    "delete": "Futa",
+    "records": "{count} vyanditswe",
+    "complete": "{percent} vyarangiye",
+    "left": "Hasigaye {amount}",
+    "noRecords": "Nta kintu kirimwo."
   },
   "sidebar": {
     "overview": "INCAMAKE",
@@ -389,5 +396,19 @@
     "income": "Amafaranga Yinjira",
     "expenses": "Amafaranga Asohoka",
     "netSavings": "Amafaranga Yaziganywe"
+  },
+  "categoryNames": {
+    "salary": "Umushahara",
+    "freelance": "Akazi kigenga",
+    "investment": "Ishoramari",
+    "bonus": "Agahimbare",
+    "other": "Ibindi",
+    "housing": "Inzu",
+    "foodDining": "Ibifungurwa",
+    "transport": "Ingendo",
+    "utilities": "Amazi n'umuyagankuba",
+    "entertainment": "Ukwinezereza",
+    "healthcare": "Amagara",
+    "shopping": "Ivyaguzwe"
   }
 }

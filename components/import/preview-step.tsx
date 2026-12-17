@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useFormat } from "@/hooks/use-format";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import { summarize, DEFAULT_CATEGORY } from "@/lib/import";
 import type { PreviewRow } from "@/lib/import";
 
@@ -56,6 +57,7 @@ export function PreviewStep({
 }: PreviewStepProps) {
   const t = useTranslations("import");
   const fmt = useFormat();
+  const catLabel = useCategoryLabel();
   const summary = useMemo(() => summarize(rows), [rows]);
 
   function categoryOptions(row: PreviewRow): string[] {
@@ -114,7 +116,7 @@ export function PreviewStep({
                     />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {row.date ?? (
+                    {row.date ? fmt.date(row.date) : (
                       <span className="text-destructive text-xs">{t("issueNoDate")}</span>
                     )}
                   </TableCell>
@@ -167,7 +169,7 @@ export function PreviewStep({
                       >
                         {categoryOptions(row).map((c) => (
                           <option key={c} value={c}>
-                            {c}
+                            {catLabel(c)}
                           </option>
                         ))}
                       </select>

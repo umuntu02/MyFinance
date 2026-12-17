@@ -13,6 +13,7 @@ import {
   expenseByCategory,
 } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
+import { useCategoryLabel } from "@/hooks/use-category-label";
 import { downloadCsv, todayStamp } from "@/lib/csv";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -49,6 +50,7 @@ export default function MonthlyReportPage() {
   const t  = useTranslations("monthlyReport");
   const tc = useTranslations("common");
   const fmt = useFormat();
+  const catLabel = useCategoryLabel();
 
   const inc  = useMemo(() => totalIncome(incomes), [incomes]);
   const exp  = useMemo(() => totalExpenses(expenses), [expenses]);
@@ -64,8 +66,8 @@ export default function MonthlyReportPage() {
 
   const expCats = useMemo(() => expenseByCategory(expenses), [expenses]);
   const pieData: PieSlice[] = useMemo(
-    () => expCats.map((c) => ({ name: c.name, value: c.total, color: EXPENSE_COLORS[c.name] ?? "#adb5bd" })),
-    [expCats],
+    () => expCats.map((c) => ({ name: catLabel(c.name), value: c.total, color: EXPENSE_COLORS[c.name] ?? "#adb5bd" })),
+    [expCats, catLabel],
   );
 
   // Exports the current user's month-by-month breakdown (derived from the
