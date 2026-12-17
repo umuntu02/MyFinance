@@ -50,7 +50,12 @@
     "undo": "元に戻す",
     "deletedToast": "削除しました：{label}",
     "deleteUndoHint": "数秒間は元に戻せます。",
-    "deleteFailed": "削除に失敗しました。項目を復元しました。"
+    "deleteFailed": "削除に失敗しました。項目を復元しました。",
+    "pagination": "ページ送り",
+    "previous": "前へ",
+    "next": "次へ",
+    "pageOf": "{page} / {count} ページ",
+    "rangeOf": "{total} 件中 {from}–{to} 件"
   },
   "sidebar": {
     "overview": "概要",

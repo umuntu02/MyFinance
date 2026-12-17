@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local manual-test account (only valid on the local *_test database)
+/tests/fixtures/manual-test-account.json

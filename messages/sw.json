@@ -50,7 +50,12 @@
     "undo": "Tendua",
     "deletedToast": "Imefutwa: {label}",
     "deleteUndoHint": "Unaweza kutendua kwa sekunde chache.",
-    "deleteFailed": "Kufuta kumeshindikana. Kipengee kimerejeshwa."
+    "deleteFailed": "Kufuta kumeshindikana. Kipengee kimerejeshwa.",
+    "pagination": "Kurasa",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "pageOf": "Ukurasa {page} kati ya {count}",
+    "rangeOf": "{from}–{to} kati ya {total}"
   },
   "sidebar": {
     "overview": "MUHTASARI",

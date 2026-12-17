@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { TrendingDown, Calendar, Wallet, Percent, Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFinanceStore } from "@/store/useFinanceStore";
@@ -106,12 +106,12 @@ export default function ExpensesPage() {
     setDialogOpen(true);
   }
 
-  function openEdit(row: Expense) {
+  const openEdit = useCallback((row: Expense) => {
     setEditing(row);
     setError(false);
     setForm({ date: row.date, description: row.description, category: row.category, amount: row.amount, status: row.status });
     setDialogOpen(true);
-  }
+  }, [setEditing, setError, setForm, setDialogOpen]);
 
   async function handleSave() {
     if (!form.date || !form.description || !form.amount) return;
@@ -149,7 +149,8 @@ export default function ExpensesPage() {
     deleteExpenses([toDelete], tc("deletedToast", { label: toDelete.description }));
   }
 
-  const columns: TableColumn<Expense>[] = [
+  // Stable columns + handlers let the table skip re-rendering unchanged rows.
+  const columns = useMemo<TableColumn<Expense>[]>(() => [
     {
       id: "date",
       header: t("colDate"),
@@ -195,7 +196,7 @@ export default function ExpensesPage() {
         </Badge>
       ),
     },
-  ];
+  ], [t, tc, fmt, catLabel]);
 
   if (!hydrated) return <PageLoading />;
 
@@ -265,6 +266,7 @@ export default function ExpensesPage() {
 
       {/* Table */}
       <DataTable
+        key={`${search}|${filterDate}`}
         columns={columns}
         data={filtered}
         keyExtractor={(r) => r.id}

@@ -50,7 +50,12 @@
     "undo": "Undo",
     "deletedToast": "Deleted: {label}",
     "deleteUndoHint": "You can undo this for a few seconds.",
-    "deleteFailed": "The deletion failed. The item has been restored."
+    "deleteFailed": "The deletion failed. The item has been restored.",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {count}",
+    "rangeOf": "{from}–{to} of {total}"
   },
   "sidebar": {
     "overview": "OVERVIEW",

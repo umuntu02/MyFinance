@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { useFormat } from "@/hooks/use-format";
 
 export type TableColumn<T> = {
   id: string;
@@ -32,13 +33,85 @@ export type TableColumn<T> = {
 };
 
 type DataTableProps<T> = {
+  /** Must be referentially stable (useMemo) so rows can skip re-rendering. */
   columns: TableColumn<T>[];
   data: T[];
+  /** Must be stable (useCallback / state setter). */
   onEdit?: (row: T) => void;
+  /** Must be stable (useCallback / state setter). */
   onDelete?: (row: T) => void;
   emptyText?: string;
   keyExtractor: (row: T) => string;
+  /** Rows per page (default 50). Only one page is ever rendered. */
+  pageSize?: number;
 };
+
+export const DEFAULT_PAGE_SIZE = 50;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Performance: only the current page is rendered (thousands of rows used to be
+// rendered at once — every keystroke or save re-rendered all of them), and each
+// row is memoised: when one transaction changes, only that row re-renders.
+// To reset the page when filters change, give the table a `key` built from them.
+// ─────────────────────────────────────────────────────────────────────────────
+
+type RowProps<T> = {
+  row: T;
+  columns: TableColumn<T>[];
+  onEdit?: (row: T) => void;
+  onDelete?: (row: T) => void;
+  editLabel: string;
+  deleteLabel: string;
+};
+
+function DataRowInner<T>({ row, columns, onEdit, onDelete, editLabel, deleteLabel }: RowProps<T>) {
+  const hasActions = Boolean(onEdit ?? onDelete);
+  return (
+    <TableRow className="hover:bg-muted/30 transition-colors">
+      {columns.map((col) => (
+        <TableCell key={col.id} className={cn("py-3 text-sm", col.className)}>
+          {col.truncate ? (
+            <div className="max-w-37.5 truncate sm:max-w-75 lg:max-w-md" title={col.title?.(row)}>
+              {col.cell(row)}
+            </div>
+          ) : (
+            col.cell(row)
+          )}
+        </TableCell>
+      ))}
+      {hasActions && (
+        <TableCell className="py-3 text-right">
+          <div className="flex items-center justify-end gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-foreground"
+                onClick={() => onEdit(row)}
+                aria-label={editLabel}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-expense"
+                onClick={() => onDelete(row)}
+                aria-label={deleteLabel}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            )}
+          </div>
+        </TableCell>
+      )}
+    </TableRow>
+  );
+}
+
+const DataRow = memo(DataRowInner) as typeof DataRowInner;
 
 export function DataTable<T>({
   columns,
@@ -47,9 +120,18 @@ export function DataTable<T>({
   onDelete,
   emptyText,
   keyExtractor,
+  pageSize = DEFAULT_PAGE_SIZE,
 }: DataTableProps<T>) {
   const tc = useTranslations("common");
+  const fmt = useFormat();
   const hasActions = Boolean(onEdit ?? onDelete);
+  const [requestedPage, setPage] = useState(0);
+
+  const pageCount = Math.max(1, Math.ceil(data.length / pageSize));
+  // Clamp when the data shrinks (e.g. after deleting the last row of a page).
+  const page = Math.min(requestedPage, pageCount - 1);
+  const from = page * pageSize;
+  const visible = data.slice(from, from + pageSize);
 
   return (
     <div className="rounded-xl border border-border overflow-hidden">
@@ -86,58 +168,60 @@ export function DataTable<T>({
               </TableCell>
             </TableRow>
           ) : (
-            data.map((row) => (
-              <TableRow
+            visible.map((row) => (
+              <DataRow
                 key={keyExtractor(row)}
-                className="hover:bg-muted/30 transition-colors"
-              >
-                {columns.map((col) => (
-                  <TableCell key={col.id} className={cn("py-3 text-sm", col.className)}>
-                    {col.truncate ? (
-                      <div
-                        className="max-w-37.5 truncate sm:max-w-75 lg:max-w-md"
-                        title={col.title?.(row)}
-                      >
-                        {col.cell(row)}
-                      </div>
-                    ) : (
-                      col.cell(row)
-                    )}
-                  </TableCell>
-                ))}
-                {hasActions && (
-                  <TableCell className="py-3 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      {onEdit && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-foreground"
-                          onClick={() => onEdit(row)}
-                          aria-label={tc("edit")}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                      {onDelete && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-expense"
-                          onClick={() => onDelete(row)}
-                          aria-label={tc("delete")}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                )}
-              </TableRow>
+                row={row}
+                columns={columns}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                editLabel={tc("edit")}
+                deleteLabel={tc("delete")}
+              />
             ))
           )}
         </TableBody>
       </Table>
+
+      {pageCount > 1 && (
+        <nav
+          aria-label={tc("pagination")}
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
+        >
+          <span>
+            {tc("rangeOf", {
+              from: fmt.number(from + 1, 0),
+              to: fmt.number(from + visible.length, 0),
+              total: fmt.number(data.length, 0),
+            })}
+          </span>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 cursor-pointer"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              {tc("previous")}
+            </Button>
+            <span className="tabular-nums px-1">
+              {tc("pageOf", { page: page + 1, count: pageCount })}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 cursor-pointer"
+              disabled={page >= pageCount - 1}
+              onClick={() => setPage(page + 1)}
+            >
+              {tc("next")}
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

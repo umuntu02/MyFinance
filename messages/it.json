@@ -50,7 +50,12 @@
     "undo": "Annulla",
     "deletedToast": "Eliminato: {label}",
     "deleteUndoHint": "Potrai annullare per qualche secondo.",
-    "deleteFailed": "Eliminazione non riuscita. L'elemento è stato ripristinato."
+    "deleteFailed": "Eliminazione non riuscita. L'elemento è stato ripristinato.",
+    "pagination": "Paginazione",
+    "previous": "Precedente",
+    "next": "Successiva",
+    "pageOf": "Pagina {page} di {count}",
+    "rangeOf": "{from}–{to} di {total}"
   },
   "sidebar": {
     "overview": "PANORAMICA",

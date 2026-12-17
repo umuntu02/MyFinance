@@ -50,7 +50,12 @@
     "undo": "Annuler",
     "deletedToast": "Supprimé : {label}",
     "deleteUndoHint": "Vous pourrez annuler pendant quelques secondes.",
-    "deleteFailed": "La suppression a échoué. L'élément a été rétabli."
+    "deleteFailed": "La suppression a échoué. L'élément a été rétabli.",
+    "pagination": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {count}",
+    "rangeOf": "{from}–{to} sur {total}"
   },
   "sidebar": {
     "overview": "APERÇU",

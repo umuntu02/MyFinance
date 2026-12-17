@@ -50,7 +50,12 @@
     "undo": "Subiza inyuma",
     "deletedToast": "Vyafutswe: {label}",
     "deleteUndoHint": "Urashobora gusubiza inyuma mu masegonda makeyi.",
-    "deleteFailed": "Gufuta vyanse. Ikintu casubijweho."
+    "deleteFailed": "Gufuta vyanse. Ikintu casubijweho.",
+    "pagination": "Impapuro",
+    "previous": "Iyaheze",
+    "next": "Ikurikira",
+    "pageOf": "Urupapuro {page} kuri {count}",
+    "rangeOf": "{from}–{to} kuri {total}"
   },
   "sidebar": {
     "overview": "INCAMAKE",

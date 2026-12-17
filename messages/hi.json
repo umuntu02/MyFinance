@@ -50,7 +50,12 @@
     "undo": "पूर्ववत करें",
     "deletedToast": "हटाया गया: {label}",
     "deleteUndoHint": "आप कुछ सेकंड तक इसे पूर्ववत कर सकते हैं।",
-    "deleteFailed": "हटाना विफल रहा। आइटम वापस ला दिया गया है।"
+    "deleteFailed": "हटाना विफल रहा। आइटम वापस ला दिया गया है।",
+    "pagination": "पृष्ठांकन",
+    "previous": "पिछला",
+    "next": "अगला",
+    "pageOf": "पृष्ठ {page} / {count}",
+    "rangeOf": "{total} में से {from}–{to}"
   },
   "sidebar": {
     "overview": "अवलोकन",

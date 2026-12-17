@@ -50,7 +50,12 @@
     "undo": "Deshacer",
     "deletedToast": "Eliminado: {label}",
     "deleteUndoHint": "Podrás deshacerlo durante unos segundos.",
-    "deleteFailed": "No se pudo eliminar. El elemento se ha restaurado."
+    "deleteFailed": "No se pudo eliminar. El elemento se ha restaurado.",
+    "pagination": "Paginación",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {page} de {count}",
+    "rangeOf": "{from}–{to} de {total}"
   },
   "sidebar": {
     "overview": "RESUMEN",
