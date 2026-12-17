@@ -3,7 +3,7 @@
 import { useFinanceStore } from "@/store/useFinanceStore";
 import type { Language } from "@/types";
 import { IntlErrorCode, NextIntlClientProvider } from "next-intl";
-import { useEffect, useState } from "react";
+import { useMounted } from "@/hooks/use-mounted";
 
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
@@ -29,8 +29,7 @@ const MESSAGES: Record<Language, typeof en> = {
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const language = useFinanceStore((s) => s.prefs.language);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   // Before mount: use 'en' to match SSR output (avoids hydration mismatch)
   const locale = mounted ? language : "en";

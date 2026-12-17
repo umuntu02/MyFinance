@@ -9,7 +9,7 @@ import {
   updateExpense as updateExpenseAction,
   deleteExpense as deleteExpenseAction,
 } from "@/app/actions/expenses";
-import { totalExpenses, thisMonthExpenses, monthlyAvg } from "@/lib/selectors";
+import { totalExpenses, thisMonthExpenses } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
 import { budgetUsage, type BudgetStatus } from "@/lib/budget";
 import { useCategoryLabel } from "@/hooks/use-category-label";
@@ -54,7 +54,6 @@ function emptyForm(): Omit<Expense, "id"> {
 
 export default function ExpensesPage() {
   const expenses = useFinanceStore((s) => s.expenses);
-  const incomes = useFinanceStore((s) => s.incomes);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const prefs = useFinanceStore((s) => s.prefs);
   const hydrated = useFinanceStore((s) => s.hydrated);
@@ -68,7 +67,6 @@ export default function ExpensesPage() {
 
   const totalExp   = useMemo(() => totalExpenses(expenses), [expenses]);
   const thisMonth  = useMemo(() => thisMonthExpenses(expenses), [expenses]);
-  const avgData    = useMemo(() => monthlyAvg(incomes, expenses), [incomes, expenses]);
   const budget = budgetUsage(thisMonth, monthlyBudget);
 
   const [search, setSearch]         = useState("");

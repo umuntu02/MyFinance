@@ -28,7 +28,8 @@ import {
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useTransition } from "react";
+import { useMounted } from "@/hooks/use-mounted";
 
 const PAGE_TITLE_KEYS: Record<string, string> = {
   "/dashboard": "dashboard",
@@ -73,8 +74,7 @@ export function Topbar() {
   const tc = useTranslations("common");
   const tr = useTranslations("report");
 
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   // Update the cache instantly (UI re-renders in the new locale), then persist
   // the choice to the database in the background.
