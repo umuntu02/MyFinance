@@ -232,8 +232,10 @@ export function serializeTontine(row: {
   startDate: Date;
   participants: unknown;
   myTurn: number;
+  repeat: boolean;
   paidRounds: number[];
   received: boolean;
+  receivedCycles: number[];
 }): Tontine {
   return {
     id: row.id,
@@ -244,7 +246,9 @@ export function serializeTontine(row: {
     // Validated by zod when written (app/actions/tontines.ts).
     participants: Array.isArray(row.participants) ? row.participants.map(String) : [],
     myTurn: row.myTurn,
+    repeat: row.repeat,
     paidRounds: [...row.paidRounds].sort((a, b) => a - b),
-    received: row.received,
+    // `received` is the pot of cycle 1 (data from before cycles existed).
+    receivedCycles: [...new Set([...row.receivedCycles, ...(row.received ? [1] : [])])].sort((a, b) => a - b),
   };
 }

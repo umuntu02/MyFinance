@@ -129,9 +129,11 @@ export type Tontine = {
   frequency: RecurringFrequency;
   startDate: string; // "YYYY-MM-DD", date of round 1
   participants: string[]; // turn order
-  myTurn: number; // 1-based round in which the user receives the pot
-  paidRounds: number[];
-  received: boolean;
+  myTurn: number; // 1-based position in which the user receives the pot
+  /** Starts over in the same order after the last round. */
+  repeat: boolean;
+  paidRounds: number[]; // round numbers, continuous across cycles (round N+1 = cycle 2, position 1)
+  receivedCycles: number[]; // cycles in which the user received their pot
 };
 
 // Phase 4: what one person shares in the couple space. Nothing by default.

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Pencil, Plus, Repeat, Trash2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { createTontine, deleteTontine, setPotReceived, setRoundPaid, updateTontine } from "@/app/actions/tontines";
-import { schedule, summary } from "@/lib/tontine";
+import { currentCycle, cycleRounds, cycleSummary, potAmount } from "@/lib/tontine";
 import { localToday } from "@/lib/dates";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -19,15 +19,72 @@ import { useFormat } from "@/hooks/use-format";
 import type { Tontine } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Rotating tontines (phase 4): participants in turn order, contribution and
-// schedule; the user ticks the rounds they paid and their pot once received.
-// Unpaid rounds and the pot to come are counted in the forecast.
+// Rotating tontines: participants in turn order, contribution and schedule.
+// At each round the beneficiary receives the contributions of all the others;
+// on my own round I pay nothing and tick "Received" instead. A repeating
+// tontine shows the cycle in progress and keeps past cycles below. Unpaid
+// rounds and the pots to come are counted in the forecast (lib/tontine.ts).
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Form = { name: string; contribution: string; frequency: "monthly" | "weekly"; startDate: string; participants: string; myTurn: number };
+type Form = {
+  name: string; contribution: string; frequency: "monthly" | "weekly"; startDate: string; participants: string; myTurn: number; repeat: boolean;
+};
 
 const SELECT =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer";
+
+const parseAmount = (v: string) => Number(v.replace(/\s/g, "").replace(",", "."));
+
+function RoundList({ tontine, cycle, today, busy, run }: {
+  tontine: Tontine; cycle: number; today: string; busy: boolean; run: (fn: () => Promise<Tontine>) => void;
+}) {
+  const t = useTranslations("tontines");
+  const fmt = useFormat();
+  const pot = potAmount(tontine);
+  const received = tontine.receivedCycles.includes(cycle);
+
+  return (
+    <ul className="-mx-5 divide-y divide-border px-5">
+      {cycleRounds(tontine, cycle, today).map((r) => (
+        <li key={r.round} className={`flex items-center gap-3 py-2 text-sm ${r.isMine ? "font-medium" : ""}`}>
+          <span className="w-8 shrink-0 text-xs text-muted-foreground">#{r.position}</span>
+          <span className="w-24 shrink-0 text-xs text-muted-foreground">{fmt.date(r.date)}</span>
+          {r.isMine ? (
+            <>
+              <span className="min-w-0 flex-1 truncate text-income">{t("myTurnLabel", { amount: fmt.money(pot) })}</span>
+              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 cursor-pointer accent-primary"
+                  checked={received}
+                  disabled={busy}
+                  onChange={(e) => run(() => setPotReceived(tontine.id, e.target.checked, cycle))}
+                />
+                <span className={received ? "text-income" : "text-muted-foreground"}>{t("received")}</span>
+              </label>
+            </>
+          ) : (
+            <>
+              <span className="min-w-0 flex-1 truncate">{t("iPay", { amount: fmt.money(tontine.contribution), name: r.recipient })}</span>
+              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 cursor-pointer accent-primary"
+                  checked={r.paid}
+                  disabled={busy}
+                  onChange={(e) => run(() => setRoundPaid(tontine.id, r.round, e.target.checked))}
+                />
+                <span className={r.paid ? "text-income" : r.late ? "text-expense" : "text-muted-foreground"}>
+                  {r.paid ? t("roundPaid") : r.late ? t("roundLate") : t("roundToPay")}
+                </span>
+              </label>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function TontineCard({ tontine, onEdit, onDelete }: { tontine: Tontine; onEdit: () => void; onDelete: () => void }) {
   const t = useTranslations("tontines");
@@ -36,8 +93,10 @@ function TontineCard({ tontine, onEdit, onDelete }: { tontine: Tontine; onEdit: 
   const upsert = useFinanceStore((s) => s.upsertTontine);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const s = summary(tontine);
   const today = localToday();
+  const current = currentCycle(tontine, today);
+  const s = cycleSummary(tontine, current, today);
+  const past = Array.from({ length: current - 1 }, (_, i) => current - 1 - i); // most recent first
 
   async function run(fn: () => Promise<Tontine>) {
     setBusy(true);
@@ -65,6 +124,18 @@ function TontineCard({ tontine, onEdit, onDelete }: { tontine: Tontine; onEdit: 
         </div>
       }
     >
+      {tontine.repeat && (
+        <p className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {t("cycleRange", { n: current, from: fmt.date(s.from), to: fmt.date(s.to) })}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5">
+            <Repeat className="h-3 w-3" />
+            {t("repeats")}
+          </span>
+        </p>
+      )}
+
       <dl className="mb-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div><dt className="text-xs text-muted-foreground">{t("contribution")}</dt><dd className="font-semibold">{fmt.money(tontine.contribution)} · {t(tontine.frequency)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">{t("paid")}</dt><dd className="font-semibold">{fmt.money(s.paid)}</dd></div>
@@ -75,40 +146,28 @@ function TontineCard({ tontine, onEdit, onDelete }: { tontine: Tontine; onEdit: 
         </div>
       </dl>
 
-      <ul className="-mx-5 divide-y divide-border px-5">
-        {schedule(tontine).map((r) => (
-          <li key={r.round} className={`flex items-center gap-3 py-2 text-sm ${r.isMine ? "font-medium" : ""}`}>
-            <span className="w-8 shrink-0 text-xs text-muted-foreground">#{r.round}</span>
-            <span className="w-24 shrink-0 text-xs text-muted-foreground">{fmt.date(r.date)}</span>
-            <span className="min-w-0 flex-1 truncate">
-              {r.isMine ? t("myTurnLabel", { name: r.recipient }) : t("receives", { name: r.recipient })}
-            </span>
-            <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs">
-              <input
-                type="checkbox"
-                className="h-4 w-4 cursor-pointer accent-primary"
-                checked={r.paid}
-                disabled={busy}
-                onChange={(e) => run(() => setRoundPaid(tontine.id, r.round, e.target.checked))}
-              />
-              <span className={r.paid ? "text-income" : r.date < today ? "text-expense" : "text-muted-foreground"}>
-                {r.paid ? t("roundPaid") : r.date < today ? t("roundLate") : t("roundToPay")}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
+      <RoundList tontine={tontine} cycle={current} today={today} busy={busy} run={run} />
 
-      <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="h-4 w-4 cursor-pointer accent-primary"
-          checked={tontine.received}
-          disabled={busy}
-          onChange={(e) => run(() => setPotReceived(tontine.id, e.target.checked))}
-        />
-        {t("potReceived", { amount: fmt.money(s.pot) })}
-      </label>
+      {past.length > 0 && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("pastCycles", { count: past.length })}</summary>
+          <div className="mt-2 space-y-4">
+            {past.map((c) => {
+              const ps = cycleSummary(tontine, c, today);
+              return (
+                <div key={c}>
+                  <p className="mb-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{t("cycleRange", { n: c, from: fmt.date(ps.from), to: fmt.date(ps.to) })}</span>
+                    <span>{t("paid")} {fmt.money(ps.paid)}</span>
+                    {ps.leftToPay > 0 && <span className={ps.late > 0 ? "text-expense" : ""}>{t("leftToPay")} {fmt.money(ps.leftToPay)}</span>}
+                  </p>
+                  <RoundList tontine={tontine} cycle={c} today={today} busy={busy} run={run} />
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
       {error && <p className="mt-2 text-sm text-destructive">{tc("errorGeneric")}</p>}
     </SectionCard>
   );
@@ -120,17 +179,19 @@ export default function TontinesPage() {
   const upsert = useFinanceStore((s) => s.upsertTontine);
   const t = useTranslations("tontines");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   const [editing, setEditing] = useState<Tontine | "new" | null>(null);
-  const [form, setForm] = useState<Form>({ name: "", contribution: "", frequency: "monthly", startDate: "", participants: "", myTurn: 1 });
+  const [form, setForm] = useState<Form>({ name: "", contribution: "", frequency: "monthly", startDate: "", participants: "", myTurn: 1, repeat: false });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<"" | "invalid" | "generic">("");
   const [toDelete, setToDelete] = useState<Tontine | null>(null);
 
   const names = form.participants.split("\n").map((n) => n.trim()).filter(Boolean);
+  const previewAmount = parseAmount(form.contribution);
 
   function openNew() {
-    setForm({ name: "", contribution: "", frequency: "monthly", startDate: localToday(), participants: "", myTurn: 1 });
+    setForm({ name: "", contribution: "", frequency: "monthly", startDate: localToday(), participants: "", myTurn: 1, repeat: false });
     setError("");
     setEditing("new");
   }
@@ -138,14 +199,14 @@ export default function TontinesPage() {
   function openEdit(x: Tontine) {
     setForm({
       name: x.name, contribution: String(x.contribution), frequency: x.frequency, startDate: x.startDate,
-      participants: x.participants.join("\n"), myTurn: x.myTurn,
+      participants: x.participants.join("\n"), myTurn: x.myTurn, repeat: x.repeat,
     });
     setError("");
     setEditing(x);
   }
 
   async function save() {
-    const contribution = Number(form.contribution.replace(/\s/g, "").replace(",", "."));
+    const contribution = parseAmount(form.contribution);
     if (!form.name.trim() || !(contribution > 0) || names.length < 2 || form.myTurn > names.length || !form.startDate) {
       setError("invalid");
       return;
@@ -153,7 +214,7 @@ export default function TontinesPage() {
     setSaving(true);
     setError("");
     try {
-      const input = { name: form.name.trim(), contribution, frequency: form.frequency, startDate: form.startDate, participants: names, myTurn: form.myTurn };
+      const input = { name: form.name.trim(), contribution, frequency: form.frequency, startDate: form.startDate, participants: names, myTurn: form.myTurn, repeat: form.repeat };
       upsert(editing === "new" ? await createTontine(input) : await updateTontine((editing as Tontine).id, input));
       setEditing(null);
     } catch {
@@ -233,6 +294,15 @@ export default function TontinesPage() {
               <label className="text-xs font-medium text-muted-foreground" htmlFor="ton-start">{t("startDate")}</label>
               <Input id="ton-start" type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} />
             </div>
+            {previewAmount > 0 && names.length >= 2 && (
+              <p className="col-span-3 -mt-2 text-xs text-muted-foreground" aria-live="polite">
+                {t("potPreview", {
+                  total: fmt.money(potAmount({ contribution: previewAmount, participants: names })),
+                  count: names.length - 1,
+                  amount: fmt.money(previewAmount),
+                })}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground" htmlFor="ton-people">{t("participants")}</label>
@@ -254,6 +324,15 @@ export default function TontinesPage() {
               ))}
             </select>
           </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 cursor-pointer accent-primary"
+              checked={form.repeat}
+              onChange={(e) => setForm((f) => ({ ...f, repeat: e.target.checked }))}
+            />
+            {t("repeat")}
+          </label>
           {error === "invalid" && <p className="text-sm text-destructive">{t("invalid")}</p>}
           {error === "generic" && <p className="text-sm text-destructive">{tc("errorGeneric")}</p>}
         </div>

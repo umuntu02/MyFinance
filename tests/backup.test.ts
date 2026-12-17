@@ -15,7 +15,7 @@ import { setCategoryBudget } from "@/app/actions/categories";
 import { saveRule } from "@/app/actions/rules";
 import { confirmTransfer } from "@/app/actions/transfers";
 import { decideRecurring } from "@/app/actions/recurring";
-import { createTontine, setRoundPaid } from "@/app/actions/tontines";
+import { createTontine, setPotReceived, setRoundPaid } from "@/app/actions/tontines";
 import { saveImportProfile } from "@/app/actions/import-profiles";
 import { acceptInvite, sendInvite } from "@/app/actions/couple";
 import { NO_SHARES } from "@/lib/couple";
@@ -82,9 +82,11 @@ beforeAll(async () => {
     "confirmed",
   );
   const tontine = await createTontine({
-    name: "Tontine fictive", contribution: 50, frequency: "monthly", startDate: "2026-11-01", participants: ["Moi", "Awa", "Jean"], myTurn: 2,
+    name: "Tontine fictive", contribution: 50, frequency: "monthly", startDate: "2026-11-01", participants: ["Moi", "Awa", "Jean"], myTurn: 2, repeat: true,
   });
   await setRoundPaid(tontine.id, 1, true);
+  await setRoundPaid(tontine.id, 4, true); // cycle 2
+  await setPotReceived(tontine.id, true, 2);
   await saveImportProfile({ name: "Banque fictive", config: mapping });
 
   // Alice and Bob are a couple: the link must survive a restore, untouched.
@@ -110,7 +112,7 @@ describe("backup and restore", () => {
     expect(d.transfers).toHaveLength(1);
     expect(d.categoryRules).toHaveLength(1);
     expect(d.recurrings).toHaveLength(1);
-    expect(d.tontines[0].paidRounds).toEqual([1]);
+    expect(d.tontines[0]).toMatchObject({ repeat: true, paidRounds: [1, 4], receivedCycles: [2] });
     expect(d.importProfiles).toHaveLength(1);
   });
 
@@ -157,6 +159,17 @@ describe("backup and restore", () => {
     expect(after.recurrings).toHaveLength(1);
     expect(after.importProfiles).toHaveLength(1);
     expect(after.incomes).toHaveLength(d.incomes.length);
+  });
+
+  it("restores a tontine from an older backup (only `received`, no cycles)", async () => {
+    const old = {
+      name: "Tontine fictive", contribution: 50, frequency: "monthly", startDate: "2026-11-01",
+      participants: ["Moi", "Awa", "Jean"], myTurn: 2, paidRounds: [1, 2, 9], received: true,
+    };
+    const after = await restoreUserData({ data: { ...backup.data, tontines: [old] } });
+    // Not repeating: round 9 does not exist; my own round 2 is kept (ignored in the amounts).
+    expect(after.tontines.map((t) => [t.repeat, t.paidRounds, t.receivedCycles])).toEqual([[false, [1, 2], [1]]]);
+    await restoreUserData(backup);
   });
 
   it("drops transfers whose legs are missing and repairs the main account", async () => {

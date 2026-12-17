@@ -58,7 +58,7 @@ describe("tontines", () => {
   it("are visible and editable by their owner only", async () => {
     signInAs(alice);
     expect((await setRoundPaid(ids.tontine, 1, true)).paidRounds).toEqual([1]);
-    expect((await setPotReceived(ids.tontine, true)).received).toBe(true);
+    expect((await setPotReceived(ids.tontine, true)).receivedCycles).toEqual([1]);
     // Fewer participants: rounds that no longer exist are dropped.
     await setRoundPaid(ids.tontine, 3, true);
     expect((await updateTontine(ids.tontine, { ...tontineInput, participants: ["Alice", "Awa"] })).paidRounds).toEqual([1]);
@@ -71,7 +71,40 @@ describe("tontines", () => {
     await deleteTontine(ids.tontine);
 
     signInAs(alice);
-    expect((await getUserData()).tontines.map((t) => [t.paidRounds, t.received])).toEqual([[[1], true]]);
+    expect((await getUserData()).tontines.map((t) => [t.paidRounds, t.receivedCycles, t.repeat])).toEqual([[[1], [1], false]]);
+  });
+
+  it("repeating tontine: rounds and received pots of later cycles are kept", async () => {
+    signInAs(alice);
+    const t = await createTontine({ ...tontineInput, repeat: true });
+    expect(t.repeat).toBe(true);
+    await setRoundPaid(t.id, 2, true);
+    await setRoundPaid(t.id, 5, true); // cycle 2, position 2
+    expect((await setPotReceived(t.id, true, 2)).receivedCycles).toEqual([2]);
+    // Fewer participants on a repeating tontine: every round number keeps its date, nothing dropped.
+    const edited = await updateTontine(t.id, { ...tontineInput, repeat: true, participants: ["Alice", "Awa"] });
+    expect([edited.paidRounds, edited.receivedCycles]).toEqual([[2, 5], [2]]);
+    // Cycle 1 also writes the old "received" column (rollback safety).
+    await setPotReceived(t.id, true, 1);
+    expect((await prisma.tontine.findUniqueOrThrow({ where: { id: t.id } })).received).toBe(true);
+    await setPotReceived(t.id, false, 1);
+    const row = await prisma.tontine.findUniqueOrThrow({ where: { id: t.id } });
+    expect([row.received, row.receivedCycles]).toEqual([false, [2]]);
+    await deleteTontine(t.id);
+  });
+
+  it("existing tontines: repeat off, ticked rounds and received pot kept", async () => {
+    signInAs(alice);
+    // A row as written before cycles existed: only `received`, my own round ticked.
+    const old = await prisma.tontine.create({
+      data: {
+        userId: alice.id, name: "Ancienne", contribution: 500, frequency: "monthly", startDate: new Date("2026-11-05"),
+        participants: ["Tidiane", "Alice", "Yannick", "Ally"], myTurn: 2, paidRounds: [1, 2], received: true,
+      },
+    });
+    const t = (await getUserData()).tontines.find((x) => x.id === old.id)!;
+    expect([t.repeat, t.paidRounds, t.receivedCycles]).toEqual([false, [1, 2], [1]]);
+    await deleteTontine(old.id);
   });
 
   it("rejects a turn outside the participants", async () => {

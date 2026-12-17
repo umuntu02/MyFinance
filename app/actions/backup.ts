@@ -136,6 +136,7 @@ const recurringSchema = z.object({
   status: z.enum(["confirmed", "dismissed"]),
 });
 
+const MAX_ROUND = 5000;
 const tontineSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
@@ -144,8 +145,11 @@ const tontineSchema = z
     startDate: dateString,
     participants: z.array(z.string().trim().min(1).max(60)).min(2).max(60),
     myTurn: z.number().int().min(1),
-    paidRounds: z.array(z.number().int().min(1).max(60)).max(60).default([]),
+    repeat: z.boolean().default(false),
+    paidRounds: z.array(z.number().int().min(1).max(MAX_ROUND)).max(MAX_ROUND).default([]),
+    // Older backups only have `received` (pot of cycle 1).
     received: z.boolean().default(false),
+    receivedCycles: z.array(z.number().int().min(1).max(MAX_ROUND)).max(MAX_ROUND).default([]),
   })
   .refine((t) => t.myTurn <= t.participants.length, { message: "INVALID_TURN", path: ["myTurn"] });
 
@@ -302,9 +306,10 @@ export async function restoreUserData(input: unknown): Promise<FinanceSnapshot> 
     prisma.tontine.createMany({
       data: (data.tontines ?? []).map((t) => ({
         userId, name: t.name, contribution: t.contribution, frequency: t.frequency, startDate: new Date(t.startDate),
-        participants: t.participants, myTurn: t.myTurn,
-        paidRounds: [...new Set(t.paidRounds.filter((r) => r <= t.participants.length))].sort((a, b) => a - b),
-        received: t.received,
+        participants: t.participants, myTurn: t.myTurn, repeat: t.repeat,
+        paidRounds: [...new Set(t.repeat ? t.paidRounds : t.paidRounds.filter((r) => r <= t.participants.length))].sort((a, b) => a - b),
+        received: t.received || t.receivedCycles.includes(1),
+        receivedCycles: [...new Set([...t.receivedCycles, ...(t.received ? [1] : [])])].sort((a, b) => a - b),
       })),
     }),
     ...(data.prefs

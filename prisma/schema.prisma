@@ -368,22 +368,27 @@ model Recurring {
 // Phase 4: sharing.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// A rotating tontine: every round each participant pays `contribution`, and
-// one participant (in `participants` order) receives the pot. The user is the
-// participant at position `myTurn` (1-based). `paidRounds` lists the rounds
-// the user has paid; `received` says whether the user got their pot.
+// A rotating tontine: every round one participant (in `participants` order)
+// receives `contribution` from each of the OTHER participants. The user is the
+// participant at position `myTurn` (1-based). See lib/tontine.ts.
 model Tontine {
-  id           String             @id @default(cuid())
-  name         String
-  contribution Decimal            @db.Decimal(12, 2)
-  frequency    RecurringFrequency
-  startDate    DateTime           @db.Date
-  participants Json // string[] — names, in turn order
-  myTurn       Int
-  paidRounds   Int[]              @default([])
-  received     Boolean            @default(false)
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  id             String             @id @default(cuid())
+  name           String
+  contribution   Decimal            @db.Decimal(12, 2)
+  frequency      RecurringFrequency
+  startDate      DateTime           @db.Date
+  participants   Json // string[] — names, in turn order
+  myTurn         Int // position (1-based) in which the user receives the pot
+  // Starts over in the same order after the last round.
+  repeat         Boolean            @default(false)
+  // Round numbers, continuous across cycles (round N+1 = cycle 2, position 1).
+  paidRounds     Int[]              @default([])
+  // Pot of cycle 1 received (kept in sync with receivedCycles, for rollback).
+  received       Boolean            @default(false)
+  // Cycles in which the user received their pot.
+  receivedCycles Int[]              @default([])
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
