@@ -441,6 +441,12 @@
     "utilities": "水电燃气",
     "entertainment": "娱乐",
     "healthcare": "医疗",
-    "shopping": "购物"
+    "shopping": "购物",
+    "family": "家庭",
+    "donations": "捐赠",
+    "subscriptions": "订阅",
+    "insurance": "保险",
+    "bankFees": "银行费用",
+    "savings": "储蓄"
   }
 }

@@ -6,6 +6,8 @@ import type {
   UserPrefs,
   ImportProfile,
   ImportMapping,
+  CategoryRule,
+  TransferLink,
 } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -39,6 +41,7 @@ type IncomeRow = {
   category: string;
   amount: DecimalLike;
   notes: string | null;
+  transfer?: { id: string; status: string } | null;
 };
 
 type ExpenseRow = {
@@ -48,6 +51,7 @@ type ExpenseRow = {
   category: string;
   amount: DecimalLike;
   status: "Paid" | "Pending";
+  transfer?: { id: string; status: string } | null;
 };
 
 type GoalRow = {
@@ -85,6 +89,7 @@ export function serializeIncome(row: IncomeRow): Income {
     category: row.category,
     amount: toNumber(row.amount),
     notes: row.notes ?? undefined,
+    ...confirmedTransfer(row.transfer),
   };
 }
 
@@ -96,7 +101,25 @@ export function serializeExpense(row: ExpenseRow): Expense {
     category: row.category,
     amount: toNumber(row.amount),
     status: row.status,
+    ...confirmedTransfer(row.transfer),
   };
+}
+
+function confirmedTransfer(t: { id: string; status: string } | null | undefined) {
+  return t && t.status === "confirmed" ? { transferId: t.id } : {};
+}
+
+export function serializeRule(row: { id: string; type: "income" | "expense"; keyword: string; category: string }): CategoryRule {
+  return { id: row.id, type: row.type, keyword: row.keyword, category: row.category };
+}
+
+export function serializeTransfer(row: {
+  id: string;
+  expenseId: string;
+  incomeId: string;
+  status: "confirmed" | "dismissed";
+}): TransferLink {
+  return { id: row.id, expenseId: row.expenseId, incomeId: row.incomeId, status: row.status };
 }
 
 export function serializeGoal(row: GoalRow): SavingsGoal {

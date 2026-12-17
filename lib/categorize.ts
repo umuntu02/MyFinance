@@ -1,0 +1,184 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Keyword categorisation — used at import and when learning from corrections.
+//
+// A rule is a keyword (one or more words) and a category. It matches a label
+// when the keyword's words appear, in order and side by side, among the
+// label's words ("carrefour" matches "CB CARREFOUR CITY 12/03" but not
+// "CARREFOURS"). Among matching rules the USER's rules win; within a group the
+// longest keyword wins ("uber eats" beats "uber").
+//
+// Built-in rules live here, in code (not in the database); the user's own
+// rules are CategoryRule rows, editable on /rules. Category values are the
+// stored identifiers (English default names), translated only on display.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type TxType = "income" | "expense";
+
+export type KeywordRule = {
+  keyword: string; // normalised: see normalizeLabel
+  category: string;
+  type: TxType;
+};
+
+// Words that say how a payment was made, not who was paid.
+const NOISE = new Set([
+  "cb", "carte", "paiement", "paiemt", "achat", "prlv", "prelevement", "prelvt", "sepa",
+  "vir", "virement", "vrt", "inst", "instantane", "recu", "emis", "de", "du", "des", "la",
+  "le", "les", "et", "a", "au", "aux", "en", "par", "pour", "sur", "fr", "france", "sa", "sas",
+  "sarl", "eur", "euro", "euros", "ref", "facture", "fact", "date", "op", "operation", "www",
+  "com", "http", "https", "retrait", "dab", "gab", "card", "payment", "debit", "credit",
+]);
+
+/** Lower case, accents removed, punctuation to spaces, single spaces. */
+export function normalizeLabel(label: string): string {
+  return label
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function words(label: string): string[] {
+  const n = normalizeLabel(label);
+  return n ? n.split(" ") : [];
+}
+
+function containsPhrase(haystack: string[], needle: string[]): boolean {
+  if (needle.length === 0 || needle.length > haystack.length) return false;
+  outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * The keyword to learn from a label the user re-categorised: its first
+ * meaningful word (no payment-method noise, no numbers / dates / references).
+ * "CB CARREFOUR CITY 12/03 PARIS" → "carrefour". Null when nothing usable.
+ */
+export function keywordFor(label: string): string | null {
+  for (const w of words(label)) {
+    if (w.length < 3 || NOISE.has(w) || /\d/.test(w)) continue;
+    return w;
+  }
+  return null;
+}
+
+// Built-in rules. Keep keywords specific: a wrong automatic category is worse
+// than "Other" (ambiguous words such as "casino", "action" or "april" are
+// deliberately left out). Categories must be default category names (lib/user-seed.ts).
+const DEFAULTS: Record<string, { type: TxType; keywords: string[] }> = {
+  "Food & Dining": {
+    type: "expense",
+    keywords: [
+      "carrefour", "leclerc", "auchan", "lidl", "aldi", "intermarche", "monoprix", "franprix",
+      "picard", "super u", "hyper u", "systeme u", "biocoop", "grand frais", "netto",
+      "mcdonald", "mcdonalds", "burger king", "kfc", "uber eats", "deliveroo",
+      "just eat", "starbucks", "boulangerie", "restaurant", "brasserie", "pizzeria",
+    ],
+  },
+  Transport: {
+    type: "expense",
+    keywords: [
+      "sncf", "ouigo", "ratp", "navigo", "transilien", "tcl", "uber", "bolt", "heetch",
+      "blablacar", "totalenergies", "esso", "shell", "avia", "autoroute", "vinci autoroutes",
+      "sanef", "aprr", "parking", "indigo", "air france", "easyjet", "ryanair", "transavia",
+    ],
+  },
+  Subscriptions: {
+    type: "expense",
+    keywords: [
+      "free mobile", "free telecom", "freebox", "orange", "sosh", "sfr", "red by sfr",
+      "bouygues", "b and you", "netflix", "spotify", "deezer", "disney plus", "canal",
+      "amazon prime", "prime video", "youtube premium", "apple com bill", "icloud",
+      "google storage", "basic fit", "fitness park",
+    ],
+  },
+  Utilities: {
+    type: "expense",
+    keywords: ["edf", "engie", "ekwateur", "veolia", "suez", "eau de paris", "grdf"],
+  },
+  Housing: {
+    type: "expense",
+    keywords: ["loyer", "foncia", "nexity", "syndic", "pret immobilier", "credit immobilier"],
+  },
+  Healthcare: {
+    type: "expense",
+    keywords: ["pharmacie", "doctolib", "medecin", "dentiste", "kine", "hopital", "laboratoire", "opticien"],
+  },
+  Insurance: {
+    type: "expense",
+    keywords: [
+      "assurance", "axa", "maif", "macif", "matmut", "allianz", "groupama", "gmf", "maaf",
+      "mma", "mutuelle", "harmonie mutuelle", "alan",
+    ],
+  },
+  "Bank Fees": {
+    type: "expense",
+    keywords: ["frais bancaires", "frais tenue", "cotisation carte", "commission", "agios", "frais carte", "cotis"],
+  },
+  Shopping: {
+    type: "expense",
+    keywords: [
+      "amazon", "fnac", "darty", "boulanger", "decathlon", "ikea", "zara", "h m", "primark",
+      "cdiscount", "leroy merlin", "castorama", "sephora", "kiabi", "vinted",
+    ],
+  },
+  Entertainment: {
+    type: "expense",
+    keywords: ["cinema", "ugc", "pathe", "gaumont", "mk2", "steam", "playstation", "nintendo", "ticketmaster"],
+  },
+  Donations: {
+    type: "expense",
+    keywords: ["unicef", "croix rouge", "restos du coeur", "medecins sans frontieres", "secours populaire", "secours catholique", "don"],
+  },
+  Savings: {
+    type: "expense",
+    keywords: ["livret a", "ldds", "livret", "epargne", "pel", "assurance vie"],
+  },
+  Salary: { type: "income", keywords: ["salaire", "paie", "remuneration"] },
+  Investment: { type: "income", keywords: ["dividende", "dividendes", "interets"] },
+};
+
+export const DEFAULT_RULES: KeywordRule[] = Object.entries(DEFAULTS).flatMap(([category, d]) =>
+  d.keywords.map((keyword) => ({ keyword: normalizeLabel(keyword), category, type: d.type })),
+);
+
+type Compiled = { rule: KeywordRule; words: string[]; user: boolean };
+
+/**
+ * Build a categoriser from the user's rules (priority) and the built-in ones.
+ * `available` limits results to categories the user still has (a deleted
+ * category is never suggested). Returns null when nothing matches.
+ */
+export function createCategorizer(
+  userRules: KeywordRule[],
+  available?: { income: Iterable<string>; expense: Iterable<string> },
+) {
+  const allowed = available
+    ? { income: new Set(available.income), expense: new Set(available.expense) }
+    : null;
+  const compile = (rules: KeywordRule[], user: boolean): Compiled[] =>
+    rules
+      .map((rule) => ({ rule, words: words(rule.keyword), user }))
+      .filter((c) => c.words.length > 0);
+  // User rules first, then longest keyword first, so the first match wins.
+  const rules = [...compile(userRules, true), ...compile(DEFAULT_RULES, false)].sort(
+    (a, b) => Number(b.user) - Number(a.user) || b.words.length - a.words.length ||
+      b.rule.keyword.length - a.rule.keyword.length,
+  );
+
+  return function categorize(label: string, type: TxType): string | null {
+    const labelWords = words(label);
+    for (const c of rules) {
+      if (c.rule.type !== type) continue;
+      if (allowed && !allowed[type].has(c.rule.category)) continue;
+      if (containsPhrase(labelWords, c.words)) return c.rule.category;
+    }
+    return null;
+  };
+}

@@ -441,6 +441,12 @@
     "utilities": "Suministros",
     "entertainment": "Ocio",
     "healthcare": "Salud",
-    "shopping": "Compras"
+    "shopping": "Compras",
+    "family": "Familia",
+    "donations": "Donaciones",
+    "subscriptions": "Suscripciones",
+    "insurance": "Seguros",
+    "bankFees": "Comisiones bancarias",
+    "savings": "Ahorro"
   }
 }

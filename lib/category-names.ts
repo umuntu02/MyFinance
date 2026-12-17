@@ -21,6 +21,12 @@ export const DEFAULT_CATEGORY_KEYS: Record<string, string> = {
   Entertainment: "entertainment",
   Healthcare: "healthcare",
   Shopping: "shopping",
+  Family: "family",
+  Donations: "donations",
+  Subscriptions: "subscriptions",
+  Insurance: "insurance",
+  "Bank Fees": "bankFees",
+  Savings: "savings",
 };
 
 export function categoryKey(name: string): string | undefined {

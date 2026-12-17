@@ -441,6 +441,12 @@
     "utilities": "Amazi n'umuyagankuba",
     "entertainment": "Ukwinezereza",
     "healthcare": "Amagara",
-    "shopping": "Ivyaguzwe"
+    "shopping": "Ivyaguzwe",
+    "family": "Umuryango",
+    "donations": "Intererano",
+    "subscriptions": "Amafaranga y'ukwiyandikisha",
+    "insurance": "Ubwishingizi",
+    "bankFees": "Amafaranga ya banki",
+    "savings": "Kuzigama"
   }
 }

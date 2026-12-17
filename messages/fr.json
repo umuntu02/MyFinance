@@ -441,6 +441,12 @@
     "utilities": "Énergie & charges",
     "entertainment": "Loisirs",
     "healthcare": "Santé",
-    "shopping": "Achats"
+    "shopping": "Achats",
+    "family": "Famille",
+    "donations": "Dons",
+    "subscriptions": "Abonnements",
+    "insurance": "Assurances",
+    "bankFees": "Frais bancaires",
+    "savings": "Épargne"
   }
 }

@@ -4,6 +4,7 @@ import {
   Home, Utensils, Car, Zap, Tv2, HeartPulse, ShoppingBag,
   ShieldCheck, Plane, Laptop, Target, DollarSign, BarChart3,
   Tag, Settings, LayoutDashboard, Wallet,
+  Users, HeartHandshake, Repeat, Landmark, PiggyBank,
 } from "lucide-react";
 
 const ICON_MAP: Record<string, ElementType> = {
@@ -30,6 +31,11 @@ const ICON_MAP: Record<string, ElementType> = {
   "settings":      Settings,
   "layout-dashboard": LayoutDashboard,
   "wallet":        Wallet,
+  "users":         Users,
+  "heart-handshake": HeartHandshake,
+  "repeat":        Repeat,
+  "landmark":      Landmark,
+  "piggy-bank":    PiggyBank,
 };
 
 export function getIcon(name: string): ElementType {

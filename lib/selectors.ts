@@ -22,21 +22,36 @@ function currentYearMonth(): string {
   return `${y}-${m}`;
 }
 
+// ── Internal transfers ─────────────────────────────────────────────────────────
+// A confirmed internal transfer (money moved between the user's own accounts)
+// is neither spending nor income: both legs stay listed but every aggregate
+// below leaves them out.
+
+export function counted<T extends { transferId?: string }>(list: T[]): T[] {
+  return list.some((x) => x.transferId) ? list.filter((x) => !x.transferId) : list;
+}
+
 // ── Aggregate helpers ─────────────────────────────────────────────────────────
 
 export function totalIncome(incomes: Income[]): number {
+  incomes = counted(incomes);
   return incomes.reduce((s, i) => s + i.amount, 0);
 }
 
 export function totalExpenses(expenses: Expense[]): number {
+  expenses = counted(expenses);
   return expenses.reduce((s, e) => s + e.amount, 0);
 }
 
 export function netSavings(incomes: Income[], expenses: Expense[]): number {
+  incomes = counted(incomes);
+  expenses = counted(expenses);
   return totalIncome(incomes) - totalExpenses(expenses);
 }
 
 export function savingsRate(incomes: Income[], expenses: Expense[]): number {
+  incomes = counted(incomes);
+  expenses = counted(expenses);
   const inc = totalIncome(incomes);
   if (inc === 0) return 0;
   return (netSavings(incomes, expenses) / inc) * 100;
@@ -45,11 +60,13 @@ export function savingsRate(incomes: Income[], expenses: Expense[]): number {
 // ── This-month helpers ────────────────────────────────────────────────────────
 
 export function thisMonthIncome(incomes: Income[]): number {
+  incomes = counted(incomes);
   const ym = currentYearMonth();
   return incomes.filter((i) => toYearMonth(i.date) === ym).reduce((s, i) => s + i.amount, 0);
 }
 
 export function thisMonthExpenses(expenses: Expense[]): number {
+  expenses = counted(expenses);
   const ym = currentYearMonth();
   return expenses.filter((e) => toYearMonth(e.date) === ym).reduce((s, e) => s + e.amount, 0);
 }
@@ -90,6 +107,7 @@ const EXPENSE_CATEGORY_ICONS: Record<ExpenseCategoryName, string> = {
 };
 
 export function incomeByCategory(incomes: Income[]): IncomeCategory[] {
+  incomes = counted(incomes);
   const map = new Map<IncomeCategoryName, { total: number; count: number }>();
   for (const i of incomes) {
     const cur = map.get(i.category) ?? { total: 0, count: 0 };
@@ -105,6 +123,7 @@ export function incomeByCategory(incomes: Income[]): IncomeCategory[] {
 }
 
 export function expenseByCategory(expenses: Expense[]): ExpenseCategory[] {
+  expenses = counted(expenses);
   const map = new Map<ExpenseCategoryName, { total: number; count: number }>();
   for (const e of expenses) {
     const cur = map.get(e.category) ?? { total: 0, count: 0 };
@@ -126,6 +145,8 @@ export function monthlyBreakdown(
   expenses: Expense[],
   limit = 6
 ): MonthlyBreakdown[] {
+  incomes = counted(incomes);
+  expenses = counted(expenses);
   const allMonths = new Set([
     ...incomes.map((i) => toYearMonth(i.date)),
     ...expenses.map((e) => toYearMonth(e.date)),
@@ -167,6 +188,8 @@ export function incomeVsExpensesSeries(
   granularity: Granularity = "month",
   limit?: number
 ): ChartDataPoint[] {
+  incomes = counted(incomes);
+  expenses = counted(expenses);
   if (granularity === "year") {
     const years = Array.from(
       new Set([
@@ -197,8 +220,9 @@ export function incomeVsExpensesSeries(
 // period of data. The sign is the raw change (positive = the total went up);
 // callers decide whether "up" is good (income) or bad (expenses).
 export function monthOverMonthChange(
-  rows: { date: string; amount: number }[]
+  rows: { date: string; amount: number; transferId?: string }[]
 ): number | null {
+  rows = counted(rows);
   const months = Array.from(new Set(rows.map((r) => toYearMonth(r.date)))).sort();
   if (months.length < 2) return null;
   const totalFor = (ym: string) =>
@@ -218,6 +242,8 @@ export function avgSavingsRate(
   expenses: Expense[],
   months = 6
 ): number | null {
+  incomes = counted(incomes);
+  expenses = counted(expenses);
   const rates = monthlyBreakdown(incomes, expenses, months)
     .filter((b) => b.income > 0)
     .map((b) => b.savingsRate);

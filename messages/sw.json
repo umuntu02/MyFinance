@@ -441,6 +441,12 @@
     "utilities": "Huduma za nyumbani",
     "entertainment": "Burudani",
     "healthcare": "Afya",
-    "shopping": "Manunuzi"
+    "shopping": "Manunuzi",
+    "family": "Familia",
+    "donations": "Michango",
+    "subscriptions": "Usajili",
+    "insurance": "Bima",
+    "bankFees": "Ada za benki",
+    "savings": "Akiba"
   }
 }

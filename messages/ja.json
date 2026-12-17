@@ -441,6 +441,12 @@
     "utilities": "光熱費",
     "entertainment": "娯楽",
     "healthcare": "医療",
-    "shopping": "買い物"
+    "shopping": "買い物",
+    "family": "家族",
+    "donations": "寄付",
+    "subscriptions": "サブスクリプション",
+    "insurance": "保険",
+    "bankFees": "銀行手数料",
+    "savings": "貯蓄"
   }
 }

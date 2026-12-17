@@ -441,6 +441,12 @@
     "utilities": "Utenze",
     "entertainment": "Svago",
     "healthcare": "Salute",
-    "shopping": "Acquisti"
+    "shopping": "Acquisti",
+    "family": "Famiglia",
+    "donations": "Donazioni",
+    "subscriptions": "Abbonamenti",
+    "insurance": "Assicurazioni",
+    "bankFees": "Spese bancarie",
+    "savings": "Risparmio"
   }
 }

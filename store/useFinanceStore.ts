@@ -6,6 +6,8 @@ import type {
   UserPrefs,
   Category,
   ImportProfile,
+  CategoryRule,
+  TransferLink,
 } from "@/types";
 import { DEFAULT_PREFS } from "@/lib/seed";
 
@@ -29,6 +31,8 @@ export type FinanceSnapshot = {
   incomeCategories: Category[];
   expenseCategories: Category[];
   importProfiles: ImportProfile[];
+  categoryRules: CategoryRule[];
+  transfers: TransferLink[];
   prefs: UserPrefs;
 };
 
@@ -40,7 +44,8 @@ export type ListKey =
   | "savingsGoals"
   | "incomeCategories"
   | "expenseCategories"
-  | "importProfiles";
+  | "importProfiles"
+  | "categoryRules";
 
 export type ListItem<K extends ListKey> = FinanceSnapshot[K][number];
 
@@ -73,6 +78,14 @@ type FinanceStore = FinanceSnapshot & {
   upsertImportProfile: (profile: ImportProfile) => void;
   deleteImportProfile: (id: string) => void;
 
+  // Categorisation rules (server persists; mirror locally)
+  upsertRule: (rule: CategoryRule) => void;
+
+  // Transfer decisions: record one (confirmed legs get transferId, so they
+  // leave every total) or forget one (legs count again).
+  addTransfer: (link: TransferLink) => void;
+  removeTransfer: (id: string) => void;
+
   // Prefs cache (server persists; this only reflects the change locally)
   updatePrefs: (updates: Partial<UserPrefs>) => void;
 
@@ -89,6 +102,8 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
   incomeCategories: [],
   expenseCategories: [],
   importProfiles: [],
+  categoryRules: [],
+  transfers: [],
   prefs: DEFAULT_PREFS,
   hydrated: false,
 
@@ -148,6 +163,45 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
     set((s) => ({
       importProfiles: s.importProfiles.filter((p) => p.id !== id),
     })),
+
+  upsertRule: (rule) =>
+    set((s) => {
+      const others = s.categoryRules.filter(
+        (r) => r.id !== rule.id && !(r.type === rule.type && r.keyword === rule.keyword),
+      );
+      return {
+        categoryRules: [...others, rule].sort((a, b) => a.keyword.localeCompare(b.keyword)),
+      };
+    }),
+
+  addTransfer: (link) =>
+    set((s) => {
+      const confirmed = link.status === "confirmed";
+      return {
+        transfers: [...s.transfers.filter((t) => t.id !== link.id), link],
+        expenses: confirmed
+          ? s.expenses.map((e) => (e.id === link.expenseId ? { ...e, transferId: link.id } : e))
+          : s.expenses,
+        incomes: confirmed
+          ? s.incomes.map((i) => (i.id === link.incomeId ? { ...i, transferId: link.id } : i))
+          : s.incomes,
+      };
+    }),
+
+  removeTransfer: (id) =>
+    set((s) => {
+      const strip = <T extends { transferId?: string }>(x: T): T => {
+        if (x.transferId !== id) return x;
+        const copy = { ...x };
+        delete copy.transferId;
+        return copy;
+      };
+      return {
+        transfers: s.transfers.filter((t) => t.id !== id),
+        expenses: s.expenses.map(strip),
+        incomes: s.incomes.map(strip),
+      };
+    }),
 
   updatePrefs: (updates) =>
     set((s) => ({ prefs: { ...s.prefs, ...updates } })),

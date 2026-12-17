@@ -44,6 +44,9 @@ export type Income = {
   category: IncomeCategoryName;
   amount: number;
   notes?: string;
+  /** Set when this income is one leg of a CONFIRMED internal transfer: it is
+   *  listed but left out of every total. */
+  transferId?: string;
 };
 
 export type Expense = {
@@ -53,6 +56,25 @@ export type Expense = {
   category: ExpenseCategoryName;
   amount: number;
   status: "Paid" | "Pending";
+  /** Set when this expense is one leg of a CONFIRMED internal transfer. */
+  transferId?: string;
+};
+
+// A user categorisation rule (keyword → category). See lib/categorize.ts.
+export type CategoryRule = {
+  id: string;
+  type: "income" | "expense";
+  keyword: string;
+  category: string;
+};
+
+// A decision about an expense/income pair: confirmed internal transfer, or
+// dismissed (never proposed again).
+export type TransferLink = {
+  id: string;
+  expenseId: string;
+  incomeId: string;
+  status: "confirmed" | "dismissed";
 };
 
 export type SavingsGoal = {

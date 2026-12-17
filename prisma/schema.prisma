@@ -40,6 +40,8 @@ model User {
   categories     Category[]
   prefs          UserPrefs?
   importProfiles ImportProfile[]
+  categoryRules  CategoryRule[]
+  transfers      Transfer[]
 
   @@map("user")
 }
@@ -64,6 +66,8 @@ model Income {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  transfer Transfer?
+
   @@index([userId])
 }
 
@@ -79,6 +83,8 @@ model Expense {
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transfer Transfer?
 
   @@index([userId])
 }
@@ -135,6 +141,10 @@ model UserPrefs {
   logoUrl       String?
   avatarUrl     String?
   monthlyBudget Decimal  @default(3500) @db.Decimal(12, 2)
+  // Version of the default category set already added to this account. New
+  // defaults (phase 2: Family, Donations…) are added once, then never again,
+  // so a category the user deleted does not come back.
+  defaultCategoriesVersion Int @default(1)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -162,6 +172,55 @@ model ImportProfile {
 
   @@unique([userId, name])
   @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CategoryRule — the user's own categorisation rules ("CARREFOUR" → Food &
+// Dining). Created from the user's corrections and editable on /rules. They
+// take priority over the built-in keyword rules (lib/categorize), which live
+// in code, not in the database.
+// ─────────────────────────────────────────────────────────────────────────────
+model CategoryRule {
+  id        String       @id @default(cuid())
+  type      CategoryType
+  keyword   String // normalised (lower case, no accents)
+  category  String // category name, as stored on transactions
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, keyword])
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Transfer — a money movement between the user's own accounts: one expense
+// (money out) paired with one income (money in) of the same amount. Detected
+// pairs are PROPOSED; the user confirms (both legs are then left out of every
+// total, never deleted) or dismisses (the pair is not proposed again).
+// ─────────────────────────────────────────────────────────────────────────────
+model Transfer {
+  id        String         @id @default(cuid())
+  status    TransferStatus
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  expenseId String  @unique
+  expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  incomeId  String  @unique
+  income    Income  @relation(fields: [incomeId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum TransferStatus {
+  confirmed
+  dismissed
 }
 
 enum CategoryType {

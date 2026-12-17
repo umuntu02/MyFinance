@@ -441,6 +441,12 @@
     "utilities": "Utilities",
     "entertainment": "Entertainment",
     "healthcare": "Healthcare",
-    "shopping": "Shopping"
+    "shopping": "Shopping",
+    "family": "Family",
+    "donations": "Donations",
+    "subscriptions": "Subscriptions",
+    "insurance": "Insurance",
+    "bankFees": "Bank fees",
+    "savings": "Savings"
   }
 }

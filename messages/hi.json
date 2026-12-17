@@ -441,6 +441,12 @@
     "utilities": "बिजली-पानी",
     "entertainment": "मनोरंजन",
     "healthcare": "स्वास्थ्य",
-    "shopping": "खरीदारी"
+    "shopping": "खरीदारी",
+    "family": "परिवार",
+    "donations": "दान",
+    "subscriptions": "सदस्यताएँ",
+    "insurance": "बीमा",
+    "bankFees": "बैंक शुल्क",
+    "savings": "बचत"
   }
 }

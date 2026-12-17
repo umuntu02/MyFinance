@@ -12,7 +12,10 @@ import {
   serializeCategory,
   serializePrefs,
   serializeImportProfile,
+  serializeRule,
+  serializeTransfer,
 } from "@/lib/serialize";
+import { ensureDefaultCategories } from "@/lib/user-seed";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-side data layer (step 6.3)
@@ -32,13 +35,23 @@ export async function getUserData(): Promise<FinanceSnapshot> {
 
   const userId = session.user.id;
 
-  const [incomes, expenses, goals, categories, importProfiles, prefs] = await Promise.all([
-    prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" } }),
-    prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" } }),
+  // Accounts created before a new default category set get it once.
+  const version = await prisma.userPrefs.findUnique({
+    where: { userId },
+    select: { defaultCategoriesVersion: true },
+  });
+  if (version) await ensureDefaultCategories(userId, version.defaultCategoriesVersion);
+
+  const transferSelect = { select: { id: true, status: true } } as const;
+  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers] = await Promise.all([
+    prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
+    prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     prisma.category.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.importProfile.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.userPrefs.findUnique({ where: { userId } }),
+    prisma.categoryRule.findMany({ where: { userId }, orderBy: { keyword: "asc" } }),
+    prisma.transfer.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
   ]);
 
   const allCategories = categories.map(serializeCategory);
@@ -50,6 +63,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     incomeCategories: allCategories.filter((c) => c.type === "income"),
     expenseCategories: allCategories.filter((c) => c.type === "expense"),
     importProfiles: importProfiles.map(serializeImportProfile),
+    categoryRules: rules.map(serializeRule),
+    transfers: transfers.map(serializeTransfer),
     prefs: prefs
       ? serializePrefs(prefs)
       : { ...DEFAULT_PREFS, displayName: session.user.name ?? DEFAULT_PREFS.displayName },
