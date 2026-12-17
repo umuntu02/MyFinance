@@ -163,9 +163,12 @@ describe("tontine cycles", () => {
       // 5 Dec is my round, already past and not ticked: no payment, no pot (prudent).
     ]);
     const f = buildForecast({ today: "2026-12-17", accounts: [main], incomes: [], expenses: [], recurrings: [], occurrences: [], extra: items })!;
-    // Until 31 Dec: the late round stays at its date, flagged; January is next month.
-    expect(f.items.map((i) => [i.date, i.amount, Boolean(i.late), i.tontineId, i.round])).toEqual([["2026-11-05", -500, true, "t1", 1]]);
-    expect([f.endBalance, f.toPay]).toEqual([500, 500]);
+    // Until 31 Jan: the late round stays at its date, flagged, in December; January's round next.
+    expect(f.months.map((m) => [m.month, m.items.map((i) => [i.date, i.amount, Boolean(i.late), i.tontineId, i.round])])).toEqual([
+      ["2026-12", [["2026-11-05", -500, true, "t1", 1]]],
+      ["2027-01", [["2027-01-05", -500, false, "t1", 3]]],
+    ]);
+    expect([f.months[0].endBalance, f.endBalance, f.toPay]).toEqual([500, 0, 500]);
   });
 });
 

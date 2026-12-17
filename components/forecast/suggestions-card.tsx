@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { linkOccurrence, rejectCandidate } from "@/app/actions/schedule";
-import { findMatches, matchableTxs } from "@/lib/schedule";
+import { displayName, findMatches, matchableTxs } from "@/lib/schedule";
 import { SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/hooks/use-format";
@@ -49,7 +49,7 @@ export function SuggestionsCard({ run, busy }: { run: Run; busy: string | null }
       <ul className="-mx-5 divide-y divide-border px-5">
         {suggestions.map(({ o, r, candidates }) => (
           <li key={o.id} className="py-3">
-            <p className="text-sm font-medium">{r.label}</p>
+            <p className="text-sm font-medium" title={r.label}>{displayName(r.label)}</p>
             <p className="mb-2 text-xs text-muted-foreground">
               {t("expected", { amount: fmt.money(o.amount), date: fmt.date(o.dueDate) })}
             </p>

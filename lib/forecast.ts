@@ -1,7 +1,7 @@
 import { counted } from "@/lib/selectors";
 import { daysBetween, endOfMonth } from "@/lib/dates";
-import { isLate, keywordsOf, MATCH_DAYS } from "@/lib/schedule";
-import { labelHasKeyword } from "@/lib/categorize";
+import { displayName, horizonOf, isLate, keywordsOf, legacyName, MATCH_DAYS, nextMonth } from "@/lib/schedule";
+import { labelHasKeyword, normalizeLabel } from "@/lib/categorize";
 import type { BankAccount, Expense, Income, Occurrence, Recurring } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,9 +15,10 @@ import type { BankAccount, Expense, Income, Occurrence, Recurring } from "@/type
 // upcoming payments in the forecast.
 //
 // Forecast (phase 5) = today's total balance, then every expected movement
-// until the END OF THE MONTH, never beyond, salary or not: open occurrences of
-// the recurring series (late ones included), pending expenses, and extra items
-// supplied by the caller (tontine rounds). It is an ESTIMATE. Occurrences
+// until the END OF NEXT MONTH, never beyond, salary or not: open occurrences
+// of the recurring series (late ones included, in the current month), pending
+// expenses, and extra items supplied by the caller (tontine rounds), with a
+// subtotal and an estimated balance for each month. It is an ESTIMATE. Occurrences
 // paid by bank by hand, whose operation is not imported yet, are taken off the
 // starting balance; cash payments touch neither the balance nor the totals.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -51,11 +52,25 @@ export type ForecastItem = {
   recurringId?: string;
   tontineId?: string;
   round?: number;
+  /** Tontine round: who receives the pot. */
+  beneficiary?: string;
+  /** The full label, when `label` is a short name. */
+  fullLabel?: string;
   /** Balance after this item (filled by buildForecast). */
   balance?: number;
 };
 
-export type ForecastMonth = { month: string; items: ForecastItem[]; subtotal: number };
+export type ForecastMonth = {
+  month: string;
+  /** Last day of the month. */
+  end: string;
+  items: ForecastItem[];
+  subtotal: number;
+  /** Estimated balance at the end of the month. */
+  endBalance: number;
+  toPay: number;
+  toReceive: number;
+};
 
 export type Forecast = {
   today: string;
@@ -71,11 +86,23 @@ export type Forecast = {
   perDay: number;
   /** Money really spent this month (paid expenses, and bank payments marked by hand not imported yet). */
   spent: number;
-  /** Still to pay until the end of the month (late included). */
+  /** Still to pay until the end of the current month (late included). */
   toPay: number;
-  /** Still to receive until the end of the month. */
+  /** Still to receive until the end of the current month. */
   toReceive: number;
 };
+
+/** Whether a pending expense stands for that tontine round (same amount, close date, the tontine or its beneficiary named). */
+function isTontineLine(e: Expense, item: ForecastItem): boolean {
+  if (item.source !== "tontine" || item.amount >= 0) return false;
+  if (cents(e.amount) !== -cents(item.amount) || Math.abs(daysBetween(e.date, item.date)) > MATCH_DAYS) return false;
+  const said = new Set(normalizeLabel(legacyName(e.description) ?? e.description).split(" "));
+  const named = (s: string) => {
+    const w = normalizeLabel(s).split(" ").filter((x) => x && x !== "tontine");
+    return w.length > 0 && w.every((x) => said.has(x));
+  };
+  return said.has("tontine") || (item.beneficiary ? named(item.beneficiary) : false) || named(item.label);
+}
 
 const cents = (n: number) => Math.round(n * 100);
 
@@ -104,7 +131,7 @@ export function buildForecast(input: {
 }): Forecast | null {
   const { today, accounts, incomes, expenses, recurrings, occurrences } = input;
   if (accounts.length === 0) return null;
-  const horizon = endOfMonth(today);
+  const horizon = horizonOf(today);
   const month = today.slice(0, 7);
 
   let startCents = accounts.reduce((sum, a) => sum + cents(accountBalance(a, incomes, expenses)), 0);
@@ -121,9 +148,11 @@ export function buildForecast(input: {
     if (o.status !== "due" || o.dueDate > horizon) continue;
     const r = byId.get(o.recurringId);
     if (!r) continue;
+    const label = displayName(r.label);
     items.push({
       date: o.dueDate,
-      label: r.label,
+      label,
+      ...(label !== r.label ? { fullLabel: r.label } : {}),
       amount: r.type === "income" ? o.amount : -o.amount,
       source: "occurrence",
       occurrenceId: o.id,
@@ -132,8 +161,12 @@ export function buildForecast(input: {
     });
   }
 
+  const extra = (input.extra ?? [])
+    .filter((x) => x.date <= horizon)
+    .map((x) => ({ ...x, ...(x.date < today ? { late: true } : {}) }));
+
   // Pending expenses entered by hand: not debited yet. One that stands for an
-  // open occurrence (same keywords, close date) is counted once.
+  // open occurrence (same keywords, close date) or a tontine round is counted once.
   const dueExpenses = items.flatMap((it) => {
     const r = it.recurringId ? byId.get(it.recurringId) : undefined;
     return r && r.type === "expense" ? [{ date: it.date, keywords: keywordsOf(r) }] : [];
@@ -141,34 +174,39 @@ export function buildForecast(input: {
   for (const e of expenses) {
     if (e.status !== "Pending" || e.transferId || e.date > horizon) continue;
     if (dueExpenses.some((d) => Math.abs(daysBetween(d.date, e.date)) <= MATCH_DAYS && d.keywords.some((k) => labelHasKeyword(e.description, k)))) continue;
+    if (extra.some((x) => isTontineLine(e, x))) continue;
     items.push({ date: e.date, label: e.description, amount: -e.amount, source: "pending", ...(e.date < today ? { late: true } : {}) });
   }
-
-  for (const x of input.extra ?? []) {
-    if (x.date <= horizon) items.push({ ...x, ...(x.date < today ? { late: true } : {}) });
-  }
+  items.push(...extra);
 
   items.sort((a, b) => a.date.localeCompare(b.date) || a.amount - b.amount || a.label.localeCompare(b.label));
 
+  // This month (late items included) and the next one, even when empty.
+  const months: ForecastMonth[] = [month, nextMonth(month)].map((m) => ({
+    month: m, end: endOfMonth(`${m}-01`), items: [], subtotal: 0, endBalance: 0, toPay: 0, toReceive: 0,
+  }));
   let running = startCents;
   let minCents = startCents;
   let negativeOn: string | null = startCents < 0 ? today : null;
-  let toPay = 0;
-  let toReceive = 0;
-  const months: ForecastMonth[] = [];
-  for (const it of items) {
-    const c = cents(it.amount);
-    running += c;
-    it.balance = running / 100;
-    if (c < 0) toPay -= c;
-    else toReceive += c;
-    if (running < minCents) minCents = running;
-    if (running < 0 && !negativeOn) negativeOn = it.date < today ? today : it.date;
-    const key = it.date.slice(0, 7);
-    let m = months[months.length - 1];
-    if (!m || m.month !== key) months.push((m = { month: key, items: [], subtotal: 0 }));
-    m.items.push(it);
-    m.subtotal = (cents(m.subtotal) + c) / 100;
+  for (const m of months) {
+    let sub = 0, pay = 0, receive = 0;
+    for (const it of items) {
+      const key = it.date.slice(0, 7) < month ? month : it.date.slice(0, 7);
+      if (key !== m.month) continue;
+      const c = cents(it.amount);
+      running += c;
+      sub += c;
+      it.balance = running / 100;
+      if (c < 0) pay -= c;
+      else receive += c;
+      if (running < minCents) minCents = running;
+      if (running < 0 && !negativeOn) negativeOn = it.date < today ? today : it.date;
+      m.items.push(it);
+    }
+    m.subtotal = sub / 100;
+    m.endBalance = running / 100;
+    m.toPay = pay / 100;
+    m.toReceive = receive / 100;
   }
 
   let spentCents = counted(expenses)
@@ -176,8 +214,11 @@ export function buildForecast(input: {
     .reduce((s, e) => s + cents(e.amount), 0);
   for (const p of unimported) if (p.amount < 0 && p.date.slice(0, 7) === month) spentCents -= cents(p.amount);
 
-  const days = Math.max(1, daysBetween(today, horizon) + 1);
+  // Per day: what is left until the end of the CURRENT month.
+  const current = months[0];
+  const days = Math.max(1, daysBetween(today, current.end) + 1);
   const endBalance = running / 100;
+  const perDayBase = current.endBalance;
   return {
     today,
     startBalance: startCents / 100,
@@ -188,9 +229,9 @@ export function buildForecast(input: {
     minBalance: minCents / 100,
     negativeOn,
     days,
-    perDay: endBalance > 0 ? Math.floor((endBalance / days) * 100) / 100 : 0,
+    perDay: perDayBase > 0 ? Math.floor((perDayBase / days) * 100) / 100 : 0,
     spent: spentCents / 100,
-    toPay: toPay / 100,
-    toReceive: toReceive / 100,
+    toPay: current.toPay,
+    toReceive: current.toReceive,
   };
 }

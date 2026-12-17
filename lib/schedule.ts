@@ -1,6 +1,7 @@
-import { labelHasKeyword, normalizeLabel, signatureFor } from "@/lib/categorize";
+import { isBankLabel, labelHasKeyword, NOISE_WORDS, normalizeLabel, REFERENCE_WORDS, shortName, signatureFor } from "@/lib/categorize";
 import { addDays, daysBetween, endOfMonth } from "@/lib/dates";
-import type { Expense, Income, Occurrence, Recurring } from "@/types";
+import { isMyRound, positionOf, roundDate } from "@/lib/tontine";
+import type { Expense, Income, Occurrence, Recurring, Tontine } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Scheduled payments (phase 5). Pure functions, no I/O.
@@ -8,8 +9,9 @@ import type { Expense, Income, Occurrence, Recurring } from "@/types";
 // A confirmed recurring series (rent, subscription, salary) has one
 // OCCURRENCE per period: "YYYY-MM" for a monthly series, the due date for a
 // weekly one. The database keeps (series, period) unique, so creating them is
-// idempotent. Occurrences are created for the current month only, from the
-// series' anchor (lastDate) on: never retroactively, never ahead. A due
+// idempotent. Occurrences are created for the current month and the next one
+// (the forecast's period), from the series' anchor (lastDate) on: never
+// retroactively, never further ahead. A due
 // occurrence whose date is past is LATE; it stays until paid or cancelled and
 // does not block the next one.
 //
@@ -53,21 +55,29 @@ export function isActiveOn(r: Recurring, date: string): boolean {
 
 export type PlannedOccurrence = { period: string; dueDate: string; amount: number };
 
+/** Last day shown by the forecast: the end of the month after today's. */
+export function horizonOf(today: string): string {
+  return endOfMonth(`${nextMonth(today.slice(0, 7))}-01`);
+}
+
 /**
- * Occurrences the series should have in today's month: from its anchor on,
- * while active. Monthly: at most one. Creating them is idempotent (unique
- * period), so this can run on every load.
+ * Occurrences the series should have in today's month and the next one (the
+ * forecast's period): from its anchor on, while active. Monthly: at most one
+ * per month. Creating them is idempotent (unique period), so this can run on
+ * every load.
  */
 export function plannedOccurrences(r: Recurring, today: string): PlannedOccurrence[] {
   if (r.status !== "confirmed" || r.paused) return [];
   const month = today.slice(0, 7);
   const out: PlannedOccurrence[] = [];
   if (r.frequency === "monthly") {
-    const due = dateInMonth(month, usualDay(r));
-    if (due >= r.lastDate && isActiveOn(r, due)) out.push({ period: month, dueDate: due, amount: r.amount });
+    for (const ym of [month, nextMonth(month)]) {
+      const due = dateInMonth(ym, usualDay(r));
+      if (due >= r.lastDate && isActiveOn(r, due)) out.push({ period: ym, dueDate: due, amount: r.amount });
+    }
   } else {
     const first = `${month}-01`;
-    const last = endOfMonth(today);
+    const last = horizonOf(today);
     let d = r.lastDate;
     if (d < first) d = addDays(d, Math.ceil(daysBetween(d, first) / 7) * 7);
     for (; d <= last; d = addDays(d, 7)) {
@@ -97,6 +107,11 @@ export function nextDueDate(r: Recurring, today: string, handled?: string): stri
     if (d <= today) d = addDays(d, (Math.floor(daysBetween(d, today) / 7) + 1) * 7);
   }
   return r.endDate && d > r.endDate ? null : d;
+}
+
+/** Name to show: a short one for a label written by the bank, the user's own name as typed. */
+export function displayName(label: string): string {
+  return isBankLabel(label) ? shortName(label) : label;
 }
 
 export function isLate(o: Pick<Occurrence, "status" | "dueDate">, today: string): boolean {
@@ -160,7 +175,8 @@ export function findMatches(input: {
 }): { auto: Link[]; ask: Suggestion[] } {
   const byId = new Map(input.recurrings.map((r) => [r.id, r]));
   const perOcc = new Map<string, Candidate[]>();
-  const perTx = new Map<string, number>();
+  // How many occurrences each operation fits well (keywords, date AND amount).
+  const strongPerTx = new Map<string, number>();
 
   for (const o of input.occurrences) {
     if (!awaitsOperation(o)) continue;
@@ -173,29 +189,40 @@ export function findMatches(input: {
       if (tx.type !== r.type || o.rejected.includes(tx.id)) continue;
       if (Math.abs(daysBetween(o.dueDate, tx.date)) > MATCH_DAYS) continue;
       if (!keywords.some((k) => labelHasKeyword(tx.label, k))) continue;
-      list.push({ txId: tx.id, type: tx.type, date: tx.date, label: tx.label, amount: tx.amount, strong: r.variableAmount || amountClose(expected, tx.amount) });
-      perTx.set(tx.id, (perTx.get(tx.id) ?? 0) + 1);
+      const strong = r.variableAmount || amountClose(expected, tx.amount);
+      list.push({ txId: tx.id, type: tx.type, date: tx.date, label: tx.label, amount: tx.amount, strong });
+      if (strong) strongPerTx.set(tx.id, (strongPerTx.get(tx.id) ?? 0) + 1);
     }
     if (list.length) perOcc.set(o.id, list);
   }
 
+  // Linked automatically: the only operation that fits the occurrence well,
+  // and that fits no other one (three Apple charges the same day are told
+  // apart by their amounts). Anything else is asked.
   const auto: Link[] = [];
-  const ask: Suggestion[] = [];
+  const taken = new Set<string>();
   for (const [occurrenceId, list] of perOcc) {
-    const only = list.length === 1 ? list[0] : null;
-    if (only && only.strong && perTx.get(only.txId) === 1) {
+    const strong = list.filter((c) => c.strong);
+    const only = strong.length === 1 ? strong[0] : null;
+    if (only && strongPerTx.get(only.txId) === 1) {
       auto.push({ occurrenceId, txId: only.txId, type: only.type, date: only.date, amount: only.amount });
-    } else {
-      const o = input.occurrences.find((x) => x.id === occurrenceId)!;
-      ask.push({
-        occurrenceId,
-        candidates: [...list].sort(
-          (a, b) => Number(b.strong) - Number(a.strong)
-            || Math.abs(a.amount - o.amount) - Math.abs(b.amount - o.amount)
-            || Math.abs(daysBetween(o.dueDate, a.date)) - Math.abs(daysBetween(o.dueDate, b.date)),
-        ),
-      });
+      taken.add(only.txId);
+      perOcc.delete(occurrenceId);
     }
+  }
+  const ask: Suggestion[] = [];
+  for (const [occurrenceId, all] of perOcc) {
+    const list = all.filter((c) => !taken.has(c.txId));
+    if (list.length === 0) continue;
+    const o = input.occurrences.find((x) => x.id === occurrenceId)!;
+    ask.push({
+      occurrenceId,
+      candidates: [...list].sort(
+        (a, b) => Number(b.strong) - Number(a.strong)
+          || Math.abs(a.amount - o.amount) - Math.abs(b.amount - o.amount)
+          || Math.abs(daysBetween(o.dueDate, a.date)) - Math.abs(daysBetween(o.dueDate, b.date)),
+      ),
+    });
   }
   return { auto, ask };
 }
@@ -232,17 +259,100 @@ export type ConversionLine = {
   existing?: boolean;
   action:
     | { kind: "new"; signature: string; keywords: string[]; day: number }
-    | { kind: "attach"; recurringId: string; label: string }
-    | { kind: "tontine"; tontineId: string; tontineName: string }
+    | { kind: "attach"; recurringId: string; label: string; keywords: string[] }
+    | { kind: "tontine"; tontineId: string; tontineName: string; round?: number; beneficiary?: string }
     | { kind: "skip"; reason: "noTontine" };
 };
+
+const cents = (n: number) => Math.round(n * 100);
+const nameWords = (s: string) => normalizeLabel(s).split(" ").filter(Boolean);
+
+/** Days between two days of the month, across the month end (30 and 2 are 3 days apart). */
+function dayGap(a: string, b: string): number {
+  const d = Math.abs(Number(a.slice(8, 10)) - Number(b.slice(8, 10)));
+  return Math.min(d, 31 - d);
+}
+
+/**
+ * The tontine round a line stands for: an unpaid round of someone else, of
+ * the same amount, within MATCH_DAYS, whose beneficiary or tontine is named
+ * in the line ("Tontine Yannick" → round of Yannick in « Tontine »). A line
+ * that only says "tontine" takes the round when it is the only one that fits.
+ */
+export function tontineRoundFor(
+  name: string, date: string, amount: number, tontines: Tontine[],
+): { tontine: Tontine; round?: number; beneficiary?: string } | null {
+  const said = new Set(nameWords(name));
+  const names = (s: string) => {
+    const w = nameWords(s).filter((x) => x !== "tontine");
+    return w.length > 0 && w.every((x) => said.has(x));
+  };
+  const fits: { tontine: Tontine; round: number; beneficiary: string; named: boolean }[] = [];
+  for (const t of tontines) {
+    const n = t.participants.length;
+    if (n < 2 || cents(t.contribution) !== cents(amount)) continue;
+    const paid = new Set(t.paidRounds);
+    for (let round = 1; round <= (t.repeat ? 5000 : n); round++) {
+      const d = roundDate(t, round);
+      if (daysBetween(date, d) > MATCH_DAYS) break;
+      if (Math.abs(daysBetween(date, d)) > MATCH_DAYS || isMyRound(t, round) || paid.has(round)) continue;
+      const beneficiary = t.participants[positionOf(t, round) - 1];
+      fits.push({ tontine: t, round, beneficiary, named: names(beneficiary) || names(t.name) });
+    }
+  }
+  const named = fits.filter((f) => f.named);
+  const pick = named.length === 1 ? named[0] : named.length === 0 && fits.length === 1 && said.has("tontine") ? fits[0] : null;
+  if (pick) return { tontine: pick.tontine, round: pick.round, beneficiary: pick.beneficiary };
+  // No round fits: the tontine named after the line, if any.
+  const t = said.has("tontine") ? tontines.find((x) => names(x.name)) : undefined;
+  return t ? { tontine: t } : null;
+}
+
+// Words left out of the keywords proposed from bank labels: how the payment
+// was made, dates, references. "inst" (instant transfer) is kept: it tells a
+// rent transfer from a Wero one.
+const KEEP = new Set(["inst"]);
+const MAX_PROPOSALS = 3;
+
+/** The words of a bank label worth looking for: "AMZ DIGITAL FR 04/10" → "amz digital". */
+export function labelKeyword(label: string): string | null {
+  const seen = new Set<string>();
+  for (const w of nameWords(label)) {
+    if (w.length < 2 || /\d/.test(w) || REFERENCE_WORDS.has(w) || (NOISE_WORDS.has(w) && !KEEP.has(w))) continue;
+    seen.add(w);
+  }
+  return seen.size ? [...seen].slice(0, 4).join(" ") : null;
+}
+
+/**
+ * Keywords proposed for a line, from the real past payments that look like
+ * it: a word of its name in the label, a close amount and the same day of the
+ * month (±MATCH_DAYS), never a Wero transfer. One keyword per way the bank
+ * wrote it, most recent first. None found: the line's own name.
+ */
+export function proposeKeywords(name: string, date: string, amount: number, history: Expense[]): string[] {
+  const wanted = nameWords(name).filter((w) => w.length >= 2 && !GENERIC.has(w) && !NOISE_WORDS.has(w));
+  const found: string[] = [];
+  const past = history
+    .filter((e) => e.status === "Paid" && !e.transferId && e.date < date)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  for (const e of past) {
+    const label = nameWords(e.description);
+    if (label.includes("wero") || !wanted.some((w) => label.includes(w))) continue;
+    if (!amountClose(amount, e.amount) || dayGap(e.date, date) > MATCH_DAYS) continue;
+    const k = labelKeyword(e.description);
+    if (k && !found.includes(k)) found.push(k);
+    if (found.length === MAX_PROPOSALS) break;
+  }
+  return found.length ? found : defaultKeywords(name);
+}
 
 /** What the conversion would do, line by line. Pending expenses not named "À payer - …" are left alone. */
 export function planConversion(input: {
   expenses: Expense[];
   recurrings: Recurring[];
   occurrences: Occurrence[];
-  tontines: { id: string; name: string }[];
+  tontines: Tontine[];
 }): ConversionLine[] {
   const legacy = input.expenses
     .filter((e) => e.status === "Pending" && !e.transferId && legacyName(e.description))
@@ -258,14 +368,19 @@ export function planConversion(input: {
   for (const e of legacy) {
     const name = legacyName(e.description)!;
     const base = { expenseId: e.id, name, date: e.date, amount: e.amount, category: e.category, ...(e.accountId ? { accountId: e.accountId } : {}) };
-    const norm = normalizeLabel(name).split(" ");
-    if (norm.includes("tontine")) {
-      const who = norm.filter((w) => w !== "tontine");
-      const t = input.tontines.find((x) => {
-        const tn = normalizeLabel(x.name).split(" ").filter((w) => w !== "tontine");
-        return who.length > 0 && tn.length > 0 && (who.every((w) => tn.includes(w)) || tn.every((w) => who.includes(w)));
+    const t = tontineRoundFor(name, e.date, e.amount, input.tontines);
+    if (t) {
+      lines.push({
+        ...base,
+        action: {
+          kind: "tontine", tontineId: t.tontine.id, tontineName: t.tontine.name,
+          ...(t.round ? { round: t.round, beneficiary: t.beneficiary } : {}),
+        },
       });
-      lines.push({ ...base, action: t ? { kind: "tontine", tontineId: t.id, tontineName: t.name } : { kind: "skip", reason: "noTontine" } });
+      continue;
+    }
+    if (nameWords(name).includes("tontine")) {
+      lines.push({ ...base, action: { kind: "skip", reason: "noTontine" } });
       continue;
     }
     rest.push({ e, name });
@@ -286,7 +401,7 @@ export function planConversion(input: {
         expenseId: item.e.id, name: item.name, date: item.e.date, amount: item.e.amount, category: item.e.category,
         ...(item.e.accountId ? { accountId: item.e.accountId } : {}),
         ...(input.occurrences.some((o) => o.recurringId === pick.id && o.period === periodOf(pick, item.e.date)) ? { existing: true } : {}),
-        action: { kind: "attach", recurringId: pick.id, label: pick.label },
+        action: { kind: "attach", recurringId: pick.id, label: pick.label, keywords: keywordsOf(pick) },
       });
     } else {
       pending.push(item);
@@ -303,7 +418,7 @@ export function planConversion(input: {
     lines.push({
       expenseId: e.id, name, date: e.date, amount: e.amount, category: e.category,
       ...(e.accountId ? { accountId: e.accountId } : {}),
-      action: { kind: "new", signature, keywords: defaultKeywords(name), day: Number(e.date.slice(8, 10)) },
+      action: { kind: "new", signature, keywords: proposeKeywords(name, e.date, e.amount, input.expenses), day: Number(e.date.slice(8, 10)) },
     });
   }
 

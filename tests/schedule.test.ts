@@ -34,24 +34,29 @@ describe("dates of a series", () => {
     expect(dateInMonth("2026-12", 31)).toBe("2026-12-31");
   });
 
-  it("plans one occurrence in the current month, from the anchor on, while active", () => {
+  it("plans one occurrence in the current month and one in the next, from the anchor on, while active", () => {
     const r = rec({ dayOfMonth: 31, lastDate: "2026-10-31" });
-    expect(plannedOccurrences(r, "2027-02-10")).toEqual([{ period: "2027-02", dueDate: "2027-02-28", amount: 10 }]);
-    // Anchor next month (first payment in January): nothing in December.
-    expect(plannedOccurrences(rec({ dayOfMonth: 1, lastDate: "2027-01-01" }), "2026-12-17")).toEqual([]);
+    expect(plannedOccurrences(r, "2027-02-10")).toEqual([
+      { period: "2027-02", dueDate: "2027-02-28", amount: 10 }, { period: "2027-03", dueDate: "2027-03-31", amount: 10 },
+    ]);
+    // Anchor next month (first payment in January): January only.
+    expect(plannedOccurrences(rec({ dayOfMonth: 1, lastDate: "2027-01-01" }), "2026-12-17")).toEqual([
+      { period: "2027-01", dueDate: "2027-01-01", amount: 10 },
+    ]);
     // Day already past this month: still planned (it will be late unless paid).
     expect(plannedOccurrences(rec({ dayOfMonth: 4, lastDate: "2026-11-04" }), "2026-12-17")).toEqual([
-      { period: "2026-12", dueDate: "2026-12-04", amount: 10 },
+      { period: "2026-12", dueDate: "2026-12-04", amount: 10 }, { period: "2027-01", dueDate: "2027-01-04", amount: 10 },
     ]);
     expect(plannedOccurrences(rec({ paused: true }), "2026-12-17")).toEqual([]);
     expect(plannedOccurrences(rec({ status: "dismissed" }), "2026-12-17")).toEqual([]);
     expect(plannedOccurrences(rec({ dayOfMonth: 20, endDate: "2026-12-19" }), "2026-12-17")).toEqual([]);
   });
 
-  it("plans the weekly occurrences of the month", () => {
+  it("plans the weekly occurrences of this month and the next", () => {
     const r = rec({ frequency: "weekly", lastDate: "2026-11-26" });
     expect(plannedOccurrences(r, "2026-12-17").map((p) => p.dueDate)).toEqual([
       "2026-12-03", "2026-12-10", "2026-12-17", "2026-12-24", "2026-12-31",
+      "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28",
     ]);
   });
 
@@ -94,16 +99,15 @@ describe("matching imported operations", () => {
     expect(variable.auto.map((l) => l.txId)).toEqual(["e4"]);
   });
 
-  it("asks when several payments could match (two Apple subscriptions the same day)", () => {
+  it("tells two Apple subscriptions of the same day apart by their amounts", () => {
     const occs = [
       occ({ id: "a1", recurringId: "ap1", dueDate: "2026-12-04", amount: 22.99 }),
       occ({ id: "a2", recurringId: "ap2", dueDate: "2026-12-04", amount: 16.99 }),
     ];
     const txs = matchableTxs([], [exp("e5", "2026-12-04", 22.99, "APPLE.COM/BILL"), exp("e6", "2026-12-05", 16.99, "APPLE.COM/BILL")], []);
     const m = findMatches({ occurrences: occs, recurrings: [apple1, apple2], txs });
-    expect(m.auto).toEqual([]);
-    // Closest amount first.
-    expect(m.ask.map((s) => [s.occurrenceId, s.candidates[0].txId])).toEqual([["a1", "e5"], ["a2", "e6"]]);
+    expect(m.auto.map((l) => [l.occurrenceId, l.txId])).toEqual([["a1", "e5"], ["a2", "e6"]]);
+    expect(m.ask).toEqual([]);
   });
 
   it("never proposes an operation already linked, rejected, a transfer or pending", () => {
@@ -125,7 +129,7 @@ describe("matching imported operations", () => {
   });
 });
 
-describe("forecast until the end of the month", () => {
+describe("forecast until the end of next month", () => {
   const recs = [
     rec({ id: "gh", label: "GitHub", amount: 3.89 }),
     rec({ id: "rent", label: "Loyer", amount: 800 }),
@@ -137,7 +141,8 @@ describe("forecast until the end of the month", () => {
     occ({ id: "late", recurringId: "rent", period: "2026-11", dueDate: "2026-11-30", amount: 800 }),
     occ({ id: "gh12", recurringId: "gh", dueDate: "2026-12-18", amount: 3.89 }),
     occ({ id: "sal12", recurringId: "sal", dueDate: "2026-12-28", amount: 2000 }),
-    occ({ id: "gh01", recurringId: "gh", period: "2027-01", dueDate: "2027-01-18", amount: 3.89 }), // next month: not shown
+    occ({ id: "gh01", recurringId: "gh", period: "2027-01", dueDate: "2027-01-18", amount: 3.89 }), // next month: shown
+    occ({ id: "gh02", recurringId: "gh", period: "2027-02", dueDate: "2027-02-18", amount: 3.89 }), // after: not shown
     occ({ id: "cash12", recurringId: "cash", status: "paid", method: "cash", paidAmount: 40, paidOn: "2026-12-17" }),
     occ({ id: "bank12", recurringId: "bank", status: "paid", method: "bank", paidAmount: 25, paidOn: "2026-12-17" }),
     occ({ id: "x", recurringId: "rent", period: "2026-10", dueDate: "2026-10-30", status: "cancelled" }),
@@ -149,18 +154,20 @@ describe("forecast until the end of the month", () => {
 
   it("lists the open occurrences by date, grouped by month, with the balance after each", () => {
     const f = buildForecast({ today: "2026-12-17", accounts: [main], incomes: [], expenses, recurrings: recs, occurrences })!;
-    expect(f.horizon).toBe("2026-12-31");
+    expect(f.horizon).toBe("2027-01-31");
     // 1000, minus the bank payment marked by hand and not imported yet (25); cash changes nothing.
     expect(f.startBalance).toBe(975);
-    expect(f.months.map((m) => [m.month, m.subtotal, m.items.map((i) => [i.label, i.amount, Boolean(i.late), i.balance])])).toEqual([
-      ["2026-11", -800, [["Loyer", -800, true, 175]]],
-      ["2026-12", 1946.11, [
+    // The late rent (November) is shown in the current month.
+    expect(f.months.map((m) => [m.month, m.subtotal, m.endBalance, m.items.map((i) => [i.label, i.amount, Boolean(i.late), i.balance])])).toEqual([
+      ["2026-12", 1146.11, 2121.11, [
+        ["Loyer", -800, true, 175],
         ["GitHub", -3.89, false, 171.11],
         ["Dépense en attente", -50, false, 121.11],
         ["Salaire", 2000, false, 2121.11],
       ]],
+      ["2027-01", -3.89, 2117.22, [["GitHub", -3.89, false, 2117.22]]],
     ]);
-    expect(f.endBalance).toBe(2121.11);
+    expect(f.endBalance).toBe(2117.22);
     // Spent: the paid expense and the bank payment; not the pending one, not cash.
     expect([f.spent, f.toPay, f.toReceive]).toEqual([125, 853.89, 2000]);
     expect(f.negativeOn).toBeNull();
@@ -234,7 +241,11 @@ describe("conversion of the old « À payer - » expenses", () => {
 
   it("plans one series per charge, attaches to the confirmed ones, links the tontine", () => {
     const lines = planConversion({
-      expenses: legacy, recurrings: confirmed, occurrences: [], tontines: [{ id: "t1", name: "Tontine Yannick" }],
+      expenses: legacy, recurrings: confirmed, occurrences: [],
+      tontines: [{
+        id: "t1", name: "Tontine Yannick", contribution: 500, frequency: "monthly", startDate: "2026-11-05",
+        participants: ["Awa", "Moi", "Jean"], myTurn: 2, repeat: false, paidRounds: [], receivedCycles: [],
+      }],
     });
     expect(lines.map((l) => [l.name, l.date, l.amount, l.action.kind === "new" ? [l.action.signature, l.action.keywords, l.action.day] : l.action.kind])).toEqual([
       ["GitHub", "2026-12-18", 3.89, ["github", ["github"], 18]],

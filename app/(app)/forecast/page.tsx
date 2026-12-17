@@ -10,7 +10,8 @@ import { decideRecurring } from "@/app/actions/recurring";
 import { loadSnapshot } from "@/app/actions/schedule";
 import { buildForecast } from "@/lib/forecast";
 import { findRecurringCandidates, type RecurringCandidate } from "@/lib/recurring";
-import { addDays, endOfMonth, localToday } from "@/lib/dates";
+import { addDays, localToday } from "@/lib/dates";
+import { displayName, horizonOf } from "@/lib/schedule";
 import { tontineForecastItems } from "@/lib/tontine";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -26,7 +27,7 @@ import { useFormat } from "@/hooks/use-format";
 import { useCategoryLabel } from "@/hooks/use-category-label";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Forecast (phase 5): balance until the END OF THE MONTH — an ESTIMATE, said
+// Forecast (phase 5): balance until the END OF NEXT MONTH — an ESTIMATE, said
 // as such on screen. Open occurrences of the recurring charges and incomes
 // (late ones stay visible), pending expenses and tontine rounds, by date,
 // grouped by month, with the balance after each. "Déjà dépensé" (real
@@ -56,8 +57,8 @@ export default function ForecastPage() {
     () =>
       buildForecast({
         today, accounts, incomes, expenses, recurrings, occurrences,
-        // Tontine rounds and pot, from the Tontines page (until the end of the month).
-        extra: tontineForecastItems(tontines, today, addDays(endOfMonth(today), 1)),
+        // Tontine rounds and pot, from the Tontines page (until the end of next month).
+        extra: tontineForecastItems(tontines, today, addDays(horizonOf(today), 1)),
       }),
     [today, accounts, incomes, expenses, recurrings, occurrences, tontines],
   );
@@ -85,7 +86,8 @@ export default function ForecastPage() {
     const { count: _count, ...series } = c;
     void _count;
     await run(`${c.type}|${c.signature}`, async () => {
-      await decideRecurring(series, ok ? "confirmed" : "dismissed");
+      // Confirmed under its short name ("Hostinger"); the bank label stays in its keywords.
+      await decideRecurring({ ...series, label: displayName(series.label) }, ok ? "confirmed" : "dismissed");
       return loadSnapshot();
     });
   }
@@ -139,16 +141,16 @@ export default function ForecastPage() {
               value={fmt.money(forecast.toPay)}
               icon={CalendarClock}
               iconClassName="bg-expense/10 text-expense"
-              badge={{ text: forecast.toReceive > 0 ? t("toReceive", { amount: fmt.money(forecast.toReceive) }) : t("untilDate", { date: fmt.dateShort(forecast.horizon) }) }}
+              badge={{ text: forecast.toReceive > 0 ? t("toReceive", { amount: fmt.money(forecast.toReceive) }) : t("untilDate", { date: fmt.dateShort(forecast.months[0].end) }) }}
             />
             <StatCard
-              label={t("endBalance", { date: fmt.dateShort(forecast.horizon) })}
-              value={fmt.money(forecast.endBalance)}
+              label={t("endBalance", { date: fmt.dateShort(forecast.months[0].end) })}
+              value={fmt.money(forecast.months[0].endBalance)}
               icon={Wallet}
-              iconClassName={forecast.endBalance < 0 ? "bg-expense/10 text-expense" : "bg-income/10 text-income"}
+              iconClassName={forecast.months[0].endBalance < 0 ? "bg-expense/10 text-expense" : "bg-income/10 text-income"}
               badge={{
                 text: t("perDayBadge", { amount: fmt.money(forecast.perDay), count: forecast.days }),
-                variant: forecast.endBalance < 0 ? "negative" : "neutral",
+                variant: forecast.months[0].endBalance < 0 ? "negative" : "neutral",
               }}
             />
           </div>
@@ -172,7 +174,7 @@ export default function ForecastPage() {
                 <li key={key} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-sm font-medium" title={c.label}>{c.label}</p>
+                      <p className="truncate text-sm font-medium" title={c.label}>{displayName(c.label)}</p>
                       {c.type === "income" && <StatusBadge kind="paid">{t("income")}</StatusBadge>}
                       {c.variableAmount && <StatusBadge kind="neutral">{t("variable")}</StatusBadge>}
                     </div>

@@ -29,6 +29,9 @@ const NOISE = new Set([
   "com", "http", "https", "retrait", "dab", "gab", "card", "payment", "debit", "credit",
 ]);
 
+/** Payment-method and connector words (read only). */
+export const NOISE_WORDS: ReadonlySet<string> = NOISE;
+
 /** Lower case, accents removed, punctuation to spaces, single spaces. */
 export function normalizeLabel(label: string): string {
   return label
@@ -80,6 +83,9 @@ const REFERENCE_NOISE = new Set([
   "transaction", "trans", "mois", "periode", "client", "contrat", "dossier", "motif", "libelle",
 ]);
 
+/** Month names and reference markers (read only). */
+export const REFERENCE_WORDS: ReadonlySet<string> = REFERENCE_NOISE;
+
 /**
  * What identifies the occurrences of one recurring payment: up to three
  * meaningful words of its label, without numbers, dates or references (they
@@ -93,9 +99,53 @@ export function signatureFor(label: string): string | null {
   return kept.length ? kept.slice(0, 3).join(" ") : null;
 }
 
-/** Whether the label contains the keyword's words, side by side ("free mobile" in "PRLV FREE MOBILE 123"). */
+/**
+ * Whether the label holds every word of the keyword, in any order, each
+ * counted once: "hostinger larnak hostinger" is in "hostinger.com Larnak
+ * 06/12 - Hostinger", "crcam ille vilaine" in "CRCAM D ILLE ET VILAINE".
+ * Whole words only ("apple" is not in "APPLEBEES"). Used for the scheduled
+ * payments; the categorisation rules still look for a phrase.
+ */
 export function labelHasKeyword(label: string, keyword: string): boolean {
-  return containsPhrase(words(label), words(keyword));
+  const wanted = new Set(words(keyword));
+  if (wanted.size === 0) return false;
+  const have = new Set(words(label));
+  for (const w of wanted) if (!have.has(w)) return false;
+  return true;
+}
+
+// Words before or between which no payee name is found ("VIR INST VERS ELSA").
+const NAME_STOP = new Set(["vers", "from", "to", "chez", "payl", "paypal"]);
+// Payment-method words: a label holding one was written by the bank.
+const BANK_WORDS = new Set([
+  "cb", "carte", "prlv", "prelevement", "prelvt", "sepa", "vir", "virement", "vrt", "inst", "paiement", "paiemt",
+  "achat", "www", "com", "http", "https", "payl",
+]);
+
+const title = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/**
+ * Short name of a bank label: the payee, title-cased. The first meaningful
+ * word and the ones right after it, until a payment-method word, a
+ * connector, a number or a reference. "hostinger.com Larnak 06/12 -
+ * Hostinger" → "Hostinger"; "PRLV SEPA FREE MOBILE 123" → "Free Mobile".
+ */
+export function shortName(label: string): string {
+  const all = words(label);
+  const skip = (w: string) => w.length < 2 || NOISE.has(w) || REFERENCE_NOISE.has(w) || NAME_STOP.has(w) || /\d/.test(w);
+  const start = all.findIndex((w) => !skip(w));
+  if (start < 0) return label.trim();
+  const kept: string[] = [];
+  for (let i = start; i < all.length && kept.length < 3 && !skip(all[i]); i++) kept.push(all[i]);
+  return kept.map(title).join(" ");
+}
+
+/** Whether the label looks written by the bank (numbers, payment words, all capitals) rather than typed. */
+export function isBankLabel(label: string): boolean {
+  const all = words(label);
+  if (all.some((w) => /\d/.test(w) || BANK_WORDS.has(w))) return true;
+  const letters = label.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  return all.length >= 2 && letters.length > 4 && letters === letters.toUpperCase();
 }
 
 // Built-in rules. Keep keywords specific: a wrong automatic category is worse

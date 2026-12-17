@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { createSeries, setSeriesPaused, stopSeries, updateSeries, type SeriesForm } from "@/app/actions/schedule";
-import { dateInMonth, keywordsOf, nextDueDate, nextMonth, usualDay } from "@/lib/schedule";
+import { dateInMonth, displayName, keywordsOf, nextDueDate, nextMonth, usualDay } from "@/lib/schedule";
 import { SectionCard } from "@/components/shared/section-card";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -82,7 +82,7 @@ export function SeriesSection({ today, run, busy }: { today: string; run: Run; b
     setEditing(r);
     setInvalid(false);
     setForm({
-      type: r.type, label: r.label, amount: String(r.amount), category: r.category, accountId: r.accountId ?? "",
+      type: r.type, label: displayName(r.label), amount: String(r.amount), category: r.category, accountId: r.accountId ?? "",
       frequency: r.frequency, day: String(usualDay(r)), firstDate: r.lastDate, keywords: keywordsOf(r).join(", "),
       variableAmount: r.variableAmount, endDate: r.endDate ?? "",
     });
@@ -126,7 +126,7 @@ export function SeriesSection({ today, run, busy }: { today: string; run: Run; b
       <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className={`min-w-0 break-words text-sm font-medium sm:truncate ${isStopped ? "text-muted-foreground" : ""}`} title={r.label}>{r.label}</p>
+            <p className={`min-w-0 break-words text-sm font-medium sm:truncate ${isStopped ? "text-muted-foreground" : ""}`} title={r.label}>{displayName(r.label)}</p>
             {r.type === "income" && <StatusBadge kind="paid">{t("income")}</StatusBadge>}
             {r.paused && <StatusBadge kind="neutral">{t("paused")}</StatusBadge>}
             {r.variableAmount && <StatusBadge kind="neutral">{t("variable")}</StatusBadge>}
@@ -147,7 +147,7 @@ export function SeriesSection({ today, run, busy }: { today: string; run: Run; b
           </p>
         </div>
         <div className="flex shrink-0 gap-1">
-          <Button size="sm" variant="ghost" className="h-8 gap-1 px-2 cursor-pointer" disabled={busy !== null} onClick={() => openEdit(r)} aria-label={`${tc("edit")} : ${r.label}`}>
+          <Button size="sm" variant="ghost" className="h-8 gap-1 px-2 cursor-pointer" disabled={busy !== null} onClick={() => openEdit(r)} aria-label={`${tc("edit")} : ${displayName(r.label)}`}>
             <Pencil className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{tc("edit")}</span>
           </Button>
@@ -266,7 +266,7 @@ export function SeriesSection({ today, run, busy }: { today: string; run: Run; b
       <ConfirmDialog
         open={stopping !== null}
         onOpenChange={(o) => !o && setStopping(null)}
-        title={stopping ? t("stopTitle", { label: stopping.label }) : ""}
+        title={stopping ? t("stopTitle", { label: displayName(stopping.label) }) : ""}
         confirmLabel={t("stop")}
         description={t("stopDesc")}
         onConfirm={() => {

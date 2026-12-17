@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { getUserData } from "@/lib/data";
-import { localToday } from "@/lib/dates";
+import { addDays, localToday } from "@/lib/dates";
 import { normalizeLabel, signatureFor } from "@/lib/categorize";
 import { baseSignature, dateInMonth, periodOf, planConversion, type ConversionLine } from "@/lib/schedule";
 import { applyLink, reconcile, syncOccurrences, useAsEstimate } from "@/lib/schedule-server";
@@ -233,7 +233,11 @@ export async function rejectCandidate(occurrenceId: string, txId: string): Promi
 
 async function currentPlan(userId: string): Promise<ConversionLine[]> {
   const [expenses, recurrings, occurrences, tontines] = await Promise.all([
-    prisma.expense.findMany({ where: { userId, status: "Pending" }, include: { transfer: { select: { id: true, status: true } } } }),
+    // Pending lines, and the past year of operations the keywords are proposed from.
+    prisma.expense.findMany({
+      where: { userId, OR: [{ status: "Pending" }, { date: { gte: new Date(addDays(localToday(), -400)) } }] },
+      include: { transfer: { select: { id: true, status: true } } },
+    }),
     prisma.recurring.findMany({ where: { userId } }),
     prisma.occurrence.findMany({ where: { userId } }),
     prisma.tontine.findMany({ where: { userId } }),
@@ -269,9 +273,19 @@ type Snapshot = {
  * preview, so nothing else is converted if the data changed in between.
  * Each line's expense is removed (kept in the conversion record for undo).
  */
-export async function applyConversion(expected: string[]): Promise<FinanceSnapshot> {
+const keywordList = z.array(z.string().trim().min(1).max(60)).min(1).max(5);
+
+export async function applyConversion(
+  expected: string[],
+  keywords: Record<string, string[]> = {},
+): Promise<FinanceSnapshot> {
   const userId = await requireUserId();
   const wanted = z.array(id).max(500).parse(expected);
+  // Keywords edited in the preview, per line (expense id). Lowercase, no duplicates.
+  const edited = new Map<string, string[]>(
+    Object.entries(z.record(id, keywordList).parse(keywords))
+      .map(([k, v]) => [k, [...new Set(v.map((x) => x.toLowerCase()))]]),
+  );
   const lines = (await currentPlan(userId)).filter((l) => l.action.kind !== "skip");
   const ids = lines.map((l) => l.expenseId);
   if (ids.length === 0 || ids.length !== wanted.length || ids.some((x) => !wanted.includes(x))) throw new Error("STALE");
@@ -298,7 +312,7 @@ export async function applyConversion(expected: string[]): Promise<FinanceSnapsh
           data: {
             userId, type: "expense", signature: l.action.signature, label: l.name, category: l.category, amount: l.amount,
             frequency: "monthly", lastDate: new Date(l.date), status: "confirmed", dayOfMonth: l.action.day,
-            keywords: l.action.keywords, accountId: l.accountId ?? null,
+            keywords: edited.get(l.expenseId) ?? l.action.keywords, accountId: l.accountId ?? null,
           },
         });
         snap.createdRecurrings.push(r.id);
@@ -311,7 +325,9 @@ export async function applyConversion(expected: string[]): Promise<FinanceSnapsh
           data: {
             amount: l.amount,
             ...(r.dayOfMonth ? {} : { dayOfMonth: Number(l.date.slice(8, 10)) }),
-            ...(r.keywords.length ? {} : { keywords: [baseSignature(r.signature)] }),
+            ...(edited.has(l.expenseId)
+              ? { keywords: edited.get(l.expenseId) }
+              : r.keywords.length ? {} : { keywords: [baseSignature(r.signature)] }),
           },
         });
         recurringId = r.id;
@@ -324,10 +340,16 @@ export async function applyConversion(expected: string[]): Promise<FinanceSnapsh
             data: { userId, recurringId, period, dueDate: new Date(l.date), amount: l.amount },
           });
           snap.createdOccurrences.push(o.id);
-        } else if (exists.status === "due" && Number(exists.amount) !== l.amount) {
-          // Already planned at the old estimate (Free 19,99 → 29,99): the line's amount wins.
-          snap.updatedOccurrences!.push({ id: exists.id, amount: Number(exists.amount) });
-          await tx.occurrence.update({ where: { id: exists.id }, data: { amount: l.amount } });
+        }
+        // Already planned at the old estimate (Free 19,99 → 29,99): the line's
+        // amount wins for its month and the ones after.
+        const open = await tx.occurrence.findMany({
+          where: { userId, recurringId, status: "due", period: { gte: period }, NOT: { amount: l.amount } },
+        });
+        for (const o of open) {
+          if (snap.createdOccurrences.includes(o.id)) continue;
+          snap.updatedOccurrences!.push({ id: o.id, amount: Number(o.amount) });
+          await tx.occurrence.update({ where: { id: o.id }, data: { amount: l.amount } });
         }
       }
     }

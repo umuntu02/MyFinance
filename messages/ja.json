@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "予測",
-    "subtitle": "月末までの残高",
+    "subtitle": "来月末までの残高",
     "estimate": "見積もりです。",
     "estimateNote": "入力した残高、定期的な支出と収入、保留中の支出、頼母子講から計算しています。予期しない支出や未取り込みの取引で狂うことがあります。",
     "noAccountTitle": "残高が不明です",
@@ -640,7 +640,6 @@
     "convSee": "プレビューを見る",
     "convHide": "プレビューを隠す",
     "convApply": "{count, plural, other {#行を変換}}",
-    "convNew": "新しい毎月の支出、{day}日 · キーワード:{keywords}",
     "convAttach": "定期支払い「{label}」に紐づけ",
     "convTontine": "頼母子講「{name}」に紐づけ:毎月の繰り返しはなし",
     "convSkip": "その名前の頼母子講はありません。頼母子講のページで作成してください。この行は保留のままです。",
@@ -652,7 +651,14 @@
     "convKeep": "このまま保持",
     "convUndoTitle": "変換を取り消しますか?",
     "convUndoDesc": "「À payer」の支出が元どおりに戻り、変換で作成した支出は削除されます。",
-    "convStale": "プレビュー後にデータが変わりました。もう一度開いて確認してから変換してください。"
+    "convStale": "プレビュー後にデータが変わりました。もう一度開いて確認してから変換してください。",
+    "monthEnd": "{date} の予想残高：{amount}",
+    "monthEmpty": "今月の予定はありません。",
+    "tontineRound": "頼母子講 · 第{round}回（{name}）",
+    "convNewDay": "新しい毎月の支払い、毎月{day}日",
+    "convTontineRound": "「{name}」の第{round}回（{beneficiary}）に関連付け：1回だけ計上",
+    "convKeywords": "キーワード：",
+    "convKeywordsHint": "過去の取引から提案したキーワード（カンマ区切り）。必要なら変更してください。"
   },
   "categoryBudgets": {
     "title": "カテゴリ別予算（今月）",

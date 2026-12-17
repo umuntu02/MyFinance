@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "Previsione",
-    "subtitle": "Il tuo saldo fino a fine mese",
+    "subtitle": "Il tuo saldo fino alla fine del mese prossimo",
     "estimate": "Stima.",
     "estimateNote": "Calcolata dai saldi inseriti, dalle spese e entrate ricorrenti, dalle spese in sospeso e dalle tue tontine. Spese impreviste od operazioni non ancora importate possono falsarla.",
     "noAccountTitle": "Saldo sconosciuto",
@@ -640,7 +640,6 @@
     "convSee": "Vedi l'anteprima",
     "convHide": "Nascondi l'anteprima",
     "convApply": "Converti {count, plural, one {# riga} other {# righe}}",
-    "convNew": "Nuova spesa mensile, il {day} · parole chiave: {keywords}",
     "convAttach": "Collegata al tuo pagamento ricorrente «{label}»",
     "convTontine": "Collegata alla tontina «{name}»: nulla si ripete ogni mese",
     "convSkip": "Nessuna tontina con questo nome: creala nella pagina Tontine. La riga resta in sospeso.",
@@ -652,7 +651,14 @@
     "convKeep": "Va bene, tieni",
     "convUndoTitle": "Annullare la conversione?",
     "convUndoDesc": "Le tue spese «À payer» tornano com'erano e le spese ricorrenti create dalla conversione vengono eliminate.",
-    "convStale": "I tuoi dati sono cambiati dall'anteprima. Riaprila e verifica prima di convertire."
+    "convStale": "I tuoi dati sono cambiati dall'anteprima. Riaprila e verifica prima di convertire.",
+    "monthEnd": "saldo stimato al {date}: {amount}",
+    "monthEmpty": "Niente in programma questo mese.",
+    "tontineRound": "Tontina · turno {round} ({name})",
+    "convNewDay": "Nuovo addebito mensile, il giorno {day}",
+    "convTontineRound": "Collegato al turno {round} di «{name}» ({beneficiary}): contato una sola volta",
+    "convKeywords": "Parole chiave:",
+    "convKeywordsHint": "Parole chiave suggerite dalle tue operazioni passate, separate da virgole: modificale se serve."
   },
   "categoryBudgets": {
     "title": "Budget per categoria (questo mese)",

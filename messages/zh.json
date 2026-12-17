@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "预测",
-    "subtitle": "到月底为止的余额",
+    "subtitle": "到下月底的余额",
     "estimate": "估算。",
     "estimateNote": "根据您输入的余额、定期支出和收入、待付支出以及互助会计算。意外支出或尚未导入的交易可能使其不准确。",
     "noAccountTitle": "余额未知",
@@ -640,7 +640,6 @@
     "convSee": "查看预览",
     "convHide": "隐藏预览",
     "convApply": "{count, plural, other {转换 # 行}}",
-    "convNew": "新的每月支出,{day} 日 · 关键词:{keywords}",
     "convAttach": "关联到您的定期付款“{label}”",
     "convTontine": "关联到互助会“{name}”:不会每月重复",
     "convSkip": "没有同名互助会:请先在互助会页面创建。此行保持待付。",
@@ -652,7 +651,14 @@
     "convKeep": "好,保留",
     "convUndoTitle": "撤销转换?",
     "convUndoDesc": "您的“À payer”支出将恢复原样,转换创建的支出将被删除。",
-    "convStale": "自预览以来数据已更改。请重新打开并检查后再转换。"
+    "convStale": "自预览以来数据已更改。请重新打开并检查后再转换。",
+    "monthEnd": "{date} 预计余额：{amount}",
+    "monthEmpty": "本月没有安排。",
+    "tontineRound": "互助会 · 第 {round} 轮（{name}）",
+    "convNewDay": "新的月度支出，每月 {day} 日",
+    "convTontineRound": "已关联到「{name}」第 {round} 轮（{beneficiary}）：只计算一次",
+    "convKeywords": "关键词：",
+    "convKeywordsHint": "根据你过去的交易建议的关键词，用逗号分隔：如有需要可修改。"
   },
   "categoryBudgets": {
     "title": "分类预算（本月）",

@@ -5,6 +5,7 @@ vi.mock("@/lib/auth", () => import("./helpers/session").then((m) => m.authMock))
 
 import { prisma } from "@/lib/prisma";
 import { localToday } from "@/lib/dates";
+import { dateInMonth, nextMonth } from "@/lib/schedule";
 import { seedDefaultsForUser } from "@/lib/user-seed";
 import { createExpense } from "@/app/actions/expenses";
 import { createAccount } from "@/app/actions/accounts";
@@ -24,6 +25,9 @@ import { signInAs } from "./helpers/session";
 
 const today = localToday();
 const day = Number(today.slice(8, 10));
+// The forecast plans this month and the next one.
+const nextYm = nextMonth(today.slice(0, 7));
+const nextDue = dateInMonth(nextYm, day);
 let alice: TestUser;
 let bob: TestUser;
 
@@ -59,7 +63,9 @@ describe("occurrences", () => {
     await createSeries(series({ label: "GitHub fictif", amount: 3.89, keywords: ["github"] }));
     await loadSnapshot();
     const { r, list } = await occurrencesOf("GitHub fictif");
-    expect(list.map((o) => [o.period, o.dueDate, o.amount, o.status])).toEqual([[today.slice(0, 7), today, 3.89, "due"]]);
+    expect(list.map((o) => [o.period, o.dueDate, o.amount, o.status])).toEqual([
+      [today.slice(0, 7), today, 3.89, "due"], [nextYm, nextDue, 3.89, "due"],
+    ]);
     // The database refuses a second one for the same month.
     await expect(prisma.occurrence.create({
       data: { userId: alice.id, recurringId: r.id, period: today.slice(0, 7), dueDate: new Date(today), amount: 1 },
@@ -74,7 +80,9 @@ describe("occurrences", () => {
     const { list } = await occurrencesOf("GitHub fictif");
     const github = s.expenses.filter((e) => e.description.includes("GITHUB"));
     expect(github).toHaveLength(1);
-    expect(list.map((o) => [o.status, o.method, o.expenseId])).toEqual([["paid", "bank", github[0].id]]);
+    expect(list.map((o) => [o.period, o.status, o.method, o.expenseId])).toEqual([
+      [today.slice(0, 7), "paid", "bank", github[0].id], [nextYm, "due", undefined, undefined],
+    ]);
   });
 
   it("asks before linking a very different amount, then takes it as the estimate", async () => {
@@ -155,12 +163,12 @@ describe("conversion of the « À payer » expenses", () => {
 
     const s = await applyConversion([ionos.id, phone.id]);
     // The month's occurrence already planned takes the new amount.
-    expect((await occurrencesOf("Opérateur fictif")).list.map((o) => o.amount)).toEqual([29.99]);
+    expect((await occurrencesOf("Opérateur fictif")).list.map((o) => o.amount)).toEqual([29.99, 29.99]);
     expect(s.expenses.some((e) => e.id === ionos.id)).toBe(false);
     expect(s.expenses.some((e) => e.id === tontine.id || e.id === gift.id)).toBe(true);
     const r = s.recurrings.find((x) => x.label === "IONOS fictif")!;
     expect([r.status, r.amount, r.dayOfMonth, r.keywords]).toEqual(["confirmed", 4.8, day, ["ionos fictif"]]);
-    expect(s.occurrences.filter((o) => o.recurringId === r.id).map((o) => [o.dueDate, o.amount])).toEqual([[today, 4.8]]);
+    expect(s.occurrences.filter((o) => o.recurringId === r.id).map((o) => [o.dueDate, o.amount])).toEqual([[today, 4.8], [nextDue, 4.8]]);
     expect(s.conversion).toMatchObject({ expenses: 2, charges: 1, occurrences: 1 });
     // Nothing left to convert: a second run changes nothing.
     await expect(applyConversion([ionos.id, phone.id])).rejects.toThrow("STALE");

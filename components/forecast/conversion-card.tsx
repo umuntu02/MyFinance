@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { applyConversion, keepConversion, undoConversion } from "@/app/actions/schedule";
-import { planConversion, type ConversionLine } from "@/lib/schedule";
+import { displayName, planConversion, type ConversionLine } from "@/lib/schedule";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useFormat } from "@/hooks/use-format";
 import { StatusBadge, type Run } from "./shared";
 
@@ -27,6 +28,8 @@ export function ConversionCard({ run, busy }: { run: Run; busy: string | null })
   const fmt = useFormat();
 
   const [open, setOpen] = useState(false);
+  // Keywords edited in the preview, per line (comma-separated text).
+  const [edits, setEdits] = useState<Record<string, string>>({});
   const [confirmUndo, setConfirmUndo] = useState(false);
   const lines = useMemo(
     () => planConversion({ expenses, recurrings, occurrences, tontines }),
@@ -67,11 +70,13 @@ export function ConversionCard({ run, busy }: { run: Run; busy: string | null })
   function describe(l: ConversionLine) {
     switch (l.action.kind) {
       case "new":
-        return t("convNew", { day: l.action.day, keywords: l.action.keywords.join(", ") });
+        return t("convNewDay", { day: l.action.day });
       case "attach":
-        return t("convAttach", { label: recurringLabel(l.action.recurringId) || l.action.label });
+        return t("convAttach", { label: displayName(recurringLabel(l.action.recurringId) || l.action.label) });
       case "tontine":
-        return t("convTontine", { name: l.action.tontineName });
+        return l.action.round && l.action.beneficiary
+          ? t("convTontineRound", { round: l.action.round, name: l.action.tontineName, beneficiary: l.action.beneficiary })
+          : t("convTontine", { name: l.action.tontineName });
       case "skip":
         return t("convSkip");
     }
@@ -105,15 +110,37 @@ export function ConversionCard({ run, busy }: { run: Run; busy: string | null })
                   <p className="text-xs text-muted-foreground">{describe(l)}</p>
                 </div>
                 <span className="shrink-0 text-sm tabular-nums text-expense">{fmt.signedMoney(l.amount, "-")}</span>
+                {(l.action.kind === "new" || l.action.kind === "attach") && (
+                  <label className="flex basis-full items-center gap-2 text-xs text-muted-foreground sm:pl-19">
+                    <span className="shrink-0">{t("convKeywords")}</span>
+                    <Input
+                      className="h-7 min-w-0 flex-1 text-xs"
+                      value={edits[l.expenseId] ?? l.action.keywords.join(", ")}
+                      onChange={(e) => setEdits((x) => ({ ...x, [l.expenseId]: e.target.value }))}
+                      aria-label={`${t("convKeywords")} ${l.name}`}
+                    />
+                  </label>
+                )}
               </li>
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-            <p className="flex-1 text-xs text-muted-foreground">{t("convSafety")}</p>
+            <p className="flex-1 text-xs text-muted-foreground">{t("convKeywordsHint")} {t("convSafety")}</p>
             <Button
               size="sm" className="h-8 gap-1 cursor-pointer" disabled={busy !== null || convertible.length === 0}
               onClick={async () => {
-                if (await run("apply-conv", () => applyConversion(convertible.map((l) => l.expenseId)))) setOpen(false);
+                // The keywords shown (edited or proposed) are the ones applied.
+                const keywords: Record<string, string[]> = {};
+                for (const l of convertible) {
+                  if (l.action.kind !== "new" && l.action.kind !== "attach") continue;
+                  const text = edits[l.expenseId] ?? l.action.keywords.join(", ");
+                  const list = text.split(",").map((k) => k.trim()).filter(Boolean).slice(0, 5);
+                  if (list.length) keywords[l.expenseId] = list;
+                }
+                if (await run("apply-conv", () => applyConversion(convertible.map((l) => l.expenseId), keywords))) {
+                  setOpen(false);
+                  setEdits({});
+                }
               }}
             >
               {busy === "apply-conv" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}

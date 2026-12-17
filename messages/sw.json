@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "Utabiri",
-    "subtitle": "Salio lako hadi mwisho wa mwezi",
+    "subtitle": "Salio lako hadi mwisho wa mwezi ujao",
     "estimate": "Makadirio.",
     "estimateNote": "Imehesabiwa kutoka salio ulizoweka, gharama na mapato yanayojirudia, matumizi yanayosubiri na michango yako. Matumizi yasiyotarajiwa au miamala ambayo bado haijaingizwa inaweza kuipotosha.",
     "noAccountTitle": "Salio halijulikani",
@@ -640,7 +640,6 @@
     "convSee": "Ona muhtasari",
     "convHide": "Ficha muhtasari",
     "convApply": "Badilisha {count, plural, one {mstari #} other {mistari #}}",
-    "convNew": "Gharama mpya ya kila mwezi, tarehe {day} · maneno muhimu: {keywords}",
     "convAttach": "Imeunganishwa na malipo yako yanayojirudia “{label}”",
     "convTontine": "Imeunganishwa na mchango “{name}”: hakuna kinachojirudia kila mwezi",
     "convSkip": "Hakuna mchango wenye jina hilo: uunde kwenye ukurasa wa Michango. Mstari unabaki ukisubiri.",
@@ -652,7 +651,14 @@
     "convKeep": "Sawa, hifadhi",
     "convUndoTitle": "Tendua ubadilishaji?",
     "convUndoDesc": "Matumizi yako ya “À payer” yanarudi kama yalivyokuwa, na gharama zilizoundwa na ubadilishaji zinafutwa.",
-    "convStale": "Data yako imebadilika tangu muhtasari. Ufungue tena na ukague kabla ya kubadilisha."
+    "convStale": "Data yako imebadilika tangu muhtasari. Ufungue tena na ukague kabla ya kubadilisha.",
+    "monthEnd": "salio linalokadiriwa tarehe {date}: {amount}",
+    "monthEmpty": "Hakuna kilichopangwa mwezi huu.",
+    "tontineRound": "Mchango · zamu ya {round} ({name})",
+    "convNewDay": "Gharama mpya ya kila mwezi, tarehe {day}",
+    "convTontineRound": "Imeunganishwa na zamu ya {round} ya “{name}” ({beneficiary}): inahesabiwa mara moja",
+    "convKeywords": "Maneno muhimu:",
+    "convKeywordsHint": "Maneno muhimu yaliyopendekezwa kutoka kwa miamala yako ya awali, yakitenganishwa kwa koma: yabadilishe ikihitajika."
   },
   "categoryBudgets": {
     "title": "Bajeti kwa kundi (mwezi huu)",

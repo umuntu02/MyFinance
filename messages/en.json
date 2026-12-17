@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "Forecast",
-    "subtitle": "Your balance until the end of the month",
+    "subtitle": "Your balance until the end of next month",
     "estimate": "Estimate.",
     "estimateNote": "Calculated from the balances you entered, your recurring charges and incomes, pending expenses and your tontines. Unexpected spending or operations not imported yet can make it wrong.",
     "noAccountTitle": "Balance unknown",
@@ -640,7 +640,6 @@
     "convSee": "See the preview",
     "convHide": "Hide the preview",
     "convApply": "Convert {count, plural, one {# line} other {# lines}}",
-    "convNew": "New monthly charge, on the {day} · keywords: {keywords}",
     "convAttach": "Attached to your recurring payment “{label}”",
     "convTontine": "Linked to the tontine “{name}”: nothing repeats every month",
     "convSkip": "No tontine with that name: create it on the Tontines page. The line stays pending.",
@@ -652,7 +651,14 @@
     "convKeep": "Fine, keep it",
     "convUndoTitle": "Undo the conversion?",
     "convUndoDesc": "Your “À payer” expenses come back as they were, and the charges created by the conversion are deleted.",
-    "convStale": "Your data changed since the preview. Open it again and check before converting."
+    "convStale": "Your data changed since the preview. Open it again and check before converting.",
+    "monthEnd": "estimated balance on {date}: {amount}",
+    "monthEmpty": "Nothing planned this month.",
+    "tontineRound": "Tontine · round {round} ({name})",
+    "convNewDay": "New monthly charge, on day {day}",
+    "convTontineRound": "Linked to round {round} of “{name}” ({beneficiary}): counted once",
+    "convKeywords": "Keywords:",
+    "convKeywordsHint": "Keywords suggested from your past operations, comma-separated: edit them if needed."
   },
   "categoryBudgets": {
     "title": "Budget per category (this month)",

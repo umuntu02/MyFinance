@@ -144,7 +144,7 @@ export function tontineForecastItems(tontines: Tontine[], today: string, until: 
           items.push({ date, label: t.name, amount: pot, source: "tontine", tontineId: t.id, round });
         }
       } else if (!paid.has(round)) {
-        items.push({ date, label: t.name, amount: -t.contribution, source: "tontine", tontineId: t.id, round, ...(date < today ? { late: true } : {}) });
+        items.push({ date, label: t.name, amount: -t.contribution, source: "tontine", tontineId: t.id, round, beneficiary: t.participants[positionOf(t, round) - 1], ...(date < today ? { late: true } : {}) });
       }
     }
   }

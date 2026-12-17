@@ -1,6 +1,6 @@
 import { labelHasKeyword, signatureFor } from "@/lib/categorize";
 import { daysBetween } from "@/lib/dates";
-import { baseSignature, keywordsOf } from "@/lib/schedule";
+import { baseSignature, keywordsOf, planConversion } from "@/lib/schedule";
 import type { Expense, Income, Recurring, RecurringFrequency } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -9,7 +9,8 @@ import type { Expense, Income, Recurring, RecurringFrequency } from "@/types";
 // Rent, subscriptions or a salary come back with the same label (numbers
 // aside), a close amount and a regular interval. Such series are only
 // PROPOSED: the user confirms or dismisses each (app/actions/recurring.ts).
-// Confirmed ones feed the forecast (lib/forecast.ts).
+// Confirmed ones feed the forecast (lib/forecast.ts). A series an « À payer »
+// line is about to become, or has become, is not proposed again.
 //
 // A series needs at least MIN_OCCURRENCES, every interval monthly (25–36 days)
 // or weekly (6–8 days), and a last occurrence recent enough to still be
@@ -70,9 +71,14 @@ export function findRecurringCandidates(
   today: string,
 ): RecurringCandidate[] {
   const known = new Set(decided.map((r) => `${r.type}|${baseSignature(r.signature)}`));
-  // Labels already covered by a series' keywords (series created by hand).
+  // Labels already covered by a series' keywords (series created by hand or
+  // converted), or by an « À payer » line that the conversion will turn into a
+  // series: proposing them here too would make a double.
+  const legacy = planConversion({ expenses, recurrings: decided, occurrences: [], tontines: [] })
+    .flatMap((l) => (l.action.kind === "new" || l.action.kind === "attach" ? l.action.keywords : []));
   const covered = (tx: Tx) =>
-    decided.some((r) => r.type === tx.type && r.keywords.length > 0 && keywordsOf(r).some((k) => labelHasKeyword(tx.label, k)));
+    decided.some((r) => r.type === tx.type && r.keywords.length > 0 && keywordsOf(r).some((k) => labelHasKeyword(tx.label, k)))
+    || (tx.type === "expense" && legacy.some((k) => labelHasKeyword(tx.label, k)));
   const groups = new Map<string, Tx[]>();
   for (const tx of toTx(incomes, expenses)) {
     const sig = signatureFor(tx.label);

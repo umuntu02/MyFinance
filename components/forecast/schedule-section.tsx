@@ -8,6 +8,7 @@ import { useFinanceStore } from "@/store/useFinanceStore";
 import { cancelOccurrence, markOccurrencePaid, reopenOccurrence } from "@/app/actions/schedule";
 import { setPotReceived, setRoundPaid } from "@/app/actions/tontines";
 import { cycleOf, isMyRound, potAmount, roundDate } from "@/lib/tontine";
+import { displayName } from "@/lib/schedule";
 import type { Forecast, ForecastItem } from "@/lib/forecast";
 import { SectionCard } from "@/components/shared/section-card";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
@@ -43,7 +44,7 @@ export function ScheduleSection({ forecast, today, run, busy }: { forecast: Fore
 
   // Already passed this month: paid or cancelled occurrences, paid tontine rounds.
   const past = useMemo(() => {
-    const rows: { key: string; date: string; label: string; amount: number; kind: "paid" | "cancelled"; cash?: boolean; note?: string; undo: () => Promise<unknown> }[] = [];
+    const rows: { key: string; date: string; label: string; full?: string; amount: number; kind: "paid" | "cancelled"; cash?: boolean; note?: string; undo: () => Promise<unknown> }[] = [];
     const opLabel = (o: Occurrence) =>
       o.expenseId ? expenses.find((e) => e.id === o.expenseId)?.description : o.incomeId ? incomes.find((i) => i.id === o.incomeId)?.source : undefined;
     for (const o of occurrences) {
@@ -54,7 +55,7 @@ export function ScheduleSection({ forecast, today, run, busy }: { forecast: Fore
       const sign = r.type === "income" ? 1 : -1;
       const linked = opLabel(o);
       rows.push({
-        key: o.id, date, label: r.label, amount: sign * (o.status === "paid" ? (o.paidAmount ?? o.amount) : o.amount),
+        key: o.id, date, label: displayName(r.label), full: r.label, amount: sign * (o.status === "paid" ? (o.paidAmount ?? o.amount) : o.amount),
         kind: o.status === "paid" ? "paid" : "cancelled", cash: o.method === "cash",
         note: o.status !== "paid" ? undefined : linked ? t("linkedOp", { label: linked }) : o.method === "bank" ? t("notImported") : undefined,
         undo: () => run(o.id, () => reopenOccurrence(o.id)),
@@ -109,7 +110,9 @@ export function ScheduleSection({ forecast, today, run, busy }: { forecast: Fore
   }
 
   function source(it: ForecastItem) {
-    if (it.source === "tontine") return t("tontine");
+    if (it.source === "tontine") {
+      return it.round && it.beneficiary && it.amount < 0 ? t("tontineRound", { round: it.round, name: it.beneficiary }) : t("tontine");
+    }
     if (it.source === "pending") return t("pending");
     return null;
   }
@@ -161,19 +164,24 @@ export function ScheduleSection({ forecast, today, run, busy }: { forecast: Fore
           <div className="-mx-5 space-y-2">
             {forecast.months.map((m) => (
               <section key={m.month} aria-label={fmt.month(m.month)}>
-                <div className="flex items-baseline justify-between bg-muted/50 px-5 py-1.5 text-xs font-medium">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 bg-muted/50 px-5 py-1.5 text-xs font-medium">
                   <span className="capitalize">{fmt.month(m.month)}</span>
                   <span className="tabular-nums text-muted-foreground">
                     {t("subtotal")} {fmt.signedMoney(m.subtotal, m.subtotal < 0 ? "-" : "+")}
+                    {" · "}
+                    <span className={m.endBalance < 0 ? "text-expense" : "text-foreground"}>
+                      {t("monthEnd", { date: fmt.dateShort(m.end), amount: fmt.money(m.endBalance) })}
+                    </span>
                   </span>
                 </div>
+                {m.items.length === 0 && <p className="px-5 py-3 text-xs text-muted-foreground">{t("monthEmpty")}</p>}
                 <ul className="divide-y divide-border px-5">
                   {m.items.map((it, i) => (
                     <li key={`${it.occurrenceId ?? it.tontineId ?? it.label}-${it.date}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
                       <span className={`w-12 shrink-0 text-xs sm:w-16 ${it.late ? "font-medium text-expense" : "text-muted-foreground"}`}>{fmt.dateShort(it.date)}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <p className="min-w-0 break-words text-sm sm:truncate" title={it.label}>{it.label}</p>
+                          <p className="min-w-0 break-words text-sm sm:truncate" title={it.fullLabel ?? it.label}>{it.label}</p>
                           {itemBadge(it)}
                         </div>
                         {source(it) && <p className="text-xs text-muted-foreground">{source(it)}</p>}
@@ -206,7 +214,7 @@ export function ScheduleSection({ forecast, today, run, busy }: { forecast: Fore
                 <span className="w-12 shrink-0 text-xs text-muted-foreground sm:w-16">{fmt.dateShort(p.date)}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <p className={`min-w-0 break-words text-sm sm:truncate ${p.kind === "cancelled" ? "text-muted-foreground" : ""}`} title={p.label}>{p.label}</p>
+                    <p className={`min-w-0 break-words text-sm sm:truncate ${p.kind === "cancelled" ? "text-muted-foreground" : ""}`} title={p.full ?? p.label}>{p.label}</p>
                     {p.kind === "cancelled"
                       ? <StatusBadge kind="cancelled">{t("badgeCancelled")}</StatusBadge>
                       : <StatusBadge kind="paid">{p.amount > 0 ? t("badgeReceived") : t("badgePaid")}</StatusBadge>}

@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "Previsión",
-    "subtitle": "Su saldo hasta fin de mes",
+    "subtitle": "Tu saldo hasta el final del mes que viene",
     "estimate": "Estimación.",
     "estimateNote": "Calculada con los saldos introducidos, sus cargos e ingresos recurrentes, los gastos pendientes y sus tontinas. Gastos imprevistos u operaciones aún no importadas pueden alterarla.",
     "noAccountTitle": "Saldo desconocido",
@@ -640,7 +640,6 @@
     "convSee": "Ver la vista previa",
     "convHide": "Ocultar la vista previa",
     "convApply": "Convertir {count, plural, one {# línea} other {# líneas}}",
-    "convNew": "Nuevo cargo mensual, el día {day} · palabras clave: {keywords}",
     "convAttach": "Vinculado a su pago recurrente «{label}»",
     "convTontine": "Vinculado a la tontina «{name}»: nada se repite cada mes",
     "convSkip": "Ninguna tontina con ese nombre: créela en la página Tontinas. La línea sigue pendiente.",
@@ -652,7 +651,14 @@
     "convKeep": "Bien, conservar",
     "convUndoTitle": "¿Deshacer la conversión?",
     "convUndoDesc": "Sus gastos «À payer» vuelven tal como estaban y se eliminan los cargos creados por la conversión.",
-    "convStale": "Sus datos han cambiado desde la vista previa. Ábrala de nuevo y compruebe antes de convertir."
+    "convStale": "Sus datos han cambiado desde la vista previa. Ábrala de nuevo y compruebe antes de convertir.",
+    "monthEnd": "saldo estimado el {date}: {amount}",
+    "monthEmpty": "Nada previsto este mes.",
+    "tontineRound": "Tontina · turno {round} ({name})",
+    "convNewDay": "Nuevo cargo mensual, el día {day}",
+    "convTontineRound": "Vinculado al turno {round} de «{name}» ({beneficiary}): se cuenta una sola vez",
+    "convKeywords": "Palabras clave:",
+    "convKeywordsHint": "Palabras clave sugeridas a partir de tus operaciones pasadas, separadas por comas: modifícalas si hace falta."
   },
   "categoryBudgets": {
     "title": "Presupuesto por categoría (este mes)",

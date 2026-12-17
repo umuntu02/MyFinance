@@ -546,7 +546,7 @@
   },
   "forecast": {
     "title": "Iteganyagihe",
-    "subtitle": "Votre solde jusqu'à la fin du mois",
+    "subtitle": "Votre solde jusqu'à la fin du mois prochain",
     "estimate": "Ikigereranyo.",
     "estimateNote": "Calculée à partir des soldes saisis, de vos charges et revenus récurrents, des dépenses en attente et de vos tontines. Des dépenses imprévues ou des opérations pas encore importées peuvent la fausser.",
     "noAccountTitle": "Amafaranga ntazwi",
@@ -640,7 +640,6 @@
     "convSee": "Voir l'aperçu",
     "convHide": "Masquer l'aperçu",
     "convApply": "Convertir {count, plural, one {# ligne} other {# lignes}}",
-    "convNew": "Nouvelle charge mensuelle, {day, select, 1 {le 1er} other {le {day}}} · mots-clés : {keywords}",
     "convAttach": "Rattachée à votre paiement récurrent « {label} »",
     "convTontine": "Reliée à la tontine « {name} » : rien n'est répété chaque mois",
     "convSkip": "Aucune tontine à ce nom : créez-la sur la page Tontines. La ligne reste en attente.",
@@ -652,7 +651,14 @@
     "convKeep": "C'est bon, garder",
     "convUndoTitle": "Revenir avant la reprise ?",
     "convUndoDesc": "Vos dépenses « À payer » reviennent telles qu'elles étaient, et les charges créées par la reprise sont supprimées.",
-    "convStale": "Vos données ont changé depuis l'aperçu. Rouvrez-le et vérifiez avant de convertir."
+    "convStale": "Vos données ont changé depuis l'aperçu. Rouvrez-le et vérifiez avant de convertir.",
+    "monthEnd": "solde estimé au {date} : {amount}",
+    "monthEmpty": "Rien de prévu ce mois-ci.",
+    "tontineRound": "Tontine · tour n°{round} ({name})",
+    "convNewDay": "Nouvelle charge mensuelle, {day, select, 1 {le 1er} other {le {day}}}",
+    "convTontineRound": "Reliée au tour n°{round} de « {name} » ({beneficiary}) : comptée une seule fois",
+    "convKeywords": "Mots-clés :",
+    "convKeywordsHint": "Mots-clés proposés d'après vos opérations passées, séparés par des virgules : modifiez-les si besoin."
   },
   "categoryBudgets": {
     "title": "Ingengo y'umurwi (uku kwezi)",
