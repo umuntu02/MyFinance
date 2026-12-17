@@ -141,10 +141,10 @@ export function tontineForecastItems(tontines: Tontine[], today: string, until: 
       if (isMyRound(t, round)) {
         // A pot not received on time is not counted (prudent estimate).
         if (!received.has(cycleOf(t, round)) && date >= today) {
-          items.push({ date, label: t.name, amount: pot, source: "tontine" });
+          items.push({ date, label: t.name, amount: pot, source: "tontine", tontineId: t.id, round });
         }
       } else if (!paid.has(round)) {
-        items.push({ date, label: t.name, amount: -t.contribution, source: "tontine", ...(date < today ? { late: true } : {}) });
+        items.push({ date, label: t.name, amount: -t.contribution, source: "tontine", tontineId: t.id, round, ...(date < today ? { late: true } : {}) });
       }
     }
   }

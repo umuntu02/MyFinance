@@ -105,7 +105,7 @@ afterAll(async () => {
 describe("backup and restore", () => {
   it("exports every kind of data, but not the couple space", () => {
     const d = backup.data;
-    expect(backup.version).toBe(2);
+    expect(backup.version).toBe(3);
     expect("couple" in d).toBe(false);
     expect(JSON.stringify(backup)).not.toContain(bob.email);
     expect(d.bankAccounts).toHaveLength(2);

@@ -31,7 +31,7 @@ export function SectionCard({
         className
       )}
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-4 border-b border-border">
         <h3 className="font-semibold text-sm text-foreground">{title}</h3>
         <div className="flex items-center gap-3">
           {headerExtra}

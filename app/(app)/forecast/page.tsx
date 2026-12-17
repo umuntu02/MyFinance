@@ -1,30 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CalendarClock, Check, Info, Loader2, Repeat, Undo2, Wallet, X } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, Info, Loader2, Receipt, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useFinanceStore } from "@/store/useFinanceStore";
-import { decideRecurring, removeRecurring } from "@/app/actions/recurring";
+import { decideRecurring } from "@/app/actions/recurring";
+import { loadSnapshot } from "@/app/actions/schedule";
 import { buildForecast } from "@/lib/forecast";
 import { findRecurringCandidates, type RecurringCandidate } from "@/lib/recurring";
-import { addDays, localToday } from "@/lib/dates";
+import { addDays, endOfMonth, localToday } from "@/lib/dates";
 import { tontineForecastItems } from "@/lib/tontine";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
+import { ConversionCard } from "@/components/forecast/conversion-card";
+import { ScheduleSection } from "@/components/forecast/schedule-section";
+import { SeriesSection } from "@/components/forecast/series-section";
+import { SuggestionsCard } from "@/components/forecast/suggestions-card";
+import { StatusBadge, type Run } from "@/components/forecast/shared";
 import { useFormat } from "@/hooks/use-format";
 import { useCategoryLabel } from "@/hooks/use-category-label";
-import type { ForecastItem } from "@/lib/forecast";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Forecast (phase 3): balance until the next salary — an ESTIMATE, said as
-// such on screen. It only uses recurring payments the user confirmed, pending
-// expenses and the balances entered on /accounts. Recurring series detected
-// in the history are proposed here, to confirm or dismiss.
+// Forecast (phase 5): balance until the END OF THE MONTH — an ESTIMATE, said
+// as such on screen. Open occurrences of the recurring charges and incomes
+// (late ones stay visible), pending expenses and tontine rounds, by date,
+// grouped by month, with the balance after each. "Déjà dépensé" (real
+// spending) and "Reste à payer" are shown apart. Recurring series detected in
+// the history are proposed here, never activated without confirmation.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ForecastPage() {
@@ -33,71 +40,59 @@ export default function ForecastPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
   const recurrings = useFinanceStore((s) => s.recurrings);
+  const occurrences = useFinanceStore((s) => s.occurrences);
   const tontines = useFinanceStore((s) => s.tontines);
-  const upsertRecurring = useFinanceStore((s) => s.upsertRecurring);
+  const hydrate = useFinanceStore((s) => s.hydrate);
   const t = useTranslations("forecast");
   const tc = useTranslations("common");
-  const tt = useTranslations("tontines");
   const fmt = useFormat();
   const catLabel = useCategoryLabel();
 
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const today = useMemo(() => localToday(), []);
   const forecast = useMemo(
     () =>
       buildForecast({
-        today, accounts, incomes, expenses, recurrings,
-        // Phase 4: unpaid tontine rounds and the pot to come (cut at the horizon).
-        extra: tontineForecastItems(tontines, today, addDays(today, 400)),
+        today, accounts, incomes, expenses, recurrings, occurrences,
+        // Tontine rounds and pot, from the Tontines page (until the end of the month).
+        extra: tontineForecastItems(tontines, today, addDays(endOfMonth(today), 1)),
       }),
-    [today, accounts, incomes, expenses, recurrings, tontines],
+    [today, accounts, incomes, expenses, recurrings, occurrences, tontines],
   );
   const candidates = useMemo(
     () => findRecurringCandidates(incomes, expenses, recurrings, today),
     [incomes, expenses, recurrings, today],
   );
-  const confirmed = useMemo(
-    () => recurrings.filter((r) => r.status === "confirmed").sort((a, b) => b.amount - a.amount),
-    [recurrings],
-  );
+
+  const run: Run = useCallback(async (key, action) => {
+    setBusy(key);
+    setError(null);
+    try {
+      const snapshot = await action();
+      if (snapshot) hydrate(snapshot);
+      return true;
+    } catch (e) {
+      setError(e instanceof Error && e.message.includes("STALE") ? t("convStale") : tc("errorGeneric"));
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }, [hydrate, t, tc]);
 
   async function decide(c: RecurringCandidate, ok: boolean) {
-    const key = `${c.type}|${c.signature}`;
-    setBusy(key);
-    setError(false);
-    try {
-      const { count: _count, ...series } = c;
-      void _count;
-      upsertRecurring(await decideRecurring(series, ok ? "confirmed" : "dismissed"));
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(null);
-    }
+    const { count: _count, ...series } = c;
+    void _count;
+    await run(`${c.type}|${c.signature}`, async () => {
+      await decideRecurring(series, ok ? "confirmed" : "dismissed");
+      return loadSnapshot();
+    });
   }
 
-  async function forget(id: string) {
-    setBusy(id);
-    setError(false);
-    try {
-      await removeRecurring(id);
-      useFinanceStore.setState((s) => ({ recurrings: s.recurrings.filter((r) => r.id !== id) }));
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  if (!hydrated) return <PageLoading cards={3} />;
+  if (!hydrated) return <PageLoading cards={4} />;
 
   const freq = (f: "weekly" | "monthly") => t(f === "weekly" ? "weekly" : "monthly");
-  const sourceLabel = (it: ForecastItem) =>
-    it.source === "tontine"
-      ? it.late ? `${t("tontine")} · ${tt("roundLate")}` : t("tontine")
-      : it.late ? t("late") : it.source === "pending" ? t("pending") : t("recurring");
 
   return (
     <>
@@ -110,10 +105,12 @@ export default function ForecastPage() {
         </p>
       </div>
 
-      {error && <p className="mb-3 text-sm text-destructive">{tc("errorGeneric")}</p>}
+      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+
+      <ConversionCard run={run} busy={busy} />
 
       {!forecast ? (
-        <SectionCard title={t("noAccountTitle")}>
+        <SectionCard title={t("noAccountTitle")} className="mb-4">
           <p className="text-sm text-muted-foreground">{t("noAccount")}</p>
           <Button asChild size="sm" className="mt-3 cursor-pointer">
             <Link href="/accounts">{t("goAccounts")}</Link>
@@ -131,122 +128,77 @@ export default function ForecastPage() {
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label={t("currentBalance")} value={fmt.money(forecast.startBalance)} icon={Wallet} iconClassName="bg-primary/10 text-primary" />
             <StatCard
-              label={forecast.horizonKind === "salary" ? t("untilSalary") : t("untilMonthEnd")}
-              value={fmt.date(forecast.horizon)}
-              icon={CalendarClock}
+              label={t("spent")}
+              value={fmt.money(forecast.spent)}
+              icon={Receipt}
               iconClassName="bg-muted text-muted-foreground"
-              badge={{ text: t("daysLeft", { count: forecast.days }) }}
+              badge={{ text: t("spentHint") }}
             />
             <StatCard
-              label={t("endBalance")}
+              label={t("toPay")}
+              value={fmt.money(forecast.toPay)}
+              icon={CalendarClock}
+              iconClassName="bg-expense/10 text-expense"
+              badge={{ text: forecast.toReceive > 0 ? t("toReceive", { amount: fmt.money(forecast.toReceive) }) : t("untilDate", { date: fmt.dateShort(forecast.horizon) }) }}
+            />
+            <StatCard
+              label={t("endBalance", { date: fmt.dateShort(forecast.horizon) })}
               value={fmt.money(forecast.endBalance)}
               icon={Wallet}
               iconClassName={forecast.endBalance < 0 ? "bg-expense/10 text-expense" : "bg-income/10 text-income"}
-              badge={{ text: t("estimate"), variant: forecast.endBalance < 0 ? "negative" : "neutral" }}
-            />
-            <StatCard
-              label={t("perDay")}
-              value={fmt.money(forecast.perDay)}
-              icon={Wallet}
-              iconClassName={forecast.perDay > 0 ? "bg-income/10 text-income" : "bg-expense/10 text-expense"}
-              badge={{ text: t("perDayHint", { days: forecast.days }) }}
+              badge={{
+                text: t("perDayBadge", { amount: fmt.money(forecast.perDay), count: forecast.days }),
+                variant: forecast.endBalance < 0 ? "negative" : "neutral",
+              }}
             />
           </div>
 
-          <SectionCard title={t("upcoming", { count: forecast.items.length })} className="mb-4">
-            {forecast.horizonKind === "monthEnd" && <p className="mb-3 text-xs text-muted-foreground">{t("noSalary")}</p>}
-            {forecast.items.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t("noUpcoming")}</p>
-            ) : (
-              <ul className="-mx-5 divide-y divide-border px-5">
-                {forecast.items.map((it, i) => (
-                  <li key={`${it.date}-${it.label}-${i}`} className="flex items-center gap-3 py-2.5">
-                    <span className="w-24 shrink-0 text-xs text-muted-foreground">{fmt.dateShort(it.date)}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm" title={it.label}>{it.label}</p>
-                      <p className={`text-xs ${it.late ? "text-brand-gold" : "text-muted-foreground"}`}>{sourceLabel(it)}</p>
-                    </div>
-                    <span className={`shrink-0 text-sm font-medium tabular-nums ${it.amount < 0 ? "text-expense" : "text-income"}`}>
-                      {fmt.signedMoney(it.amount, it.amount < 0 ? "-" : "+")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SectionCard>
+          <SuggestionsCard run={run} busy={busy} />
+          <ScheduleSection forecast={forecast} today={today} run={run} busy={busy} />
         </>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <SectionCard title={t("proposed", { count: candidates.length })}>
-          <p className="mb-3 text-xs text-muted-foreground">{t("howDetected")}</p>
-          {candidates.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">{t("noneProposed")}</p>
-          ) : (
-            <ul className="-mx-5 divide-y divide-border px-5">
-              {candidates.map((c) => {
-                const key = `${c.type}|${c.signature}`;
-                return (
-                  <li key={key} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium" title={c.label}>{c.label}</p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className={c.type === "income" ? "text-income" : "text-expense"}>
-                          {fmt.signedMoney(c.amount, c.type === "income" ? "+" : "-")}
-                        </span>{" "}
-                        · {freq(c.frequency)} · {catLabel(c.category)} · {t("seen", { count: c.count, date: fmt.date(c.lastDate) })}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      <Button size="sm" className="h-8 gap-1 cursor-pointer" disabled={busy !== null} onClick={() => decide(c, true)}>
-                        {busy === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                        {t("confirm")}
-                      </Button>
-                      <Button size="sm" variant="outline" className="h-8 gap-1 cursor-pointer" disabled={busy !== null} onClick={() => decide(c, false)}>
-                        <X className="h-3.5 w-3.5" />
-                        {t("dismiss")}
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </SectionCard>
+      <SeriesSection today={today} run={run} busy={busy} />
 
-        <SectionCard title={t("confirmedTitle", { count: confirmed.length })}>
-          {confirmed.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">{t("noneConfirmed")}</p>
-          ) : (
-            <ul className="-mx-5 divide-y divide-border px-5">
-              {confirmed.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 py-3">
-                  <Repeat className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <SectionCard title={t("proposed", { count: candidates.length })}>
+        <p className="mb-3 text-xs text-muted-foreground">{t("howDetected")}</p>
+        {candidates.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">{t("noneProposed")}</p>
+        ) : (
+          <ul className="-mx-5 divide-y divide-border px-5">
+            {candidates.map((c) => {
+              const key = `${c.type}|${c.signature}`;
+              return (
+                <li key={key} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium" title={r.label}>{r.label}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-medium" title={c.label}>{c.label}</p>
+                      {c.type === "income" && <StatusBadge kind="paid">{t("income")}</StatusBadge>}
+                      {c.variableAmount && <StatusBadge kind="neutral">{t("variable")}</StatusBadge>}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      <span className={r.type === "income" ? "text-income" : "text-expense"}>
-                        {fmt.signedMoney(r.amount, r.type === "income" ? "+" : "-")}
+                      <span className={c.type === "income" ? "text-income" : "text-expense"}>
+                        {fmt.signedMoney(c.amount, c.type === "income" ? "+" : "-")}
                       </span>{" "}
-                      · {freq(r.frequency)} · {catLabel(r.category)}
+                      · {freq(c.frequency)} · {catLabel(c.category)} · {t("seen", { count: c.count, date: fmt.date(c.lastDate) })}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 gap-1 cursor-pointer text-muted-foreground"
-                    disabled={busy !== null}
-                    onClick={() => forget(r.id)}
-                  >
-                    {busy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
-                    {t("unconfirm")}
-                  </Button>
+                  <div className="flex shrink-0 gap-2">
+                    <Button size="sm" className="h-8 gap-1 cursor-pointer" disabled={busy !== null} onClick={() => decide(c, true)}>
+                      {busy === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                      {t("confirm")}
+                    </Button>
+                    <Button size="sm" variant="outline" className="h-8 gap-1 cursor-pointer" disabled={busy !== null} onClick={() => decide(c, false)}>
+                      <X className="h-3.5 w-3.5" />
+                      {t("dismiss")}
+                    </Button>
+                  </div>
                 </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-      </div>
+              );
+            })}
+          </ul>
+        )}
+      </SectionCard>
     </>
   );
 }

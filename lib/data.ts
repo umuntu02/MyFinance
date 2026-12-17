@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_PREFS } from "@/lib/seed";
 import type { FinanceSnapshot } from "@/store/useFinanceStore";
+import type { ConversionState } from "@/types";
 import {
   serializeIncome,
   serializeExpense,
@@ -17,7 +18,9 @@ import {
   serializeAccount,
   serializeRecurring,
   serializeTontine,
+  serializeOccurrence,
 } from "@/lib/serialize";
+import { syncOccurrences } from "@/lib/schedule-server";
 import { ensureDefaultCategories } from "@/lib/user-seed";
 import { loadCoupleState } from "@/lib/couple-server";
 
@@ -46,8 +49,12 @@ export async function getUserData(): Promise<FinanceSnapshot> {
   });
   if (version) await ensureDefaultCategories(userId, version.defaultCategoriesVersion);
 
+  // Phase 5: this month's occurrences of the confirmed series, and the links
+  // to operations already imported (idempotent).
+  await syncOccurrences(userId);
+
   const transferSelect = { select: { id: true, status: true } } as const;
-  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings, tontines, couple] = await Promise.all([
+  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings, tontines, couple, occurrences, conversion] = await Promise.all([
     prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -60,6 +67,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     prisma.recurring.findMany({ where: { userId }, orderBy: { label: "asc" } }),
     prisma.tontine.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     loadCoupleState(userId, session.user.email ?? ""),
+    prisma.occurrence.findMany({ where: { userId }, orderBy: { dueDate: "asc" } }),
+    prisma.legacyConversion.findFirst({ where: { userId }, orderBy: { createdAt: "desc" } }),
   ]);
 
   const allCategories = categories.map(serializeCategory);
@@ -76,9 +85,23 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     bankAccounts: accounts.map(serializeAccount),
     recurrings: recurrings.map(serializeRecurring),
     tontines: tontines.map(serializeTontine),
+    occurrences: occurrences.map(serializeOccurrence),
+    conversion: conversion ? conversionState(conversion) : null,
     couple,
     prefs: prefs
       ? serializePrefs(prefs)
       : { ...DEFAULT_PREFS, displayName: session.user.name ?? DEFAULT_PREFS.displayName },
+  };
+}
+
+/** What the user is told about a conversion they can still undo. */
+function conversionState(row: { id: string; createdAt: Date; snapshot: unknown }): ConversionState {
+  const snap = row.snapshot as { expenses?: unknown[]; createdRecurrings?: unknown[]; createdOccurrences?: unknown[] };
+  return {
+    id: row.id,
+    createdAt: row.createdAt.toISOString(),
+    expenses: snap.expenses?.length ?? 0,
+    charges: snap.createdRecurrings?.length ?? 0,
+    occurrences: snap.createdOccurrences?.length ?? 0,
   };
 }

@@ -20,6 +20,8 @@ type ConfirmDialogProps = {
   /** What will be affected (e.g. the row's label and amount). */
   children?: ReactNode;
   confirmLabel?: string;
+  /** Replaces the default "you can undo for a few seconds" line. */
+  description?: string;
   /** Destructive styling for the confirm button (default true). */
   destructive?: boolean;
   onConfirm: () => void;
@@ -33,6 +35,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  description,
   destructive = true,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -43,7 +46,7 @@ export function ConfirmDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{tc("deleteUndoHint")}</DialogDescription>
+          <DialogDescription>{description ?? tc("deleteUndoHint")}</DialogDescription>
         </DialogHeader>
         {children && <div className="text-sm text-foreground">{children}</div>}
         <DialogFooter className="gap-2">

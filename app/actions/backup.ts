@@ -17,8 +17,10 @@ import { requireUserId } from "./_session";
 // Export  — serialises every entity of the CURRENT user into one JSON file:
 //           incomes, expenses, goals, categories (with budgets), prefs, import
 //           profiles, category rules, transfers, bank accounts, recurring
-//           payments and tontines. The couple space is NOT exported: it links
-//           two people and holds the partner's name and e-mail.
+//           payments (with their scheduled occurrences, phase 5) and tontines.
+//           The couple space is NOT exported: it links two people and holds
+//           the partner's name and e-mail; the undo record of the "À payer"
+//           conversion is not exported either (it refers to old ids).
 // Restore — validates an uploaded backup (zod) and REPLACES the current user's
 //           data in a single Prisma transaction. Strictly userId-scoped.
 //           Incoming ids are never reused: fresh ids are generated and the
@@ -28,7 +30,7 @@ import { requireUserId } from "./_session";
 // Reset   — wipes the user's data and restores default categories + prefs.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type BackupData = Omit<FinanceSnapshot, "couple">;
+export type BackupData = Omit<FinanceSnapshot, "couple" | "conversion">;
 
 export type BackupFile = {
   app: "MyFinance";
@@ -41,9 +43,10 @@ export async function exportUserData(): Promise<BackupFile> {
   await requireUserId(); // getUserData re-checks too; explicit for clarity.
   const snapshot: Partial<FinanceSnapshot> = await getUserData();
   delete snapshot.couple;
+  delete snapshot.conversion;
   return {
     app: "MyFinance",
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data: snapshot as BackupData,
   };
@@ -126,6 +129,7 @@ const accountSchema = z.object({
 });
 
 const recurringSchema = z.object({
+  id: refId,
   type: z.enum(["income", "expense"]),
   signature: z.string().trim().min(1).max(200),
   label: z.string().trim().min(1).max(200),
@@ -134,6 +138,27 @@ const recurringSchema = z.object({
   frequency: z.enum(["weekly", "monthly"]),
   lastDate: dateString,
   status: z.enum(["confirmed", "dismissed"]),
+  // Phase 5 (absent from older backups).
+  dayOfMonth: z.number().int().min(1).max(31).nullish(),
+  keywords: z.array(z.string().trim().min(1).max(60)).max(5).default([]),
+  variableAmount: z.boolean().default(false),
+  paused: z.boolean().default(false),
+  endDate: dateString.nullish(),
+  accountId: refId.nullable(),
+});
+
+const occurrenceSchema = z.object({
+  recurringId: z.string().min(1).max(100),
+  period: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+  dueDate: dateString,
+  amount: money,
+  status: z.enum(["due", "paid", "cancelled"]),
+  paidAmount: money.nullish(),
+  paidOn: dateString.nullish(),
+  method: z.enum(["bank", "cash"]).nullish(),
+  expenseId: refId.nullable(),
+  incomeId: refId.nullable(),
+  rejected: z.array(z.string().max(100)).max(200).default([]),
 });
 
 const MAX_ROUND = 5000;
@@ -167,6 +192,7 @@ const backupData = z.object({
   bankAccounts: z.array(accountSchema).max(50).optional(),
   recurrings: z.array(recurringSchema).optional(),
   tontines: z.array(tontineSchema).max(100).optional(),
+  occurrences: z.array(occurrenceSchema).max(20000).optional(),
 });
 
 type ParsedBackup = z.infer<typeof backupData>;
@@ -250,7 +276,51 @@ export async function restoreUserData(input: unknown): Promise<FinanceSnapshot> 
     transferRows.push({ userId, expenseId, incomeId, status: t.status });
   }
 
+  // Phase 5: series with fresh ids, then their occurrences relinked to the
+  // new series and operations (an operation settles one occurrence at most).
+  const recurringIds = new Map<string, string>();
+  const recurringRows: Prisma.RecurringCreateManyInput[] = [];
+  const signatures = new Set<string>();
+  for (const r of data.recurrings ?? []) {
+    const key = `${r.type}|${r.signature}`;
+    if (signatures.has(key)) continue;
+    signatures.add(key);
+    const id = randomUUID();
+    if (r.id) recurringIds.set(r.id, id);
+    recurringRows.push({
+      id, userId, type: r.type as CategoryType, signature: r.signature, label: r.label, category: r.category,
+      amount: r.amount, frequency: r.frequency, lastDate: new Date(r.lastDate), status: r.status,
+      dayOfMonth: r.dayOfMonth ?? null, keywords: r.keywords, variableAmount: r.variableAmount, paused: r.paused,
+      endDate: r.endDate ? new Date(r.endDate) : null, accountId: accountOf(r.accountId),
+    });
+  }
+  const occurrenceRows: Prisma.OccurrenceCreateManyInput[] = [];
+  const periods = new Set<string>();
+  const settled = new Set<string>();
+  for (const o of data.occurrences ?? []) {
+    const recurringId = recurringIds.get(o.recurringId);
+    if (!recurringId || periods.has(`${recurringId}|${o.period}`)) continue;
+    periods.add(`${recurringId}|${o.period}`);
+    const expenseId = o.expenseId ? expenseIds.get(o.expenseId) : undefined;
+    const incomeId = o.incomeId ? incomeIds.get(o.incomeId) : undefined;
+    const link = expenseId ?? incomeId;
+    const linked = link && !settled.has(link) ? link : undefined;
+    if (linked) settled.add(linked);
+    occurrenceRows.push({
+      userId, recurringId, period: o.period, dueDate: new Date(o.dueDate), amount: o.amount, status: o.status,
+      paidAmount: o.paidAmount ?? null, paidOn: o.paidOn ? new Date(o.paidOn) : null, method: o.method ?? null,
+      expenseId: linked && linked === expenseId ? linked : null,
+      incomeId: linked && linked === incomeId ? linked : null,
+      rejected: o.rejected.map((x) => expenseIds.get(x) ?? incomeIds.get(x)).filter((x): x is string => Boolean(x)),
+    });
+  }
+
   await prisma.$transaction([
+    // Occurrences point at operations that are replaced below: always cleared
+    // (the current month's are recreated on load). The conversion record
+    // refers to old ids: dropped.
+    prisma.occurrence.deleteMany({ where: { userId } }),
+    prisma.legacyConversion.deleteMany({ where: { userId } }),
     // Clear what the file replaces (transfers go with their operations)…
     prisma.income.deleteMany({ where: { userId } }),
     prisma.expense.deleteMany({ where: { userId } }),
@@ -296,13 +366,8 @@ export async function restoreUserData(input: unknown): Promise<FinanceSnapshot> 
       data: (data.categoryRules ?? []).map((r) => ({ userId, type: r.type as CategoryType, keyword: r.keyword, category: r.category })),
       skipDuplicates: true,
     }),
-    prisma.recurring.createMany({
-      data: (data.recurrings ?? []).map((r) => ({
-        userId, type: r.type as CategoryType, signature: r.signature, label: r.label, category: r.category,
-        amount: r.amount, frequency: r.frequency, lastDate: new Date(r.lastDate), status: r.status,
-      })),
-      skipDuplicates: true,
-    }),
+    prisma.recurring.createMany({ data: recurringRows, skipDuplicates: true }),
+    prisma.occurrence.createMany({ data: occurrenceRows, skipDuplicates: true }),
     prisma.tontine.createMany({
       data: (data.tontines ?? []).map((t) => ({
         userId, name: t.name, contribution: t.contribution, frequency: t.frequency, startDate: new Date(t.startDate),

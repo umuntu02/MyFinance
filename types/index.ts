@@ -108,7 +108,41 @@ export type Recurring = {
   frequency: RecurringFrequency;
   lastDate: string; // "YYYY-MM-DD"
   status: "confirmed" | "dismissed";
+  /** Phase 5: usual day of the month (1–31); absent = the day of lastDate. */
+  dayOfMonth?: number;
+  /** Words looked for in the bank label; empty = the signature. */
+  keywords: string[];
+  /** Any amount is accepted when matching (the last one paid becomes the estimate). */
+  variableAmount: boolean;
+  paused: boolean;
+  /** Last day a payment is expected. */
+  endDate?: string;
+  /** Bank account. Absent = the main account. */
+  accountId?: string;
 };
+
+// Phase 5: one expected payment (or income) of a recurring series for one
+// period. "Late" is derived: a due occurrence whose date is past.
+export type Occurrence = {
+  id: string;
+  recurringId: string;
+  period: string; // "YYYY-MM" (monthly) or the due date (weekly)
+  dueDate: string;
+  amount: number; // expected
+  status: "due" | "paid" | "cancelled";
+  paidAmount?: number;
+  paidOn?: string;
+  method?: "bank" | "cash";
+  /** The imported operation that settled it. */
+  expenseId?: string;
+  incomeId?: string;
+  /** Operations the user said are not this payment. */
+  rejected: string[];
+};
+
+// Phase 5: the conversion of the old "À payer - …" pending expenses, while it
+// can still be undone.
+export type ConversionState = { id: string; createdAt: string; expenses: number; charges: number; occurrences: number } | null;
 
 export type SavingsGoal = {
   id: string;

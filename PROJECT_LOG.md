@@ -444,3 +444,17 @@ Après l'import de relevés bancaires, **tout le document scrollait horizontalem
 
 ### Fichiers (étape 7.1)
 Modifiés : `app/(app)/layout.tsx`, `components/shared/data-table.tsx`, `components/shared/stat-card.tsx`, `app/(app)/expenses/page.tsx`, `app/(app)/income/page.tsx`, `app/(app)/savings-goals/page.tsx`, `components/import/{preview-step,mapping-step}.tsx`.
+
+## Échéances « À payer » (phase 5)
+
+Page Prévision refaite autour d'**échéances** : une ligne `Occurrence` par charge/revenu récurrent et par période (`@@unique([recurringId, period])`, période `AAAA-MM` en mensuel, date d'échéance en hebdo). Création idempotente (`createMany … skipDuplicates`) à chaque chargement des données.
+
+- **Horizon** : jusqu'à la fin du mois en cours, même sans salaire confirmé. Une échéance impayée devient « En retard » (dérivé : `status = due` et date passée) et reste visible sans bloquer la suivante.
+- **Rapprochement à l'import** (`lib/schedule.ts` `findMatches`, `lib/schedule-server.ts` `reconcile`) : mots-clés du libellé, ±5 jours, montant à ±10 % (ou tout montant si « montant variable »). Lien automatique seulement si la paire est unique des deux côtés ; sinon carte « À confirmer ». Le dernier montant payé devient l'estimation.
+- **Totaux** : les dépenses `Pending` sortent des dépenses réelles et des budgets (`counted`) ; elles comptent seulement dans le solde estimé. Une dépense en attente qui correspond à une échéance ouverte n'est comptée qu'une fois. Paiement en espèces : n'affecte ni les totaux ni le solde bancaire.
+- **Tontines** : cotisations et cagnotte lues depuis la page Tontines, jamais dupliquées en charge récurrente.
+- **Reprise des dépenses « À payer - … »** : carte sur /forecast avec aperçu, bouton « Convertir », puis « Revenir avant la reprise ». Instantané complet dans `LegacyConversion` (dépenses supprimées avec leurs id, séries créées/modifiées, échéances créées/modifiées) pour un retour exact. Refus `STALE` si les données ont changé depuis l'aperçu.
+
+### Retour en arrière
+1. Dans l'app : « Revenir avant la reprise » sur /forecast (tant que « C'est bon, garder » n'a pas été cliqué).
+2. Schéma : `prisma/migrations/20261217140000_phase5_schedule/down.sql` (supprime `Occurrence`, `LegacyConversion`, les colonnes ajoutées à `Recurring` et la ligne `_prisma_migrations`), puis redéployer la version précédente. Faire l'étape 1 d'abord, ou restaurer le `pg_dump` pris avant le déploiement.

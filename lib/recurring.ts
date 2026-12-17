@@ -1,5 +1,6 @@
-import { signatureFor } from "@/lib/categorize";
-import { addDays, addMonth, daysBetween } from "@/lib/dates";
+import { labelHasKeyword, signatureFor } from "@/lib/categorize";
+import { daysBetween } from "@/lib/dates";
+import { baseSignature, keywordsOf } from "@/lib/schedule";
 import type { Expense, Income, Recurring, RecurringFrequency } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,9 +12,11 @@ import type { Expense, Income, Recurring, RecurringFrequency } from "@/types";
 // Confirmed ones feed the forecast (lib/forecast.ts).
 //
 // A series needs at least MIN_OCCURRENCES, every interval monthly (25–36 days)
-// or weekly (6–8 days), every amount within 15 % of their median, and a last
-// occurrence recent enough to still be running. Internal transfers and
-// pending expenses are left out.
+// or weekly (6–8 days), and a last occurrence recent enough to still be
+// running. Internal transfers and pending expenses are left out. Amounts
+// within 15 % of their median make a fixed series; a MONTHLY series whose
+// amounts vary more (phone bill, electricity, salary) is still proposed,
+// flagged variable (phase 5). Nothing is ever confirmed automatically.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const MIN_OCCURRENCES = 3;
@@ -25,7 +28,10 @@ const PERIOD: Record<RecurringFrequency, { min: number; max: number; days: numbe
   weekly: { min: 6, max: 8, days: 7 },
 };
 
-export type RecurringCandidate = Omit<Recurring, "id" | "status"> & { count: number };
+export type RecurringCandidate = Pick<
+  Recurring,
+  "type" | "signature" | "label" | "category" | "amount" | "frequency" | "lastDate" | "variableAmount"
+> & { count: number };
 
 type Tx = { type: "income" | "expense"; date: string; label: string; category: string; amount: number };
 
@@ -63,13 +69,16 @@ export function findRecurringCandidates(
   decided: Recurring[],
   today: string,
 ): RecurringCandidate[] {
-  const known = new Set(decided.map((r) => `${r.type}|${r.signature}`));
+  const known = new Set(decided.map((r) => `${r.type}|${baseSignature(r.signature)}`));
+  // Labels already covered by a series' keywords (series created by hand).
+  const covered = (tx: Tx) =>
+    decided.some((r) => r.type === tx.type && r.keywords.length > 0 && keywordsOf(r).some((k) => labelHasKeyword(tx.label, k)));
   const groups = new Map<string, Tx[]>();
   for (const tx of toTx(incomes, expenses)) {
     const sig = signatureFor(tx.label);
     if (!sig || tx.amount <= 0) continue;
     const key = `${tx.type}|${sig}`;
-    if (known.has(key)) continue;
+    if (known.has(key) || covered(tx)) continue;
     const list = groups.get(key);
     if (list) list.push(tx);
     else groups.set(key, [tx]);
@@ -88,7 +97,8 @@ export function findRecurringCandidates(
     if (!frequency) continue;
 
     const mid = median(series.map((t) => t.amount));
-    if (series.some((t) => Math.abs(t.amount - mid) > Math.max(mid * AMOUNT_TOLERANCE, 1))) continue;
+    const variableAmount = series.some((t) => Math.abs(t.amount - mid) > Math.max(mid * AMOUNT_TOLERANCE, 1));
+    if (variableAmount && frequency !== "monthly") continue;
 
     const last = series[series.length - 1];
     // Still running: not more than one and a half periods without it.
@@ -103,38 +113,9 @@ export function findRecurringCandidates(
       amount: last.amount,
       frequency,
       lastDate: last.date,
+      variableAmount,
       count: series.length,
     });
   }
   return result.sort((a, b) => b.amount - a.amount);
-}
-
-/** The latest date the series was seen: its decision date or a newer matching transaction. */
-export function lastSeen(r: Recurring, incomes: Income[], expenses: Expense[]): string {
-  let latest = r.lastDate;
-  const list = r.type === "income"
-    ? incomes.filter((i) => !i.transferId).map((i) => ({ date: i.date, label: i.source }))
-    : expenses.filter((e) => !e.transferId && e.status === "Paid").map((e) => ({ date: e.date, label: e.description }));
-  for (const tx of list) {
-    if (tx.date > latest && signatureFor(tx.label) === r.signature) latest = tx.date;
-  }
-  return latest;
-}
-
-/** Expected dates after `from` (exclusive) up to `until` (inclusive). */
-export function occurrencesAfter(
-  r: Pick<Recurring, "frequency">,
-  from: string,
-  until: string,
-  limit = 400,
-): string[] {
-  const out: string[] = [];
-  const anchorDay = Number(from.slice(8, 10));
-  let d = from;
-  for (let i = 0; i < limit; i++) {
-    d = r.frequency === "weekly" ? addDays(d, 7) : addMonth(d, anchorDay);
-    if (d > until) break;
-    out.push(d);
-  }
-  return out;
 }

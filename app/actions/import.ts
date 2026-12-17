@@ -8,6 +8,7 @@ import type { FinanceSnapshot } from "@/store/useFinanceStore";
 import { requireUserId } from "./_session";
 import { resolveAccountId } from "./_accounts";
 import { MAX_IMPORT_ROWS } from "@/lib/import/limits";
+import { reconcile } from "@/lib/schedule-server";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Import insertion (generic import feature).
@@ -89,6 +90,10 @@ export async function importTransactions(
   if (incomes.length) ops.push(prisma.income.createMany({ data: incomes }));
   if (expenses.length) ops.push(prisma.expense.createMany({ data: expenses }));
   if (ops.length) await prisma.$transaction(ops);
+
+  // Phase 5: imported operations settle the scheduled payments they match
+  // (unambiguous pairs only; the others are proposed on /forecast).
+  await reconcile(userId);
 
   return getUserData();
 }

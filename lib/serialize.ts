@@ -11,6 +11,7 @@ import type {
   BankAccount,
   Recurring,
   Tontine,
+  Occurrence,
 } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -210,6 +211,12 @@ export function serializeRecurring(row: {
   frequency: "weekly" | "monthly";
   lastDate: Date;
   status: "confirmed" | "dismissed";
+  dayOfMonth?: number | null;
+  keywords?: string[] | null;
+  variableAmount?: boolean;
+  paused?: boolean;
+  endDate?: Date | null;
+  accountId?: string | null;
 }): Recurring {
   return {
     id: row.id,
@@ -221,6 +228,42 @@ export function serializeRecurring(row: {
     frequency: row.frequency,
     lastDate: toDateString(row.lastDate),
     status: row.status,
+    ...(row.dayOfMonth ? { dayOfMonth: row.dayOfMonth } : {}),
+    keywords: row.keywords ?? [],
+    variableAmount: row.variableAmount ?? false,
+    paused: row.paused ?? false,
+    ...(row.endDate ? { endDate: toDateString(row.endDate) } : {}),
+    ...(row.accountId ? { accountId: row.accountId } : {}),
+  };
+}
+
+export function serializeOccurrence(row: {
+  id: string;
+  recurringId: string;
+  period: string;
+  dueDate: Date;
+  amount: DecimalLike;
+  status: "due" | "paid" | "cancelled";
+  paidAmount: DecimalLike | null;
+  paidOn: Date | null;
+  method: "bank" | "cash" | null;
+  expenseId: string | null;
+  incomeId: string | null;
+  rejected: string[] | null;
+}): Occurrence {
+  return {
+    id: row.id,
+    recurringId: row.recurringId,
+    period: row.period,
+    dueDate: toDateString(row.dueDate),
+    amount: toNumber(row.amount),
+    status: row.status,
+    ...(row.paidAmount !== null ? { paidAmount: toNumber(row.paidAmount) } : {}),
+    ...(row.paidOn ? { paidOn: toDateString(row.paidOn) } : {}),
+    ...(row.method ? { method: row.method } : {}),
+    ...(row.expenseId ? { expenseId: row.expenseId } : {}),
+    ...(row.incomeId ? { incomeId: row.incomeId } : {}),
+    rejected: row.rejected ?? [],
   };
 }
 

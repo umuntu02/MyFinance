@@ -68,15 +68,34 @@ export function keywordFor(label: string): string | null {
   return null;
 }
 
+// Words that date or number a payment, not who is paid: month names, and the
+// markers bank labels put before references (phase 5). Left out of signatures
+// only, so the categorisation keywords are unchanged.
+const REFERENCE_NOISE = new Set([
+  "janvier", "janv", "jan", "fevrier", "fevr", "fev", "feb", "february", "january", "mars", "mar", "march",
+  "avril", "avr", "apr", "april", "mai", "may", "juin", "jun", "june", "juillet", "juil", "jul", "july",
+  "aout", "aug", "august", "septembre", "sept", "sep", "september", "octobre", "oct", "october",
+  "novembre", "nov", "november", "decembre", "dec", "december",
+  "echeance", "ech", "mandat", "rum", "ics", "num", "numero", "no", "nr", "id", "reference",
+  "transaction", "trans", "mois", "periode", "client", "contrat", "dossier", "motif", "libelle",
+]);
+
 /**
  * What identifies the occurrences of one recurring payment: up to three
- * meaningful words of its label, without numbers (dates, references change
- * every month). "PRLV SEPA FREE MOBILE 123456" → "free mobile". Null when
- * nothing usable remains.
+ * meaningful words of its label, without numbers, dates or references (they
+ * change every month). "PRLV SEPA FREE MOBILE 123456 ECH 05/12" → "free
+ * mobile". Null when nothing usable remains.
  */
 export function signatureFor(label: string): string | null {
-  const kept = words(label).filter((w) => w.length >= 2 && !NOISE.has(w) && !/\d/.test(w));
+  const kept = words(label).filter(
+    (w) => w.length >= 2 && !NOISE.has(w) && !REFERENCE_NOISE.has(w) && !/\d/.test(w),
+  );
   return kept.length ? kept.slice(0, 3).join(" ") : null;
+}
+
+/** Whether the label contains the keyword's words, side by side ("free mobile" in "PRLV FREE MOBILE 123"). */
+export function labelHasKeyword(label: string, keyword: string): boolean {
+  return containsPhrase(words(label), words(keyword));
 }
 
 // Built-in rules. Keep keywords specific: a wrong automatic category is worse

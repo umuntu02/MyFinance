@@ -22,13 +22,17 @@ function currentYearMonth(): string {
   return `${y}-${m}`;
 }
 
-// ── Internal transfers ─────────────────────────────────────────────────────────
+// ── What counts ───────────────────────────────────────────────────────────────
 // A confirmed internal transfer (money moved between the user's own accounts)
 // is neither spending nor income: both legs stay listed but every aggregate
-// below leaves them out.
+// below leaves them out. A PENDING expense is not spent yet (phase 5): it is
+// listed and counts in the forecast balance, but not in real spending nor in
+// the budget used.
 
-export function counted<T extends { transferId?: string }>(list: T[]): T[] {
-  return list.some((x) => x.transferId) ? list.filter((x) => !x.transferId) : list;
+export function counted<T extends { transferId?: string; status?: string }>(list: T[]): T[] {
+  return list.some((x) => x.transferId || x.status === "Pending")
+    ? list.filter((x) => !x.transferId && x.status !== "Pending")
+    : list;
 }
 
 // ── Aggregate helpers ─────────────────────────────────────────────────────────

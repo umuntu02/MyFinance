@@ -25,7 +25,7 @@ import { createFormatter, pdfMoney, toPdfText } from "@/lib/format";
 
 const BRAND: [number, number, number] = [45, 106, 79]; // forest green (--sidebar)
 
-export function buildPdfReport(snapshot: Omit<FinanceSnapshot, "couple">): jsPDF {
+export function buildPdfReport(snapshot: Omit<FinanceSnapshot, "couple" | "conversion">): jsPDF {
   const { incomes, expenses, savingsGoals, prefs } = snapshot;
   const fmt = createFormatter(prefs.language, prefs.currency);
   const money = (n: number) => pdfMoney(fmt, n);

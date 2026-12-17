@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { serializeRecurring } from "@/lib/serialize";
 import type { Recurring } from "@/types";
 import { requireUserId } from "./_session";
+import { syncOccurrences } from "@/lib/schedule-server";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Recurring payments (phase 3). A series detected in the user's own history
@@ -24,6 +25,7 @@ const seriesInput = z.object({
   amount: z.number().finite().nonnegative().max(1e9),
   frequency: z.enum(["weekly", "monthly"]),
   lastDate: dateString,
+  variableAmount: z.boolean().optional(),
 });
 
 export type SeriesInput = z.infer<typeof seriesInput>;
@@ -38,6 +40,8 @@ export async function decideRecurring(input: SeriesInput, status: "confirmed" | 
     update: fields,
     create: { userId, ...fields },
   });
+  // Phase 5: a confirmed series gets this month's occurrence at once.
+  if (s === "confirmed") await syncOccurrences(userId);
   return serializeRecurring(row);
 }
 

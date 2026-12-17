@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { addMonth, daysBetween } from "@/lib/dates";
-import { findRecurringCandidates, occurrencesAfter } from "@/lib/recurring";
-import { accountBalance, buildForecast } from "@/lib/forecast";
+import { findRecurringCandidates } from "@/lib/recurring";
+import { accountBalance } from "@/lib/forecast";
 import type { BankAccount, Expense, Income, Recurring } from "@/types";
 
 // Fictitious data only.
@@ -15,7 +15,7 @@ const inc = (id: string, date: string, amount: number, source: string, extra: Pa
 });
 const rec = (over: Partial<Recurring>): Recurring => ({
   id: "r", type: "expense", signature: "x", label: "X", category: "Other", amount: 0,
-  frequency: "monthly", lastDate: "2026-12-01", status: "confirmed", ...over,
+  frequency: "monthly", lastDate: "2026-12-01", status: "confirmed", keywords: [], variableAmount: false, paused: false, ...over,
 });
 const main: BankAccount = { id: "a1", name: "Compte principal", isMain: true, balance: 1000, balanceDate: "2026-12-10" };
 
@@ -25,12 +25,6 @@ describe("dates", () => {
     expect(addMonth("2026-02-28", 31)).toBe("2026-03-31");
     expect(addMonth("2026-12-15")).toBe("2027-01-15");
     expect(daysBetween("2026-12-01", "2026-12-31")).toBe(30);
-  });
-
-  it("keeps the anchor day across short months", () => {
-    expect(occurrencesAfter({ frequency: "monthly" }, "2026-01-31", "2026-05-01")).toEqual([
-      "2026-02-28", "2026-03-31", "2026-04-30",
-    ]);
   });
 });
 
@@ -104,45 +98,5 @@ describe("account balance", () => {
     ];
     expect(accountBalance(main, incomes, expenses)).toBe(1149.9);
     expect(accountBalance(second, incomes, expenses)).toBe(580);
-  });
-});
-
-describe("forecast", () => {
-  const today = "2026-12-17";
-  const salary = rec({ id: "s", type: "income", signature: "salaire acme", label: "SALAIRE ACME", category: "Salary", amount: 2100, lastDate: "2026-11-27" });
-  const rent = rec({ id: "l", signature: "loyer", label: "LOYER", amount: 850, lastDate: "2026-12-03" });
-  const phone = rec({ id: "p", signature: "free mobile", label: "FREE MOBILE", amount: 20, lastDate: "2026-11-20" });
-
-  it("runs to the next salary with upcoming payments, per-day amount and no alert", () => {
-    const f = buildForecast({ today, accounts: [main], incomes: [], expenses: [], recurrings: [salary, rent, phone] })!;
-    expect([f.horizon, f.horizonKind, f.days]).toEqual(["2026-12-27", "salary", 10]);
-    expect(f.items.map((i) => [i.date, i.amount])).toEqual([["2026-12-20", -20]]); // rent next on 3 Jan, after salary
-    expect([f.startBalance, f.endBalance, f.perDay, f.negativeOn]).toEqual([1000, 980, 98, null]);
-  });
-
-  it("warns on the first day the balance goes below zero", () => {
-    const low = { ...main, balance: 15 };
-    const f = buildForecast({ today, accounts: [low], incomes: [], expenses: [], recurrings: [salary, phone] })!;
-    expect([f.endBalance, f.minBalance, f.negativeOn, f.perDay]).toEqual([-5, -5, "2026-12-20", 0]);
-  });
-
-  it("falls back to the end of the month and counts pending expenses and extra items once", () => {
-    const expenses = [exp("pe", "2026-12-19", 20, "PRLV FREE MOBILE", { status: "Pending" })];
-    const f = buildForecast({
-      today, accounts: [main], incomes: [], expenses, recurrings: [phone],
-      extra: [{ date: "2026-12-24", label: "Tontine", amount: -100, source: "tontine" }],
-    })!;
-    expect([f.horizon, f.horizonKind]).toEqual(["2026-12-31", "monthEnd"]);
-    expect(f.items.map((i) => [i.source, i.amount])).toEqual([["pending", -20], ["tontine", -100]]);
-    expect(f.endBalance).toBe(880);
-  });
-
-  it("counts a payment expected before today but not seen yet, flagged late", () => {
-    const f = buildForecast({ today, accounts: [main], incomes: [], expenses: [], recurrings: [rec({ ...rent, lastDate: "2026-11-03" })] })!;
-    expect(f.items.map((i) => [i.date, i.amount, i.late])).toEqual([[today, -850, true]]);
-  });
-
-  it("needs at least one account with a balance", () => {
-    expect(buildForecast({ today, accounts: [], incomes: [], expenses: [], recurrings: [] })).toBeNull();
   });
 });

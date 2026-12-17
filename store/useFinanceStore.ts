@@ -12,6 +12,8 @@ import type {
   Recurring,
   Tontine,
   CoupleState,
+  Occurrence,
+  ConversionState,
 } from "@/types";
 import { DEFAULT_PREFS } from "@/lib/seed";
 
@@ -40,6 +42,9 @@ export type FinanceSnapshot = {
   bankAccounts: BankAccount[];
   recurrings: Recurring[];
   tontines: Tontine[];
+  /** Phase 5: scheduled payments, and the "À payer" conversion that can still be undone. */
+  occurrences: Occurrence[];
+  conversion: ConversionState;
   couple: CoupleState;
   prefs: UserPrefs;
 };
@@ -133,6 +138,8 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
   bankAccounts: [],
   recurrings: [],
   tontines: [],
+  occurrences: [],
+  conversion: null,
   couple: { link: null, received: [] },
   prefs: DEFAULT_PREFS,
   hydrated: false,

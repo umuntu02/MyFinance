@@ -82,8 +82,9 @@ export default function CouplePage() {
     () => (couple.link?.myShares.charges ? expenses.filter((e) => e.sharedPercent != null && !e.transferId) : []),
     [couple.link?.myShares.charges, expenses],
   );
-  const myMonth = myCharges.filter((e) => e.date.slice(0, 7) === ym);
-  const theirMonth = (view?.partnerCharges ?? []).filter((e) => e.date.slice(0, 7) === ym);
+  // Pending charges are not spent yet (phase 5): listed, but not in the month's totals.
+  const myMonth = myCharges.filter((e) => e.date.slice(0, 7) === ym && e.status !== "Pending");
+  const theirMonth = (view?.partnerCharges ?? []).filter((e) => e.date.slice(0, 7) === ym && e.status !== "Pending");
   const balance = settlement(myMonth, theirMonth);
   const spentTogether = [...myMonth, ...theirMonth].reduce((s, e) => s + e.amount, 0);
   const bothBudget = Boolean(view?.myShares.budget && view?.partnerShares.budget);
