@@ -20,6 +20,8 @@ type ConfirmDialogProps = {
   /** What will be affected (e.g. the row's label and amount). */
   children?: ReactNode;
   confirmLabel?: string;
+  /** Destructive styling for the confirm button (default true). */
+  destructive?: boolean;
   onConfirm: () => void;
 };
 
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  destructive = true,
   onConfirm,
 }: ConfirmDialogProps) {
   const tc = useTranslations("common");
@@ -48,7 +51,7 @@ export function ConfirmDialog({
             {tc("cancel")}
           </Button>
           <Button
-            variant="destructive"
+            variant={destructive ? "destructive" : "default"}
             className="cursor-pointer"
             onClick={() => {
               onConfirm();

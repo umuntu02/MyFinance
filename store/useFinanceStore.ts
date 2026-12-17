@@ -78,6 +78,9 @@ type FinanceStore = FinanceSnapshot & {
   upsertImportProfile: (profile: ImportProfile) => void;
   deleteImportProfile: (id: string) => void;
 
+  // Set the category of many incomes / expenses at once (bulk edit + undo).
+  patchCategories: (key: "incomes" | "expenses", categories: Record<string, string>) => void;
+
   // Categorisation rules (server persists; mirror locally)
   upsertRule: (rule: CategoryRule) => void;
 
@@ -163,6 +166,15 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
     set((s) => ({
       importProfiles: s.importProfiles.filter((p) => p.id !== id),
     })),
+
+  patchCategories: (key, categories) =>
+    set((s) => {
+      const patch = <T extends { id: string; category: string }>(list: T[]): T[] =>
+        list.map((x) =>
+          Object.prototype.hasOwnProperty.call(categories, x.id) ? { ...x, category: categories[x.id] } : x,
+        );
+      return key === "incomes" ? { incomes: patch(s.incomes) } : { expenses: patch(s.expenses) };
+    }),
 
   upsertRule: (rule) =>
     set((s) => {

@@ -7,7 +7,6 @@ import { useFinanceStore } from "@/store/useFinanceStore";
 import {
   createIncome as createIncomeAction,
   updateIncome as updateIncomeAction,
-  deleteIncome as deleteIncomeAction,
 } from "@/app/actions/incomes";
 import { totalIncome, thisMonthIncome, monthlyAvg } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
@@ -19,6 +18,9 @@ import { DataTable, type TableColumn } from "@/components/shared/data-table";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
+import { learnFromCorrections } from "@/app/actions/rules";
+import { bulkDelete } from "@/app/actions/bulk";
+import { BulkActions } from "@/components/shared/bulk-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -32,8 +34,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other:      "bg-muted text-muted-foreground",
 };
 
-const deleteIncomesOnServer = (ids: string[]) =>
-  Promise.all(ids.map((id) => deleteIncomeAction(id)));
+const deleteIncomesOnServer = (ids: string[]) => bulkDelete("income", ids);
 
 function emptyForm(): Omit<Income, "id"> {
   return { date: "", source: "", category: "", amount: 0, notes: "" };
@@ -98,6 +99,15 @@ export default function IncomePage() {
     setDialogOpen(true);
   }, [setEditing, setError, setForm, setDialogOpen]);
 
+  const upsertRule = useFinanceStore((s) => s.upsertRule);
+  function learnCategory(label: string, category: string) {
+    learnFromCorrections([{ label, type: "income", category }])
+      .then((rules) => rules.forEach(upsertRule))
+      .catch(() => {
+        // best effort: the transaction itself is saved
+      });
+  }
+
   async function handleSave() {
     if (!form.date || !form.source || !form.amount) return;
     setIsSaving(true);
@@ -113,6 +123,8 @@ export default function IncomePage() {
       if (editing) {
         const updated = await updateIncomeAction(editing.id, payload);
         updateIncomeCache(editing.id, updated);
+        // Learn from the correction: next time this label gets this category.
+        if (updated.category !== editing.category) learnCategory(updated.source, updated.category);
       } else {
         const created = await createIncomeAction(payload);
         addIncome(created);
@@ -134,6 +146,28 @@ export default function IncomePage() {
     deleteIncomes([toDelete], tc("deletedToast", { label: toDelete.source }));
   }
 
+  // Bulk selection (ids). Stable callbacks keep table rows memoised.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleSelect = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const selectPage = useCallback((ids: string[], select: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (select) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+  const clearSelection = useCallback(() => setSelected(new Set()), []);
+
   // Stable columns + handlers let the table skip re-rendering unchanged rows.
   const columns = useMemo<TableColumn<Income>[]>(() => [
     {
@@ -146,7 +180,14 @@ export default function IncomePage() {
       header: t("colSource"),
       cell: (row) => (
         <div className="max-w-37.5 sm:max-w-75 lg:max-w-md">
-          <p className="font-medium text-foreground truncate" title={row.source}>{row.source}</p>
+          <p className="font-medium text-foreground truncate" title={row.source}>
+            {row.source}
+            {row.transferId && (
+              <Badge className="ml-2 border-0 bg-primary/10 text-primary text-[10px]" title={tc("internalTransferHint")}>
+                {tc("internalTransfer")}
+              </Badge>
+            )}
+          </p>
           {row.notes && (
             <p className="text-xs text-muted-foreground truncate" title={row.notes}>{row.notes}</p>
           )}
@@ -180,7 +221,7 @@ export default function IncomePage() {
         <span className="text-muted-foreground text-xs">{row.notes ?? "—"}</span>
       ),
     },
-  ], [t, fmt, catLabel]);
+  ], [t, tc, fmt, catLabel]);
 
   if (!hydrated) return <PageLoading />;
 
@@ -245,6 +286,7 @@ export default function IncomePage() {
       </div>
 
       {/* Table */}
+      <BulkActions type="income" selected={selected} categories={incomeCategories} onClear={clearSelection} />
       <DataTable
         key={`${search}|${filterDate}`}
         columns={columns}
@@ -253,6 +295,9 @@ export default function IncomePage() {
         onEdit={openEdit}
         onDelete={setToDelete}
         emptyText={t("noRecords")}
+        selectedIds={selected}
+        onToggleSelect={toggleSelect}
+        onSelectPage={selectPage}
       />
 
       <ConfirmDialog

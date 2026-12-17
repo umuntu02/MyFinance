@@ -29,6 +29,8 @@ export type UndoableAction = {
   commit: () => Promise<unknown>;
   /** Revert the optimistic change on screen. */
   undo: () => void;
+  /** Shown if the commit fails (the change is then undone). Default: deletion failed. */
+  failedMessage?: string;
 };
 
 type Pending = UndoableAction & { id: number };
@@ -44,7 +46,7 @@ export function useUndoable() {
 export function UndoProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("common");
   const [toast, setToast] = useState<Pending | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextId = useRef(1);
@@ -52,9 +54,9 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   const commit = useCallback((p: Pending) => {
     p.commit().catch(() => {
       p.undo();
-      setFailed(true);
+      setFailed(p.failedMessage ?? t("deleteFailed"));
     });
-  }, []);
+  }, [t]);
 
   // Commit whatever is pending right now (delay elapsed, new action, leaving).
   const flush = useCallback(() => {
@@ -71,7 +73,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
       flush();
       const p: Pending = { ...action, id: nextId.current++ };
       pendingRef.current = p;
-      setFailed(false);
+      setFailed(null);
       setToast(p);
       timerRef.current = setTimeout(flush, UNDO_DELAY_MS);
     },
@@ -99,7 +101,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   // Hide the error notice after a while.
   useEffect(() => {
     if (!failed) return;
-    const id = setTimeout(() => setFailed(false), UNDO_DELAY_MS);
+    const id = setTimeout(() => setFailed(null), UNDO_DELAY_MS);
     return () => clearTimeout(id);
   }, [failed]);
 
@@ -132,7 +134,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
         )}
         {!toast && failed && (
           <div className="pointer-events-auto w-full max-w-md rounded-xl border border-destructive/30 bg-card px-4 py-3 text-sm text-destructive shadow-lg">
-            {t("deleteFailed")}
+            {failed}
           </div>
         )}
       </div>

@@ -44,6 +44,10 @@ type DataTableProps<T> = {
   keyExtractor: (row: T) => string;
   /** Rows per page (default 50). Only one page is ever rendered. */
   pageSize?: number;
+  /** Optional row selection (bulk edits). Callbacks must be stable. */
+  selectedIds?: ReadonlySet<string>;
+  onToggleSelect?: (id: string) => void;
+  onSelectPage?: (ids: string[], select: boolean) => void;
 };
 
 export const DEFAULT_PAGE_SIZE = 50;
@@ -57,6 +61,10 @@ export const DEFAULT_PAGE_SIZE = 50;
 
 type RowProps<T> = {
   row: T;
+  rowId: string;
+  selected?: boolean;
+  onToggleSelect?: (id: string) => void;
+  selectLabel: string;
   columns: TableColumn<T>[];
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
@@ -64,10 +72,23 @@ type RowProps<T> = {
   deleteLabel: string;
 };
 
-function DataRowInner<T>({ row, columns, onEdit, onDelete, editLabel, deleteLabel }: RowProps<T>) {
+function DataRowInner<T>({
+  row, rowId, selected, onToggleSelect, selectLabel, columns, onEdit, onDelete, editLabel, deleteLabel,
+}: RowProps<T>) {
   const hasActions = Boolean(onEdit ?? onDelete);
   return (
-    <TableRow className="hover:bg-muted/30 transition-colors">
+    <TableRow className={cn("hover:bg-muted/30 transition-colors", selected && "bg-primary/5")} data-state={selected ? "selected" : undefined}>
+      {onToggleSelect && (
+        <TableCell className="w-10 py-3">
+          <input
+            type="checkbox"
+            className="h-4 w-4 cursor-pointer accent-primary"
+            checked={Boolean(selected)}
+            onChange={() => onToggleSelect(rowId)}
+            aria-label={selectLabel}
+          />
+        </TableCell>
+      )}
       {columns.map((col) => (
         <TableCell key={col.id} className={cn("py-3 text-sm", col.className)}>
           {col.truncate ? (
@@ -121,6 +142,9 @@ export function DataTable<T>({
   emptyText,
   keyExtractor,
   pageSize = DEFAULT_PAGE_SIZE,
+  selectedIds,
+  onToggleSelect,
+  onSelectPage,
 }: DataTableProps<T>) {
   const tc = useTranslations("common");
   const fmt = useFormat();
@@ -132,12 +156,26 @@ export function DataTable<T>({
   const page = Math.min(requestedPage, pageCount - 1);
   const from = page * pageSize;
   const visible = data.slice(from, from + pageSize);
+  const selectable = Boolean(onToggleSelect);
+  const pageIds = selectable ? visible.map(keyExtractor) : [];
+  const pageAllSelected = selectable && pageIds.length > 0 && pageIds.every((id) => selectedIds?.has(id));
 
   return (
     <div className="rounded-xl border border-border overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40">
+            {selectable && (
+              <TableHead className="w-10 py-3">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 cursor-pointer accent-primary"
+                  checked={pageAllSelected}
+                  onChange={() => onSelectPage?.(pageIds, !pageAllSelected)}
+                  aria-label={tc("selectPage")}
+                />
+              </TableHead>
+            )}
             {columns.map((col) => (
               <TableHead
                 key={col.id}
@@ -161,7 +199,7 @@ export function DataTable<T>({
           {data.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={columns.length + (hasActions ? 1 : 0)}
+                colSpan={columns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0)}
                 className="h-24 text-center text-sm text-muted-foreground"
               >
                 {emptyText ?? tc("noRecords")}
@@ -172,6 +210,10 @@ export function DataTable<T>({
               <DataRow
                 key={keyExtractor(row)}
                 row={row}
+                rowId={keyExtractor(row)}
+                selected={selectedIds?.has(keyExtractor(row))}
+                onToggleSelect={onToggleSelect}
+                selectLabel={tc("selectRow")}
                 columns={columns}
                 onEdit={onEdit}
                 onDelete={onDelete}

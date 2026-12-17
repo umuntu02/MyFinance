@@ -7,7 +7,6 @@ import { useFinanceStore } from "@/store/useFinanceStore";
 import {
   createExpense as createExpenseAction,
   updateExpense as updateExpenseAction,
-  deleteExpense as deleteExpenseAction,
 } from "@/app/actions/expenses";
 import { totalExpenses, thisMonthExpenses } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
@@ -20,6 +19,9 @@ import { DataTable, type TableColumn } from "@/components/shared/data-table";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
+import { learnFromCorrections } from "@/app/actions/rules";
+import { bulkDelete } from "@/app/actions/bulk";
+import { BulkActions } from "@/components/shared/bulk-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -45,8 +47,7 @@ const BUDGET_TEXT: Record<BudgetStatus, string> = {
   none: "noBudget",
 };
 
-const deleteExpensesOnServer = (ids: string[]) =>
-  Promise.all(ids.map((id) => deleteExpenseAction(id)));
+const deleteExpensesOnServer = (ids: string[]) => bulkDelete("expense", ids);
 
 function emptyForm(): Omit<Expense, "id"> {
   return { date: "", description: "", category: "", amount: 0, status: "Paid" };
@@ -111,6 +112,15 @@ export default function ExpensesPage() {
     setDialogOpen(true);
   }, [setEditing, setError, setForm, setDialogOpen]);
 
+  const upsertRule = useFinanceStore((s) => s.upsertRule);
+  function learnCategory(label: string, category: string) {
+    learnFromCorrections([{ label, type: "expense", category }])
+      .then((rules) => rules.forEach(upsertRule))
+      .catch(() => {
+        // best effort: the transaction itself is saved
+      });
+  }
+
   async function handleSave() {
     if (!form.date || !form.description || !form.amount) return;
     setIsSaving(true);
@@ -126,6 +136,8 @@ export default function ExpensesPage() {
       if (editing) {
         const updated = await updateExpenseAction(editing.id, payload);
         updateExpenseCache(editing.id, updated);
+        // Learn from the correction: next time this label gets this category.
+        if (updated.category !== editing.category) learnCategory(updated.description, updated.category);
       } else {
         const created = await createExpenseAction(payload);
         addExpense(created);
@@ -147,6 +159,28 @@ export default function ExpensesPage() {
     deleteExpenses([toDelete], tc("deletedToast", { label: toDelete.description }));
   }
 
+  // Bulk selection (ids). Stable callbacks keep table rows memoised.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleSelect = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const selectPage = useCallback((ids: string[], select: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (select) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+  const clearSelection = useCallback(() => setSelected(new Set()), []);
+
   // Stable columns + handlers let the table skip re-rendering unchanged rows.
   const columns = useMemo<TableColumn<Expense>[]>(() => [
     {
@@ -159,7 +193,16 @@ export default function ExpensesPage() {
       header: t("colDescription"),
       truncate: true,
       title: (row) => row.description,
-      cell: (row) => <span className="font-medium text-foreground">{row.description}</span>,
+      cell: (row) => (
+        <>
+          <span className="font-medium text-foreground">{row.description}</span>
+          {row.transferId && (
+            <Badge className="ml-2 border-0 bg-primary/10 text-primary text-[10px]" title={tc("internalTransferHint")}>
+              {tc("internalTransfer")}
+            </Badge>
+          )}
+        </>
+      ),
     },
     {
       id: "category",
@@ -263,6 +306,7 @@ export default function ExpensesPage() {
       </div>
 
       {/* Table */}
+      <BulkActions type="expense" selected={selected} categories={expenseCategories} onClear={clearSelection} />
       <DataTable
         key={`${search}|${filterDate}`}
         columns={columns}
@@ -271,6 +315,9 @@ export default function ExpensesPage() {
         onEdit={openEdit}
         onDelete={setToDelete}
         emptyText={t("noRecords")}
+        selectedIds={selected}
+        onToggleSelect={toggleSelect}
+        onSelectPage={selectPage}
       />
 
       <ConfirmDialog
