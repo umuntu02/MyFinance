@@ -10,6 +10,8 @@ import type {
   TransferLink,
   BankAccount,
   Recurring,
+  Tontine,
+  CoupleState,
 } from "@/types";
 import { DEFAULT_PREFS } from "@/lib/seed";
 
@@ -37,6 +39,8 @@ export type FinanceSnapshot = {
   transfers: TransferLink[];
   bankAccounts: BankAccount[];
   recurrings: Recurring[];
+  tontines: Tontine[];
+  couple: CoupleState;
   prefs: UserPrefs;
 };
 
@@ -51,7 +55,8 @@ export type ListKey =
   | "importProfiles"
   | "categoryRules"
   | "bankAccounts"
-  | "recurrings";
+  | "recurrings"
+  | "tontines";
 
 export type ListItem<K extends ListKey> = FinanceSnapshot[K][number];
 
@@ -103,6 +108,10 @@ type FinanceStore = FinanceSnapshot & {
   // Set a category's monthly budget (undefined = none).
   setCategoryBudget: (id: string, budget: number | undefined) => void;
 
+  // Phase 4: tontines (insert or replace by id) and the couple-space state.
+  upsertTontine: (tontine: Tontine) => void;
+  setCouple: (couple: CoupleState) => void;
+
   // Prefs cache (server persists; this only reflects the change locally)
   updatePrefs: (updates: Partial<UserPrefs>) => void;
 
@@ -123,6 +132,8 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
   transfers: [],
   bankAccounts: [],
   recurrings: [],
+  tontines: [],
+  couple: { link: null, received: [] },
   prefs: DEFAULT_PREFS,
   hydrated: false,
 
@@ -271,6 +282,14 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
         return copy;
       }),
     })),
+
+  upsertTontine: (tontine) =>
+    set((s) => ({
+      tontines: s.tontines.some((t) => t.id === tontine.id)
+        ? s.tontines.map((t) => (t.id === tontine.id ? tontine : t))
+        : [...s.tontines, tontine],
+    })),
+  setCouple: (couple) => set({ couple }),
 
   updatePrefs: (updates) =>
     set((s) => ({ prefs: { ...s.prefs, ...updates } })),

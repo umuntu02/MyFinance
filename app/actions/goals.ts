@@ -15,6 +15,8 @@ const goalInput = z.object({
   saved: z.number().finite().nonnegative(),
   target: z.number().finite().positive(),
   targetDate: dateString,
+  // Phase 4: visible to the partner; absent = unchanged.
+  shared: z.boolean().optional(),
 });
 
 export type GoalInput = z.infer<typeof goalInput>;
@@ -31,6 +33,7 @@ export async function createGoal(input: GoalInput): Promise<SavingsGoal> {
       saved: data.saved,
       target: data.target,
       targetDate: new Date(data.targetDate),
+      ...(data.shared !== undefined ? { shared: data.shared } : {}),
     },
   });
   return serializeGoal(row);
@@ -48,6 +51,7 @@ export async function updateGoal(id: string, input: GoalInput): Promise<SavingsG
       saved: data.saved,
       target: data.target,
       targetDate: new Date(data.targetDate),
+      ...(data.shared !== undefined ? { shared: data.shared } : {}),
     },
   });
   if (result.count === 0) throw new Error("NOT_FOUND");

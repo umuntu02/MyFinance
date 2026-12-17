@@ -18,6 +18,8 @@ const expenseInput = z.object({
   status: z.enum(["Paid", "Pending"]),
   // Phase 3: bank account; null = main account, absent = unchanged.
   accountId: z.string().max(100).nullish(),
+  // Phase 4: shared charge — the owner's share in percent; null = not shared, absent = unchanged.
+  sharedPercent: z.number().int().min(0).max(100).nullish(),
 });
 
 export type ExpenseInput = z.infer<typeof expenseInput>;
@@ -35,6 +37,7 @@ export async function createExpense(input: ExpenseInput): Promise<Expense> {
       category: data.category,
       amount: data.amount,
       status: data.status,
+      ...(data.sharedPercent !== undefined ? { sharedPercent: data.sharedPercent } : {}),
     },
   });
   return serializeExpense(row);
@@ -53,6 +56,7 @@ export async function updateExpense(id: string, input: ExpenseInput): Promise<Ex
       category: data.category,
       amount: data.amount,
       status: data.status,
+      ...(data.sharedPercent !== undefined ? { sharedPercent: data.sharedPercent } : {}),
     },
   });
   if (result.count === 0) throw new Error("NOT_FOUND");

@@ -60,6 +60,8 @@ export type Expense = {
   category: ExpenseCategoryName;
   amount: number;
   status: "Paid" | "Pending";
+  /** Shared charge (phase 4): the owner's share in percent; absent = not shared. */
+  sharedPercent?: number;
   /** Bank account (phase 3). Absent = the main account. */
   accountId?: string;
   /** Set when this expense is one leg of a CONFIRMED internal transfer. */
@@ -115,6 +117,45 @@ export type SavingsGoal = {
   saved: number;
   target: number;
   targetDate: string; // "YYYY-MM-DD"
+  /** Visible to the partner in the couple space (phase 4). */
+  shared?: boolean;
+};
+
+// Phase 4: a rotating tontine (see lib/tontine.ts).
+export type Tontine = {
+  id: string;
+  name: string;
+  contribution: number;
+  frequency: RecurringFrequency;
+  startDate: string; // "YYYY-MM-DD", date of round 1
+  participants: string[]; // turn order
+  myTurn: number; // 1-based round in which the user receives the pot
+  paidRounds: number[];
+  received: boolean;
+};
+
+// Phase 4: what one person shares in the couple space. Nothing by default.
+export type CoupleShares = {
+  charges: boolean; // expenses marked as shared charges
+  accountIds: string[]; // whole bank accounts (balance and operations)
+  budget: boolean; // the common budget (shown when both share it)
+  goals: boolean; // savings goals marked as shared
+};
+
+// Phase 4: the user's side of the couple space, as loaded with their data.
+export type CoupleState = {
+  /** Accepted link or invitation sent by the user. */
+  link: {
+    id: string;
+    role: "inviter" | "invitee";
+    status: "pending" | "accepted";
+    inviteeEmail?: string; // only for the inviter
+    partnerName?: string; // once accepted
+    myShares: CoupleShares;
+    commonBudget?: number;
+  } | null;
+  /** Invitations received and not answered yet. */
+  received: { id: string; inviterName: string; inviterShares: CoupleShares }[];
 };
 
 // Agrégats calculés par selectors.ts — jamais stockés dans le store

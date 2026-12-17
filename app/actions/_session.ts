@@ -10,3 +10,11 @@ export async function requireUserId(): Promise<string> {
   if (!session) throw new Error("UNAUTHENTICATED");
   return session.user.id;
 }
+
+// Same check, also returning the e-mail (couple-space invitations are matched
+// by e-mail) and the display name.
+export async function requireSessionUser(): Promise<{ id: string; email: string; name: string }> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) throw new Error("UNAUTHENTICATED");
+  return { id: session.user.id, email: session.user.email.trim().toLowerCase(), name: session.user.name };
+}

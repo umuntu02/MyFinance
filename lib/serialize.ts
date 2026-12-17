@@ -10,6 +10,7 @@ import type {
   TransferLink,
   BankAccount,
   Recurring,
+  Tontine,
 } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -54,6 +55,7 @@ type ExpenseRow = {
   category: string;
   amount: DecimalLike;
   status: "Paid" | "Pending";
+  sharedPercent?: number | null;
   accountId?: string | null;
   transfer?: { id: string; status: string } | null;
 };
@@ -65,6 +67,7 @@ type GoalRow = {
   saved: DecimalLike;
   target: DecimalLike;
   targetDate: Date;
+  shared?: boolean;
 };
 
 type CategoryRow = {
@@ -107,6 +110,7 @@ export function serializeExpense(row: ExpenseRow): Expense {
     category: row.category,
     amount: toNumber(row.amount),
     status: row.status,
+    ...(row.sharedPercent != null ? { sharedPercent: row.sharedPercent } : {}),
     ...(row.accountId ? { accountId: row.accountId } : {}),
     ...confirmedTransfer(row.transfer),
   };
@@ -137,6 +141,7 @@ export function serializeGoal(row: GoalRow): SavingsGoal {
     saved: toNumber(row.saved),
     target: toNumber(row.target),
     targetDate: toDateString(row.targetDate),
+    ...(row.shared ? { shared: true } : {}),
   };
 }
 
@@ -216,5 +221,30 @@ export function serializeRecurring(row: {
     frequency: row.frequency,
     lastDate: toDateString(row.lastDate),
     status: row.status,
+  };
+}
+
+export function serializeTontine(row: {
+  id: string;
+  name: string;
+  contribution: DecimalLike;
+  frequency: "weekly" | "monthly";
+  startDate: Date;
+  participants: unknown;
+  myTurn: number;
+  paidRounds: number[];
+  received: boolean;
+}): Tontine {
+  return {
+    id: row.id,
+    name: row.name,
+    contribution: toNumber(row.contribution),
+    frequency: row.frequency,
+    startDate: toDateString(row.startDate),
+    // Validated by zod when written (app/actions/tontines.ts).
+    participants: Array.isArray(row.participants) ? row.participants.map(String) : [],
+    myTurn: row.myTurn,
+    paidRounds: [...row.paidRounds].sort((a, b) => a - b),
+    received: row.received,
   };
 }

@@ -7,9 +7,9 @@
 //   vi.mock("next/headers", () => import("./helpers/session").then((m) => m.headersMock));
 //   vi.mock("@/lib/auth", () => import("./helpers/session").then((m) => m.authMock));
 
-let currentUser: { id: string; name: string } | null = null;
+let currentUser: { id: string; name: string; email?: string } | null = null;
 
-export function signInAs(user: { id: string; name: string } | null) {
+export function signInAs(user: { id: string; name: string; email?: string } | null) {
   currentUser = user;
 }
 
