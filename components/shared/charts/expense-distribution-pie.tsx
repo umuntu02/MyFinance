@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   PieChart,
   Pie,
@@ -10,8 +9,9 @@ import {
   ResponsiveContainer,
   type TooltipContentProps,
 } from "recharts";
-import type { Currency } from "@/types";
-import { formatCurrency } from "@/lib/format";
+import type { Formatter } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
+import { useMounted } from "@/hooks/use-mounted";
 
 export type PieSlice = {
   name: string;
@@ -22,10 +22,9 @@ export type PieSlice = {
 type Props = {
   data: PieSlice[];
   height?: number;
-  currency?: Currency;
 };
 
-function ChartTooltip({ active, payload }: TooltipContentProps) {
+function ChartTooltip({ active, payload, fmt }: TooltipContentProps & { fmt: Formatter }) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
@@ -38,15 +37,15 @@ function ChartTooltip({ active, payload }: TooltipContentProps) {
         {item.name}
       </p>
       <p className="text-muted-foreground mt-0.5">
-        {formatCurrency(item.value as number)}
+        {fmt.money(item.value as number)}
       </p>
     </div>
   );
 }
 
-export function ExpenseDistributionPie({ data, height = 280, currency = "USD" }: Props) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+export function ExpenseDistributionPie({ data, height = 280 }: Props) {
+  const mounted = useMounted();
+  const fmt = useFormat();
 
   if (!mounted) {
     return <div style={{ height }} className="animate-pulse rounded-xl bg-muted" />;
@@ -68,7 +67,7 @@ export function ExpenseDistributionPie({ data, height = 280, currency = "USD" }:
             <Cell key={i} fill={entry.color} />
           ))}
         </Pie>
-        <Tooltip content={ChartTooltip} />
+        <Tooltip content={(props) => <ChartTooltip {...props} fmt={fmt} />} />
         <Legend
           layout="vertical"
           align="right"

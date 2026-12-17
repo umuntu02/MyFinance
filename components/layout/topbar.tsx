@@ -127,6 +127,7 @@ export function Topbar() {
           incomes,
           expenses,
           currency: prefs.currency,
+          language: prefs.language,
           displayName: prefs.displayName,
           logoUrl: prefs.logoUrl,
         },

@@ -384,5 +384,10 @@
     "labelCleanup": "Nettoyage du libellé",
     "labelCleanupPlaceholder": "ex. CARTE ou PAIEMENT CB",
     "labelCleanupHint": "Texte à retirer de chaque libellé (insensible à la casse). Laissez vide pour conserver les libellés tels quels."
+  },
+  "charts": {
+    "income": "Revenus",
+    "expenses": "Dépenses",
+    "netSavings": "Épargne nette"
   }
 }

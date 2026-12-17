@@ -15,17 +15,6 @@ function toYearMonth(date: string): string {
   return date.slice(0, 7); // "YYYY-MM"
 }
 
-const MONTH_LABELS: Record<string, string> = {
-  "01": "Jan", "02": "Feb", "03": "Mar", "04": "Apr",
-  "05": "May", "06": "Jun", "07": "Jul", "08": "Aug",
-  "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dec",
-};
-
-function yearMonthLabel(ym: string): string {
-  const [year, month] = ym.split("-");
-  return `${MONTH_LABELS[month]} ${year}`;
-}
-
 function currentYearMonth(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -154,7 +143,7 @@ export function monthlyBreakdown(
     const net = inc - exp;
     const rate = inc > 0 ? (net / inc) * 100 : 0;
     return {
-      month: yearMonthLabel(ym),
+      month: ym, // period key; the UI formats it in the user's language
       yearMonth: ym,
       income: inc,
       expenses: exp,

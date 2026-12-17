@@ -141,7 +141,7 @@ export type ImportProfile = {
 };
 
 export type MonthlyBreakdown = {
-  month: string;    // "Oct 2025" — label d'affichage
+  month: string;    // "2025-10" — period key, formatted for display by useFormat
   yearMonth: string; // "2025-10" — clé de tri
   income: number;
   expenses: number;
@@ -151,7 +151,7 @@ export type MonthlyBreakdown = {
 };
 
 export type ChartDataPoint = {
-  month: string;
+  month: string; // period key: "YYYY-MM" or "YYYY"
   income: number;
   expenses: number;
 };

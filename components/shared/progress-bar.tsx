@@ -1,12 +1,10 @@
-import type { Currency } from "@/types";
-import { formatCurrency, formatPercent } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { cn } from "@/lib/utils";
 
 type ProgressBarProps = {
   value: number;      // 0–100
   saved: number;
   target: number;
-  currency?: Currency;
   className?: string;
 };
 
@@ -14,9 +12,9 @@ export function ProgressBar({
   value,
   saved,
   target,
-  currency = "USD",
   className,
 }: ProgressBarProps) {
+  const fmt = useFormat();
   const clamped = Math.min(100, Math.max(0, value));
   const remaining = Math.max(0, target - saved);
 
@@ -35,9 +33,9 @@ export function ProgressBar({
       </div>
       {/* Labels */}
       <div className="flex items-center justify-between text-xs">
-        <span className="text-income font-medium">{formatPercent(clamped)} complete</span>
+        <span className="text-income font-medium">{fmt.percent(clamped)} complete</span>
         <span className="text-expense font-medium">
-          {formatCurrency(remaining, currency)} left
+          {fmt.money(remaining)} left
         </span>
       </div>
     </div>

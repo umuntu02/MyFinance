@@ -9,7 +9,7 @@ import {
   savingsRate,
   monthlyBreakdown,
 } from "@/lib/selectors";
-import { formatDate } from "@/lib/format";
+import { createFormatter, pdfMoney, toPdfText } from "@/lib/format";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PDF report builder (step 5) — client-side via jsPDF + autoTable.
@@ -18,21 +18,18 @@ import { formatDate } from "@/lib/format";
 // page report: summary KPIs, a month-by-month breakdown, then full income,
 // expense and savings-goal tables. autoTable handles pagination automatically.
 //
-// Money is rendered as "CODE 1,234.56" (currency code + grouped number) rather
-// than locale symbols: the default PDF font can't draw glyphs like ₹/₣, so the
-// code keeps every currency legible.
+// Money and dates use the shared formatter (user's language + currency, cents
+// kept); pdfMoney falls back to "1 234,56 INR" when the default PDF font cannot
+// draw the currency symbol.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const BRAND: [number, number, number] = [45, 106, 79]; // forest green (--sidebar)
 
 export function buildPdfReport(snapshot: FinanceSnapshot): jsPDF {
   const { incomes, expenses, savingsGoals, prefs } = snapshot;
-  const code = prefs.currency;
-  const money = (n: number) =>
-    `${code} ${n.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+  const fmt = createFormatter(prefs.language, prefs.currency);
+  const money = (n: number) => pdfMoney(fmt, n);
+  const formatDate = (iso: string) => toPdfText(fmt.date(iso));
 
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -44,7 +41,7 @@ export function buildPdfReport(snapshot: FinanceSnapshot): jsPDF {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(120);
-  doc.text(`Generated: ${new Date().toLocaleString("en-US")}`, 14, 25);
+  doc.text(`Generated: ${toPdfText(new Date().toLocaleString(fmt.language))}`, 14, 25);
   if (prefs.displayName) doc.text(`Account: ${prefs.displayName}`, 14, 30);
   doc.setTextColor(0);
 
@@ -73,7 +70,7 @@ export function buildPdfReport(snapshot: FinanceSnapshot): jsPDF {
     autoTable(doc, {
       head: [["Month", "Income", "Expenses", "Net", "Rate", "Status"]],
       body: breakdown.map((b) => [
-        b.month,
+        toPdfText(fmt.month(b.yearMonth)),
         money(b.income),
         money(b.expenses),
         money(b.netSavings),

@@ -9,7 +9,7 @@ import {
   updateGoal as updateGoalAction,
   deleteGoal as deleteGoalAction,
 } from "@/app/actions/goals";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { ProgressBar } from "@/components/shared/progress-bar";
@@ -30,14 +30,13 @@ function emptyForm(): Omit<SavingsGoal, "id"> {
 
 export default function SavingsGoalsPage() {
   const savingsGoals = useFinanceStore((s) => s.savingsGoals);
-  const prefs = useFinanceStore((s) => s.prefs);
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addGoal = useFinanceStore((s) => s.addGoal);
   const updateGoalCache = useFinanceStore((s) => s.updateGoal);
   const deleteGoalCache = useFinanceStore((s) => s.deleteGoal);
-  const currency = prefs.currency;
   const t  = useTranslations("savingsGoals");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   const totals = useMemo(() => {
     const totalTarget = savingsGoals.reduce((s, g) => s + g.target, 0);
@@ -133,7 +132,7 @@ export default function SavingsGoalsPage() {
                     <div className="min-w-0">
                       <p className="font-semibold text-foreground leading-none truncate" title={goal.name}>{goal.name}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {t("targetDate", { date: formatDate(goal.targetDate) })}
+                        {t("targetDate", { date: fmt.date(goal.targetDate) })}
                       </p>
                     </div>
                   </div>
@@ -160,10 +159,10 @@ export default function SavingsGoalsPage() {
                 {/* Amounts */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {t("saved")}: <span className="font-semibold text-foreground">{formatCurrency(goal.saved, currency)}</span>
+                    {t("saved")}: <span className="font-semibold text-foreground">{fmt.money(goal.saved)}</span>
                   </span>
                   <span className="text-muted-foreground">
-                    {t("goal")}: <span className="font-semibold text-foreground">{formatCurrency(goal.target, currency)}</span>
+                    {t("goal")}: <span className="font-semibold text-foreground">{fmt.money(goal.target)}</span>
                   </span>
                 </div>
 
@@ -172,7 +171,6 @@ export default function SavingsGoalsPage() {
                   value={pct}
                   saved={goal.saved}
                   target={goal.target}
-                  currency={currency}
                 />
               </div>
             );
@@ -186,19 +184,19 @@ export default function SavingsGoalsPage() {
         <div className="grid grid-cols-3 divide-x divide-border">
           <div className="pr-6 text-center">
             <p className="text-2xl font-bold text-foreground">
-              {formatCurrency(totals.totalTarget, currency)}
+              {fmt.money(totals.totalTarget)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">{t("totalTarget")}</p>
           </div>
           <div className="px-6 text-center">
             <p className="text-2xl font-bold text-brand-gold">
-              {formatCurrency(totals.totalSaved, currency)}
+              {fmt.money(totals.totalSaved)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">{t("totalSaved")}</p>
           </div>
           <div className="pl-6 text-center">
             <p className="text-2xl font-bold text-expense">
-              {formatCurrency(totals.remaining, currency)}
+              {fmt.money(totals.remaining)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">{t("remaining")}</p>
           </div>

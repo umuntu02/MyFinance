@@ -33,7 +33,8 @@ import {
   monthOverMonthChange,
   avgSavingsRate,
 } from "@/lib/selectors";
-import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
+import type { Formatter } from "@/lib/format";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard, type StatCardBadge } from "@/components/shared/stat-card";
@@ -110,12 +111,12 @@ function defaultExpenseForm() {
 // rise in expenses is bad (red). A null change (no comparable previous month)
 // yields a neutral "—" — never a fabricated percentage. The arrow always points
 // in the real direction of change; only the colour encodes good/bad.
-function variationBadge(change: number | null, goodWhenUp: boolean): StatCardBadge {
+function variationBadge(change: number | null, goodWhenUp: boolean, fmt: Formatter): StatCardBadge {
   if (change === null) return { text: "—", variant: "neutral" };
   const up = change >= 0;
   const good = goodWhenUp ? up : !up;
   return {
-    text: formatPercent(Math.abs(change)),
+    text: fmt.percent(Math.abs(change)),
     variant: good ? "positive" : "negative",
     icon: up ? ArrowUp : ArrowDown,
   };
@@ -125,7 +126,6 @@ export default function DashboardPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
   const savingsGoals = useFinanceStore((s) => s.savingsGoals);
-  const prefs = useFinanceStore((s) => s.prefs);
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const hydrated = useFinanceStore((s) => s.hydrated);
@@ -133,6 +133,7 @@ export default function DashboardPage() {
   const addExpense = useFinanceStore((s) => s.addExpense);
   const t  = useTranslations("dashboard");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   // Date Range — a real filter applied to every dashboard widget below.
   const [range, setRange] = useState<RangeKey>("all");
@@ -156,13 +157,13 @@ export default function DashboardPage() {
   // KPI variation badges — computed from the (range-filtered) user data, never
   // hard-coded. Income: month-over-month %, green when up. Expenses: same %, but
   // a rise is bad → red. Savings rate: real average over the last 6 months.
-  const incomeBadge  = useMemo(() => variationBadge(monthOverMonthChange(incomesF), true), [incomesF]);
-  const expenseBadge = useMemo(() => variationBadge(monthOverMonthChange(expensesF), false), [expensesF]);
+  const incomeBadge  = useMemo(() => variationBadge(monthOverMonthChange(incomesF), true, fmt), [incomesF, fmt]);
+  const expenseBadge = useMemo(() => variationBadge(monthOverMonthChange(expensesF), false, fmt), [expensesF, fmt]);
   const avg6 = useMemo(() => avgSavingsRate(incomesF, expensesF, 6), [incomesF, expensesF]);
   const rateBadge: StatCardBadge =
     avg6 === null
       ? { text: t("sixMonthAvg"), variant: "neutral" }
-      : { text: `${t("sixMonthAvg")} ${formatPercent(avg6)}`, variant: "neutral" };
+      : { text: `${t("sixMonthAvg")} ${fmt.percent(avg6)}`, variant: "neutral" };
 
   const chartData = useMemo(
     () =>
@@ -258,7 +259,6 @@ export default function DashboardPage() {
     }
   }
 
-  const currency = prefs.currency;
 
   if (!hydrated) return <PageLoading />;
 
@@ -315,28 +315,28 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           label={t("totalIncome")}
-          value={formatCurrency(inc, currency)}
+          value={fmt.money(inc)}
           icon={TrendingUp}
           iconClassName="bg-income/10 text-income"
           badge={incomeBadge}
         />
         <StatCard
           label={t("totalExpenses")}
-          value={formatCurrency(exp, currency)}
+          value={fmt.money(exp)}
           icon={TrendingDown}
           iconClassName="bg-expense/10 text-expense"
           badge={expenseBadge}
         />
         <StatCard
           label={t("netSavings")}
-          value={formatCurrency(net, currency)}
+          value={fmt.money(net)}
           icon={PiggyBank}
           iconClassName="bg-brand-gold/10 text-brand-gold"
           badge={{ text: net >= 0 ? tc("positive") : tc("negative"), variant: net >= 0 ? "positive" : "negative" }}
         />
         <StatCard
           label={t("earningsRate")}
-          value={formatPercent(rate)}
+          value={fmt.percent(rate)}
           icon={Percent}
           iconClassName="bg-muted text-muted-foreground"
           badge={rateBadge}
@@ -367,10 +367,10 @@ export default function DashboardPage() {
             </div>
           }
         >
-          <IncomeVsExpensesChart data={chartData} currency={currency} />
+          <IncomeVsExpensesChart data={chartData} />
         </SectionCard>
         <SectionCard title={t("spendingByCategory")} className="lg:col-span-2">
-          <SpendingDonut data={donutData} currency={currency} />
+          <SpendingDonut data={donutData} />
         </SectionCard>
       </div>
 
@@ -386,11 +386,11 @@ export default function DashboardPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground truncate">{tx.label}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {formatDate(tx.date)} · {tx.category}
+                      {fmt.date(tx.date)} · {tx.category}
                     </p>
                   </div>
                   <span className={tx.type === "income" ? "text-sm font-semibold text-income shrink-0" : "text-sm font-semibold text-expense shrink-0"}>
-                    {tx.type === "income" ? "+" : "−"}{formatCurrency(tx.amount, currency)}
+                    {fmt.signedMoney(tx.amount, tx.type === "income" ? "+" : "-")}
                   </span>
                 </div>
               ))
@@ -408,14 +408,13 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <p className="text-sm font-medium text-foreground">{g.name}</p>
                     <Badge variant="outline" className="text-xs">
-                      {t("goal")}: {formatCurrency(g.target, currency)}
+                      {t("goal")}: {fmt.money(g.target)}
                     </Badge>
                   </div>
                   <ProgressBar
                     value={(g.saved / g.target) * 100}
                     saved={g.saved}
                     target={g.target}
-                    currency={currency}
                   />
                 </div>
               ))

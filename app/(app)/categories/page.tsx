@@ -29,13 +29,11 @@ const CATEGORY_ICONS = [
 export default function CategoriesPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
-  const prefs = useFinanceStore((s) => s.prefs);
   const hydrated = useFinanceStore((s) => s.hydrated);
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const addCategoryCache = useFinanceStore((s) => s.addCategory);
   const deleteCategoryCache = useFinanceStore((s) => s.deleteCategory);
-  const currency = prefs.currency;
   const t = useTranslations("categories");
   const tc = useTranslations("common");
 
@@ -143,7 +141,6 @@ export default function CategoriesPage() {
                   name={cat.name}
                   recordCount={cat.recordCount}
                   total={cat.total}
-                  currency={currency}
                   percentage={totalInc > 0 ? (cat.total / totalInc) * 100 : 0}
                   iconBgClassName="bg-income/10 text-income"
                   onDelete={() => handleDelete(cat.id)}
@@ -167,7 +164,6 @@ export default function CategoriesPage() {
                   name={cat.name}
                   recordCount={cat.recordCount}
                   total={cat.total}
-                  currency={currency}
                   percentage={totalExp > 0 ? (cat.total / totalExp) * 100 : 0}
                   iconBgClassName="bg-expense/10 text-expense"
                   onDelete={() => handleDelete(cat.id)}

@@ -10,7 +10,7 @@ import {
   deleteIncome as deleteIncomeAction,
 } from "@/app/actions/incomes";
 import { totalIncome, thisMonthIncome, monthlyAvg } from "@/lib/selectors";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
@@ -36,14 +36,13 @@ function emptyForm(): Omit<Income, "id"> {
 export default function IncomePage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
-  const prefs = useFinanceStore((s) => s.prefs);
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addIncome = useFinanceStore((s) => s.addIncome);
   const updateIncomeCache = useFinanceStore((s) => s.updateIncome);
   const deleteIncomeCache = useFinanceStore((s) => s.deleteIncome);
-  const currency = prefs.currency;
   const t  = useTranslations("income");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   const totalInc    = useMemo(() => totalIncome(incomes), [incomes]);
   const thisMonth   = useMemo(() => thisMonthIncome(incomes), [incomes]);
@@ -129,7 +128,7 @@ export default function IncomePage() {
     {
       id: "date",
       header: t("colDate"),
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.date)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{fmt.date(row.date)}</span>,
     },
     {
       id: "source",
@@ -158,7 +157,7 @@ export default function IncomePage() {
       headerClassName: "text-right",
       className: "text-right",
       cell: (row) => (
-        <span className="font-semibold text-income">{formatCurrency(row.amount, currency)}</span>
+        <span className="font-semibold text-income">{fmt.money(row.amount)}</span>
       ),
     },
     {
@@ -191,13 +190,13 @@ export default function IncomePage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           label={t("totalIncome")}
-          value={formatCurrency(totalInc, currency)}
+          value={fmt.money(totalInc)}
           icon={TrendingUp}
           iconClassName="bg-income/10 text-income"
         />
         <StatCard
           label={t("thisMonth")}
-          value={formatCurrency(thisMonth, currency)}
+          value={fmt.money(thisMonth)}
           icon={Calendar}
           iconClassName="bg-muted text-muted-foreground"
         />
@@ -209,7 +208,7 @@ export default function IncomePage() {
         />
         <StatCard
           label={t("monthlyAvg")}
-          value={formatCurrency(avgData.income, currency)}
+          value={fmt.money(avgData.income)}
           icon={BarChart2}
           iconClassName="bg-brand-gold/10 text-brand-gold"
         />

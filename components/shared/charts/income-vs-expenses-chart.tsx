@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   AreaChart,
   Area,
@@ -12,39 +11,41 @@ import {
   ResponsiveContainer,
   type TooltipContentProps,
 } from "recharts";
-import type { ChartDataPoint, Currency } from "@/types";
-import { formatCurrency } from "@/lib/format";
+import { useTranslations } from "next-intl";
+import type { ChartDataPoint } from "@/types";
+import type { Formatter } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
+import { useMounted } from "@/hooks/use-mounted";
 
 type Props = {
+  /** `month` holds a period key: "YYYY-MM" (month view) or "YYYY" (year view). */
   data: ChartDataPoint[];
   height?: number;
-  currency?: Currency;
 };
 
-function ChartTooltip({ active, payload, label }: TooltipContentProps) {
+function ChartTooltip({ active, payload, label, fmt }: TooltipContentProps & { fmt: Formatter }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2 shadow-md text-xs">
-      <p className="font-semibold text-foreground mb-1.5">{label}</p>
+      <p className="font-semibold text-foreground mb-1.5">{fmt.period(String(label ?? ""))}</p>
       {payload.map((p, i) => (
         <p key={i} className="flex gap-2 items-center">
           <span
             className="inline-block h-2 w-2 rounded-full shrink-0"
             style={{ background: p.color }}
           />
-          <span className="text-muted-foreground capitalize">{p.name}:</span>
-          <span className="font-medium text-foreground">
-            {formatCurrency((p.value ?? 0) as number)}
-          </span>
+          <span className="text-muted-foreground">{p.name}:</span>
+          <span className="font-medium text-foreground">{fmt.money((p.value ?? 0) as number)}</span>
         </p>
       ))}
     </div>
   );
 }
 
-export function IncomeVsExpensesChart({ data, height = 260, currency = "USD" }: Props) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+export function IncomeVsExpensesChart({ data, height = 260 }: Props) {
+  const mounted = useMounted();
+  const fmt = useFormat();
+  const t = useTranslations("charts");
 
   if (!mounted) {
     return <div style={{ height }} className="animate-pulse rounded-xl bg-muted" />;
@@ -52,7 +53,7 @@ export function IncomeVsExpensesChart({ data, height = 260, currency = "USD" }: 
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+      <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="5%"  stopColor="var(--income)"  stopOpacity={0.18} />
@@ -74,14 +75,16 @@ export function IncomeVsExpensesChart({ data, height = 260, currency = "USD" }: 
           tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
           axisLine={false}
           tickLine={false}
+          tickFormatter={(v) => fmt.period(String(v))}
         />
         <YAxis
           tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+          width={64}
+          tickFormatter={(v) => fmt.moneyCompact(Number(v))}
         />
-        <Tooltip content={ChartTooltip} />
+        <Tooltip content={(props) => <ChartTooltip {...props} fmt={fmt} />} />
         <Legend
           wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
           iconType="circle"
@@ -90,7 +93,7 @@ export function IncomeVsExpensesChart({ data, height = 260, currency = "USD" }: 
         <Area
           type="monotone"
           dataKey="income"
-          name="Income"
+          name={t("income")}
           stroke="var(--income)"
           strokeWidth={2}
           fill="url(#incomeGrad)"
@@ -100,7 +103,7 @@ export function IncomeVsExpensesChart({ data, height = 260, currency = "USD" }: 
         <Area
           type="monotone"
           dataKey="expenses"
-          name="Expenses"
+          name={t("expenses")}
           stroke="var(--expense)"
           strokeWidth={2}
           fill="url(#expenseGrad)"

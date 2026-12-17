@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   PieChart,
   Pie,
@@ -9,8 +8,9 @@ import {
   ResponsiveContainer,
   type TooltipContentProps,
 } from "recharts";
-import type { Currency } from "@/types";
-import { formatCurrency, formatPercent } from "@/lib/format";
+import type { Formatter } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
+import { useMounted } from "@/hooks/use-mounted";
 
 export type DonutSlice = {
   name: string;
@@ -21,10 +21,9 @@ export type DonutSlice = {
 type Props = {
   data: DonutSlice[];
   height?: number;
-  currency?: Currency;
 };
 
-function ChartTooltip({ active, payload }: TooltipContentProps) {
+function ChartTooltip({ active, payload, fmt }: TooltipContentProps & { fmt: Formatter }) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
@@ -37,15 +36,15 @@ function ChartTooltip({ active, payload }: TooltipContentProps) {
         <span className="font-semibold text-foreground">{item.name}</span>
       </p>
       <p className="text-muted-foreground mt-0.5">
-        {formatCurrency(item.value as number)}
+        {fmt.money(item.value as number)}
       </p>
     </div>
   );
 }
 
-export function SpendingDonut({ data, height = 260, currency = "USD" }: Props) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+export function SpendingDonut({ data, height = 260 }: Props) {
+  const mounted = useMounted();
+  const fmt = useFormat();
 
   if (!mounted) {
     return <div style={{ height }} className="animate-pulse rounded-xl bg-muted" />;
@@ -71,7 +70,7 @@ export function SpendingDonut({ data, height = 260, currency = "USD" }: Props) {
               <Cell key={i} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip content={ChartTooltip} />
+          <Tooltip content={(props) => <ChartTooltip {...props} fmt={fmt} />} />
         </PieChart>
       </ResponsiveContainer>
 
@@ -85,7 +84,7 @@ export function SpendingDonut({ data, height = 260, currency = "USD" }: Props) {
             />
             <span className="text-muted-foreground truncate flex-1">{entry.name}</span>
             <span className="font-medium text-foreground shrink-0">
-              {total > 0 ? formatPercent((entry.value / total) * 100, 0) : "0%"}
+              {fmt.percent(total > 0 ? (entry.value / total) * 100 : 0, 0)}
             </span>
           </div>
         ))}

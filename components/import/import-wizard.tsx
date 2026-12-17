@@ -79,7 +79,6 @@ export function ImportWizard() {
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const importProfiles = useFinanceStore((s) => s.importProfiles);
-  const currency = useFinanceStore((s) => s.prefs.currency);
   const hydrate = useFinanceStore((s) => s.hydrate);
   const upsertProfileCache = useFinanceStore((s) => s.upsertImportProfile);
   const deleteProfileCache = useFinanceStore((s) => s.deleteImportProfile);
@@ -258,7 +257,6 @@ export function ImportWizard() {
           rows={previewRows}
           incomeCategories={incomeCategories.map((c) => c.name)}
           expenseCategories={expenseCategories.map((c) => c.name)}
-          currency={currency}
           onToggleRow={toggleRow}
           onChangeCategory={changeCategory}
           onBack={() => setStep("mapping")}

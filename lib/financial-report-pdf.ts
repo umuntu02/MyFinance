@@ -3,7 +3,7 @@ import autoTable from "jspdf-autotable";
 
 import type { Income, Expense, Currency } from "@/types";
 import { totalIncome, totalExpenses, netSavings } from "@/lib/selectors";
-import { formatCurrencyFull } from "@/lib/format";
+import { createFormatter, pdfMoney } from "@/lib/format";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Financial report PDF (topbar "Export → PDF")
@@ -19,10 +19,9 @@ import { formatCurrencyFull } from "@/lib/format";
 // @react-pdf/renderer). The builder is dynamically imported on click, keeping
 // jsPDF out of the global bundle. Totals reuse lib/selectors (pure functions).
 //
-// Money uses formatCurrencyFull (2 decimals) with the user's currency so an
-// itemised financial document never rounds away cents. Note: jsPDF's default
-// Helvetica font can't draw a few exotic currency glyphs (e.g. ₹ INR, ₵ GHS);
-// those degrade to the symbol's fallback box — see PROJECT_LOG residual notes.
+// Money uses the shared formatter (user's language + currency, cents kept) so
+// the PDF matches the screen. jsPDF's default Helvetica can't draw a few exotic
+// currency glyphs (₹ INR, ₵ GHS…): pdfMoney falls back to "1 234,56 INR" then.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type ReportLabels = {
@@ -47,6 +46,7 @@ export type ReportData = {
   incomes: Income[];
   expenses: Expense[];
   currency: Currency;
+  language: string;
   displayName: string;
   logoUrl?: string;
 };
@@ -82,8 +82,9 @@ export async function buildFinancialReport(
   data: ReportData,
   L: ReportLabels
 ): Promise<jsPDF> {
-  const { incomes, expenses, currency, displayName } = data;
-  const money = (n: number) => formatCurrencyFull(n, currency);
+  const { incomes, expenses, currency, language, displayName } = data;
+  const fmt = createFormatter(language, currency);
+  const money = (n: number) => pdfMoney(fmt, n);
 
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();

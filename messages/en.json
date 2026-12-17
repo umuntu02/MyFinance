@@ -384,5 +384,10 @@
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
     "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+  },
+  "charts": {
+    "income": "Income",
+    "expenses": "Expenses",
+    "netSavings": "Net Savings"
   }
 }

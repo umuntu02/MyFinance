@@ -15,16 +15,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { formatCurrency } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { summarize, DEFAULT_CATEGORY } from "@/lib/import";
 import type { PreviewRow } from "@/lib/import";
-import type { Currency } from "@/types";
 
 type PreviewStepProps = {
   rows: PreviewRow[];
   incomeCategories: string[];
   expenseCategories: string[];
-  currency: Currency;
   onToggleRow: (id: string) => void;
   onChangeCategory: (id: string, category: string) => void;
   onBack: () => void;
@@ -49,7 +47,6 @@ export function PreviewStep({
   rows,
   incomeCategories,
   expenseCategories,
-  currency,
   onToggleRow,
   onChangeCategory,
   onBack,
@@ -58,6 +55,7 @@ export function PreviewStep({
   error,
 }: PreviewStepProps) {
   const t = useTranslations("import");
+  const fmt = useFormat();
   const summary = useMemo(() => summarize(rows), [rows]);
 
   function categoryOptions(row: PreviewRow): string[] {
@@ -154,8 +152,7 @@ export function PreviewStep({
                   <TableCell className="text-right whitespace-nowrap tabular-nums font-medium">
                     {row.amount !== null ? (
                       <span className={row.type === "income" ? "text-income" : "text-expense"}>
-                        {row.type === "income" ? "+" : "−"}
-                        {formatCurrency(row.amount, currency)}
+                        {fmt.signedMoney(row.amount, row.type === "income" ? "+" : "-")}
                       </span>
                     ) : (
                       "—"

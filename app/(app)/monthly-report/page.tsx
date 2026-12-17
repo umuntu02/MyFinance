@@ -12,7 +12,7 @@ import {
   monthlyBreakdown,
   expenseByCategory,
 } from "@/lib/selectors";
-import { formatCurrency, formatPercent } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { downloadCsv, todayStamp } from "@/lib/csv";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -45,11 +45,10 @@ const EXPENSE_COLORS: Record<string, string> = {
 export default function MonthlyReportPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
-  const prefs = useFinanceStore((s) => s.prefs);
   const hydrated = useFinanceStore((s) => s.hydrated);
-  const currency = prefs.currency;
   const t  = useTranslations("monthlyReport");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   const inc  = useMemo(() => totalIncome(incomes), [incomes]);
   const exp  = useMemo(() => totalExpenses(expenses), [expenses]);
@@ -59,7 +58,7 @@ export default function MonthlyReportPage() {
   const breakdown = useMemo(() => monthlyBreakdown(incomes, expenses, 6), [incomes, expenses]);
 
   const barData: SavingsBarDatum[] = useMemo(
-    () => breakdown.map((b) => ({ month: b.month.split(" ")[0], netSavings: b.netSavings })),
+    () => breakdown.map((b) => ({ month: b.yearMonth, netSavings: b.netSavings })),
     [breakdown],
   );
 
@@ -113,25 +112,25 @@ export default function MonthlyReportPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           label={t("sixMonthIncome")}
-          value={formatCurrency(inc, currency)}
+          value={fmt.money(inc)}
           icon={TrendingUp}
           iconClassName="bg-income/10 text-income"
         />
         <StatCard
           label={t("sixMonthExpenses")}
-          value={formatCurrency(exp, currency)}
+          value={fmt.money(exp)}
           icon={TrendingDown}
           iconClassName="bg-expense/10 text-expense"
         />
         <StatCard
           label={t("netSavings")}
-          value={formatCurrency(net, currency)}
+          value={fmt.money(net)}
           icon={PiggyBank}
           iconClassName="bg-brand-gold/10 text-brand-gold"
         />
         <StatCard
           label={t("avgSavingsRate")}
-          value={formatPercent(rate)}
+          value={fmt.percent(rate)}
           icon={Percent}
           iconClassName="bg-muted text-muted-foreground"
         />
@@ -145,10 +144,10 @@ export default function MonthlyReportPage() {
             <span className="text-xs text-muted-foreground">{t("netSavingsPerMonth")}</span>
           }
         >
-          <SavingsBarChart data={barData} currency={currency} />
+          <SavingsBarChart data={barData} />
         </SectionCard>
         <SectionCard title={t("expenseDistribution")}>
-          <ExpenseDistributionPie data={pieData} currency={currency} />
+          <ExpenseDistributionPie data={pieData} />
         </SectionCard>
       </div>
 
@@ -177,18 +176,18 @@ export default function MonthlyReportPage() {
             ) : (
               breakdown.map((b) => (
                 <TableRow key={b.yearMonth} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="py-3 text-sm font-medium text-foreground">{b.month}</TableCell>
+                  <TableCell className="py-3 text-sm font-medium text-foreground">{fmt.month(b.yearMonth)}</TableCell>
                   <TableCell className="py-3 text-sm text-income font-medium">
-                    {formatCurrency(b.income, currency)}
+                    {fmt.money(b.income)}
                   </TableCell>
                   <TableCell className="py-3 text-sm text-expense font-medium">
-                    {formatCurrency(b.expenses, currency)}
+                    {fmt.money(b.expenses)}
                   </TableCell>
                   <TableCell className="py-3 text-sm font-semibold text-foreground">
-                    {formatCurrency(b.netSavings, currency)}
+                    {fmt.money(b.netSavings)}
                   </TableCell>
                   <TableCell className="py-3 text-sm text-muted-foreground">
-                    {formatPercent(b.savingsRate)}
+                    {fmt.percent(b.savingsRate)}
                   </TableCell>
                   <TableCell className="py-3">
                     <Badge

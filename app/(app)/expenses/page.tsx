@@ -10,7 +10,7 @@ import {
   deleteExpense as deleteExpenseAction,
 } from "@/app/actions/expenses";
 import { totalExpenses, thisMonthExpenses, monthlyAvg } from "@/lib/selectors";
-import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
@@ -34,10 +34,10 @@ export default function ExpensesPage() {
   const addExpense = useFinanceStore((s) => s.addExpense);
   const updateExpenseCache = useFinanceStore((s) => s.updateExpense);
   const deleteExpenseCache = useFinanceStore((s) => s.deleteExpense);
-  const currency = prefs.currency;
   const monthlyBudget = prefs.monthlyBudget;
   const t  = useTranslations("expenses");
   const tc = useTranslations("common");
+  const fmt = useFormat();
 
   const totalExp   = useMemo(() => totalExpenses(expenses), [expenses]);
   const thisMonth  = useMemo(() => thisMonthExpenses(expenses), [expenses]);
@@ -123,7 +123,7 @@ export default function ExpensesPage() {
     {
       id: "date",
       header: t("colDate"),
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.date)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{fmt.date(row.date)}</span>,
     },
     {
       id: "description",
@@ -147,7 +147,7 @@ export default function ExpensesPage() {
       headerClassName: "text-right",
       className: "text-right",
       cell: (row) => (
-        <span className="font-semibold text-expense">−{formatCurrency(row.amount, currency)}</span>
+        <span className="font-semibold text-expense">{fmt.signedMoney(row.amount, "-")}</span>
       ),
     },
     {
@@ -186,25 +186,25 @@ export default function ExpensesPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           label={t("totalExpenses")}
-          value={formatCurrency(totalExp, currency)}
+          value={fmt.money(totalExp)}
           icon={TrendingDown}
           iconClassName="bg-expense/10 text-expense"
         />
         <StatCard
           label={t("thisMonth")}
-          value={formatCurrency(thisMonth, currency)}
+          value={fmt.money(thisMonth)}
           icon={Calendar}
           iconClassName="bg-muted text-muted-foreground"
         />
         <StatCard
           label={t("monthlyBudget")}
-          value={formatCurrency(monthlyBudget, currency)}
+          value={fmt.money(monthlyBudget)}
           icon={Wallet}
           iconClassName="bg-muted text-muted-foreground"
         />
         <StatCard
           label={t("budgetUsed")}
-          value={formatPercent(budgetUsed)}
+          value={fmt.percent(budgetUsed)}
           icon={Percent}
           iconClassName={budgetUsed > 90 ? "bg-expense/10 text-expense" : "bg-income/10 text-income"}
           badge={{

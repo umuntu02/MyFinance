@@ -1,6 +1,5 @@
 import { Trash2 } from "lucide-react";
-import type { Currency } from "@/types";
-import { formatCurrency, formatPercent } from "@/lib/format";
+import { useFormat } from "@/hooks/use-format";
 import { getIcon } from "@/lib/icon-map";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,6 @@ type CategoryRowProps = {
   name: string;
   recordCount: number;
   total: number;
-  currency?: Currency;
   percentage?: number;   // share of total (0–100)
   iconBgClassName?: string;
   className?: string;
@@ -23,7 +21,6 @@ export function CategoryRow({
   name,
   recordCount,
   total,
-  currency = "USD",
   percentage,
   iconBgClassName,
   className,
@@ -31,6 +28,7 @@ export function CategoryRow({
   deleteLabel = "Delete",
 }: CategoryRowProps) {
   const Icon = getIcon(icon);
+  const fmt = useFormat();
 
   return (
     <div className={cn("flex items-center gap-3 py-2.5", className)}>
@@ -57,11 +55,11 @@ export function CategoryRow({
       {/* Amount + percentage */}
       <div className="text-right shrink-0">
         <p className="text-sm font-semibold text-foreground">
-          {formatCurrency(total, currency)}
+          {fmt.money(total)}
         </p>
         {percentage !== undefined && (
           <p className="text-xs text-muted-foreground mt-0.5">
-            {formatPercent(percentage)}
+            {fmt.percent(percentage)}
           </p>
         )}
       </div>
