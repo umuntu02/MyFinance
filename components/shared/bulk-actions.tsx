@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Tag, Trash2, X } from "lucide-react";
+import { Landmark, Tag, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -11,6 +11,7 @@ import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useCategoryLabel } from "@/hooks/use-category-label";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { bulkDelete, bulkSetCategory } from "@/app/actions/bulk";
+import { bulkSetAccount } from "@/app/actions/accounts";
 import type { Category } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -41,7 +42,9 @@ export function BulkActions({ type, selected, categories, onClear }: Props) {
   const removeExpenses = useUndoableDelete("expenses", deleteExpensesOnServer);
 
   const [category, setCategory] = useState("");
-  const [confirm, setConfirm] = useState<"delete" | "category" | null>(null);
+  const [account, setAccount] = useState("");
+  const accounts = useFinanceStore((s) => s.bankAccounts);
+  const [confirm, setConfirm] = useState<"delete" | "category" | "account" | null>(null);
   const count = selected.size;
 
   const doDelete = useCallback(() => {
@@ -71,7 +74,27 @@ export function BulkActions({ type, selected, categories, onClear }: Props) {
     onClear();
   }, [catLabel, category, key, onClear, schedule, selected, tc, type]);
 
+  // Phase 3: move the selection to another bank account, undoable.
+  const doMove = useCallback(() => {
+    const target = accounts.find((a) => a.id === account);
+    if (!target) return;
+    const state = useFinanceStore.getState();
+    const list = (state[key] as { id: string; accountId?: string }[]).filter((x) => selected.has(x.id));
+    const ids = list.map((x) => x.id);
+    const previous = Object.fromEntries(list.map((x) => [x.id, x.accountId]));
+    const nextId = target.isMain ? undefined : target.id;
+    state.patchAccounts(key, Object.fromEntries(ids.map((id) => [id, nextId])));
+    schedule({
+      message: tc("bulkMovedToast", { count: ids.length, account: target.name }),
+      commit: () => bulkSetAccount(type, ids, target.isMain ? null : target.id),
+      undo: () => useFinanceStore.getState().patchAccounts(key, previous),
+      failedMessage: tc("bulkFailed"),
+    });
+    onClear();
+  }, [account, accounts, key, onClear, schedule, selected, tc, type]);
+
   if (count === 0) return null;
+  const accountName = accounts.find((a) => a.id === account)?.name ?? "";
 
   return (
     <>
@@ -100,6 +123,32 @@ export function BulkActions({ type, selected, categories, onClear }: Props) {
           <Tag className="h-3.5 w-3.5" />
           {tc("apply")}
         </Button>
+        {accounts.length > 1 && (
+          <>
+            <label className="sr-only" htmlFor={`bulk-account-${type}`}>{tc("moveToAccount")}</label>
+            <select
+              id={`bulk-account-${type}`}
+              className={SELECT_CLASS}
+              value={account}
+              onChange={(e) => setAccount(e.target.value)}
+            >
+              <option value="">{tc("moveToAccount")}…</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>{a.name}</option>
+              ))}
+            </select>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1 cursor-pointer"
+              disabled={!account}
+              onClick={() => setConfirm("account")}
+            >
+              <Landmark className="h-3.5 w-3.5" />
+              {tc("apply")}
+            </Button>
+          </>
+        )}
         <Button
           size="sm"
           variant="outline"
@@ -130,6 +179,16 @@ export function BulkActions({ type, selected, categories, onClear }: Props) {
         onConfirm={doRecategorize}
       >
         {category && tc("bulkCategoryTo", { category: catLabel(category) })}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirm === "account"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title={tc("bulkAccountTitle", { count })}
+        confirmLabel={tc("apply")}
+        destructive={false}
+        onConfirm={doMove}
+      >
+        {accountName && tc("bulkAccountTo", { account: accountName })}
       </ConfirmDialog>
     </>
   );

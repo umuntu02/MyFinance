@@ -70,7 +70,12 @@
     "bulkCategoryTo": "Aina mpya: {category}",
     "bulkDeletedToast": "Miamala {count} imefutwa",
     "bulkUpdatedToast": "Miamala {count} imehamishiwa {category}",
-    "bulkFailed": "Mabadiliko hayakuweza kuhifadhiwa na yamerudishwa."
+    "bulkFailed": "Mabadiliko hayakuweza kuhifadhiwa na yamerudishwa.",
+    "account": "Akaunti",
+    "moveToAccount": "Hamishia akaunti",
+    "bulkMovedToast": "Miamala {count} imehamishiwa {account}",
+    "bulkAccountTitle": "Hamisha miamala {count}?",
+    "bulkAccountTo": "Kwenda akaunti: {account}"
   },
   "sidebar": {
     "overview": "MUHTASARI",
@@ -92,7 +97,9 @@
     "myFinance": "Fedha Zangu",
     "import": "Import",
     "rules": "Kanuni",
-    "transfers": "Uhamisho wa ndani"
+    "transfers": "Uhamisho wa ndani",
+    "accounts": "Akaunti",
+    "forecast": "Utabiri"
   },
   "nav": {
     "dashboard": "Dashibodi",
@@ -104,7 +111,9 @@
     "settings": "Mipangilio",
     "import": "Import",
     "rules": "Kanuni",
-    "transfers": "Uhamisho wa ndani"
+    "transfers": "Uhamisho wa ndani",
+    "accounts": "Akaunti",
+    "forecast": "Utabiri"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "unaonekana kuwa mstari wa salio au jumla wa benki, si muamala.",
     "hintHeaderLabel": "maelezo yake ni jina la safu tu (mfano \"Tarehe\"), dalili ya mstari uliosomwa vibaya.",
     "errorTooLarge": "Faili hii ni kubwa mno (kiwango cha juu {max} MB).",
-    "errorTooManyRows": "Miamala mingi mno kwa uingizaji mmoja (kiwango cha juu {max}). Gawa faili au ondoa uchaguzi wa baadhi ya mistari."
+    "errorTooManyRows": "Miamala mingi mno kwa uingizaji mmoja (kiwango cha juu {max}). Gawa faili au ondoa uchaguzi wa baadhi ya mistari.",
+    "intoAccount": "Ingiza kwenye akaunti"
   },
   "charts": {
     "income": "Mapato",
@@ -501,5 +511,72 @@
     "confirmedNote": "Miamala yote miwili inabaki kwenye orodha lakini haihesabiwi kwenye jumla yoyote. Hakuna kinachofutwa.",
     "noneConfirmed": "Bado hakuna uhamisho uliothibitishwa.",
     "unconfirm": "Hesabu tena"
+  },
+  "accounts": {
+    "title": "Akaunti",
+    "subtitle": "Akaunti zako za benki na salio lake",
+    "add": "Ongeza akaunti",
+    "setMain": "Weka salio la akaunti kuu",
+    "mainDefaultName": "Akaunti kuu",
+    "totalBalance": "Salio jumla: {amount}",
+    "howComputed": "Salio la sasa = salio uliloweka (mwisho wa siku hiyo) + miamala ya akaunti baada ya tarehe hiyo. Miamala isiyo na akaunti ni ya akaunti kuu. Matumizi yanayosubiri bado hayajatolewa.",
+    "empty": "Hakuna akaunti bado. Weka salio la akaunti yako kuu ili upate utabiri.",
+    "main": "Kuu",
+    "enteredBalance": "{amount} iliwekwa {date}",
+    "operations": "Miamala {count}",
+    "edit": "Hariri akaunti",
+    "delete": "Futa akaunti",
+    "dialogDesc": "Nakili salio linaloonyeshwa na benki yako, na tarehe ulipoliona.",
+    "name": "Jina",
+    "balance": "Salio",
+    "balanceDate": "Tarehe ya salio",
+    "balanceHint": "Ni miamala ya baada ya siku hiyo tu inayobadilisha salio. Salio hasi liandikwe na alama ya kutoa.",
+    "invalid": "Weka jina, salio na tarehe sahihi.",
+    "duplicate": "Tayari kuna akaunti yenye jina hili.",
+    "deleteTitle": "Futa akaunti hii?",
+    "deleteKeeps": "Hakuna muamala unaofutwa: miamala ya akaunti hii inarudi kwenye akaunti kuu."
+  },
+  "forecast": {
+    "title": "Utabiri",
+    "subtitle": "Salio lako hadi mshahara ujao",
+    "estimate": "Makadirio.",
+    "estimateNote": "Yamehesabiwa kwa salio ulilloweka, malipo ya kujirudia uliyothibitisha na matumizi yanayosubiri. Matumizi yasiyotarajiwa au miamala ambayo bado haijaingizwa yanaweza kuyabadilisha.",
+    "noAccountTitle": "Salio halijulikani",
+    "noAccount": "Ili kukadiria salio lako, kwanza weka salio la akaunti kuu.",
+    "goAccounts": "Weka salio langu",
+    "negativeAlert": "Tahadhari: salio lako linaweza kushuka chini ya sifuri tarehe {date} (hadi {amount}).",
+    "currentBalance": "Salio la sasa",
+    "untilSalary": "Mshahara ujao",
+    "untilMonthEnd": "Mwisho wa mwezi",
+    "daysLeft": "Siku {count}",
+    "endBalance": "Salio linalokadiriwa tarehe hiyo",
+    "perDay": "Kinachobaki kwa siku",
+    "perDayHint": "kwa siku {days}",
+    "upcoming": "Miamala ijayo ({count})",
+    "noSalary": "Hakuna mshahara uliothibitishwa: utabiri unaishia mwisho wa mwezi. Thibitisha mshahara wako hapa chini ili ufike mshahara ujao.",
+    "noUpcoming": "Hakuna malipo yanayotarajiwa hadi wakati huo.",
+    "late": "Yalitarajiwa, bado hayajaonekana kwenye miamala",
+    "pending": "Matumizi yanayosubiri",
+    "tontine": "Mchezo",
+    "recurring": "Malipo ya kujirudia",
+    "proposed": "Malipo ya kujirudia yaliyogunduliwa ({count})",
+    "howDetected": "Maelezo yaleyale, kiasi kinachokaribiana na muda wa kawaida, angalau mara 3. Thibitisha yatakayorudi: hayo pekee ndiyo yanaingia kwenye utabiri.",
+    "noneProposed": "Hakuna jipya la kukagua.",
+    "confirm": "Thibitisha",
+    "dismiss": "Puuza",
+    "seen": "yameonekana mara {count}, mwisho {date}",
+    "confirmedTitle": "Malipo ya kujirudia yaliyothibitishwa ({count})",
+    "noneConfirmed": "Hakuna kwa sasa.",
+    "unconfirm": "Ondoa",
+    "weekly": "kila wiki",
+    "monthly": "kila mwezi"
+  },
+  "categoryBudgets": {
+    "title": "Bajeti kwa kundi (mwezi huu)",
+    "hint": "Kiasi cha mwezi si lazima. Rangi ya chungwa kuanzia 80 %, nyekundu kuanzia 100 %. Acha tupu usifuatilie kundi.",
+    "spent": "{amount} zimetumika",
+    "budgetFor": "Bajeti ya mwezi ya {category}",
+    "none": "Hakuna",
+    "invalid": "Kiasi si sahihi."
   }
 }

@@ -70,7 +70,12 @@
     "bulkCategoryTo": "Umurwi mushasha: {category}",
     "bulkDeletedToast": "Ibikorwa {count} vyafuswe",
     "bulkUpdatedToast": "Ibikorwa {count} vyimuriwe muri {category}",
-    "bulkFailed": "Ihinduka ntiryashoboye kubikwa, ryasubijwe inyuma."
+    "bulkFailed": "Ihinduka ntiryashoboye kubikwa, ryasubijwe inyuma.",
+    "account": "Konti",
+    "moveToAccount": "Imurira kuri konti",
+    "bulkMovedToast": "Ibikorwa {count} vyimuriwe kuri {account}",
+    "bulkAccountTitle": "Kwimura ibikorwa {count}?",
+    "bulkAccountTo": "Kuri konti: {account}"
   },
   "sidebar": {
     "overview": "INCAMAKE",
@@ -92,7 +97,9 @@
     "myFinance": "Amahera Yanje",
     "import": "Import",
     "rules": "Amategeko",
-    "transfers": "Ukwimura amahera imbere"
+    "transfers": "Ukwimura amahera imbere",
+    "accounts": "Konti",
+    "forecast": "Iteganyagihe"
   },
   "nav": {
     "dashboard": "Ikibaho c'Icungamutungo",
@@ -104,7 +111,9 @@
     "settings": "Amagenamiterere",
     "import": "Import",
     "rules": "Amategeko",
-    "transfers": "Ukwimura amahera imbere"
+    "transfers": "Ukwimura amahera imbere",
+    "accounts": "Konti",
+    "forecast": "Iteganyagihe"
   },
   "dashboard": {
     "title": "Ikibaho c'Icungamutungo",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "bisa n'umurongo w'asigaye canke w'igiteranyo wa banki, si igikorwa.",
     "hintHeaderLabel": "insiguro yawo ni izina ry'inkingi gusa (nk'\"Itarehe\"), ikimenyetso c'umurongo wasomwe nabi.",
     "errorTooLarge": "Iyi dosiye ni nini cane (ntarengwa {max} MB).",
-    "errorTooManyRows": "Ibikorwa ni vyinshi cane ku kwinjiza rimwe (ntarengwa {max}). Gabura idosiye canke ukure ku mirongo imwe."
+    "errorTooManyRows": "Ibikorwa ni vyinshi cane ku kwinjiza rimwe (ntarengwa {max}). Gabura idosiye canke ukure ku mirongo imwe.",
+    "intoAccount": "Injiza kuri konti"
   },
   "charts": {
     "income": "Amafaranga Yinjira",
@@ -501,5 +511,72 @@
     "confirmedNote": "Ibikorwa vyompi biguma mu rutonde mugabo ntiviharurwa mu giteranyo na kimwe. Nta na kimwe gifutwa.",
     "noneConfirmed": "Nta kwimura kuremezwa.",
     "unconfirm": "Subira uharure"
+  },
+  "accounts": {
+    "title": "Konti",
+    "subtitle": "Konti zawe za banki n'amafaranga ziriko",
+    "add": "Ongerako konti",
+    "setMain": "Andika amafaranga ari kuri konti nyamukuru",
+    "mainDefaultName": "Konti nyamukuru",
+    "totalBalance": "Amafaranga yose: {amount}",
+    "howComputed": "Amafaranga ari ubu = ayo wanditse (ku mpera y'uwo musi) + ibikorwa vya konti vyakurikiye. Ibikorwa bitagira konti ni ivya konti nyamukuru. Amafaranga ataratangwa ntarakurwamwo.",
+    "empty": "Nta konti irabaho. Andika amafaranga ari kuri konti nyamukuru kugira uronke iteganyagihe.",
+    "main": "Nyamukuru",
+    "enteredBalance": "{amount} vyanditswe ku wa {date}",
+    "operations": "Ibikorwa {count}",
+    "edit": "Hindura konti",
+    "delete": "Futa konti",
+    "dialogDesc": "Andika amafaranga banki yawe yerekana, n'itariki wayaboneyeko.",
+    "name": "Izina",
+    "balance": "Amafaranga ariko",
+    "balanceDate": "Itariki",
+    "balanceHint": "Ibikorwa vyo inyuma y'uwo musi gusa ni vyo bihindura amafaranga. Amafaranga ari munsi ya zero yandikwa n'akamenyetso ka minus.",
+    "invalid": "Andika izina, amafaranga n'itariki bibereye.",
+    "duplicate": "Hari konti isanzwe ifise iryo zina.",
+    "deleteTitle": "Gufuta iyi konti?",
+    "deleteKeeps": "Nta gikorwa gifutwa: ibikorwa vy'iyi konti bisubira kuri konti nyamukuru."
+  },
+  "forecast": {
+    "title": "Iteganyagihe",
+    "subtitle": "Amafaranga yawe gushika ku mushahara uzokurikira",
+    "estimate": "Ikigereranyo.",
+    "estimateNote": "Giharurwa hakoreshejwe amafaranga wanditse, ivyishyurwa bisubiramwo wemeje n'amafaranga ataratangwa. Amafaranga atari yiteguwe canke ibikorwa bitarinjizwa bishobora kugihindura.",
+    "noAccountTitle": "Amafaranga ntazwi",
+    "noAccount": "Kugira tugereranye amafaranga yawe, banza wandike ayari kuri konti nyamukuru.",
+    "goAccounts": "Andika amafaranga yanje",
+    "negativeAlert": "Mwitonde: amafaranga yawe ashobora kuja munsi ya zero ku wa {date} (gushika {amount}).",
+    "currentBalance": "Amafaranga ari ubu",
+    "untilSalary": "Umushahara uzokurikira",
+    "untilMonthEnd": "Impera y'ukwezi",
+    "daysLeft": "Imisi {count}",
+    "endBalance": "Amafaranga yitezwe kuri iyo tariki",
+    "perDay": "Ayasigaye ku musi",
+    "perDayHint": "mu misi {days}",
+    "upcoming": "Ibikorwa bizoza ({count})",
+    "noSalary": "Nta mushahara wemejwe: iteganyagihe rihagarara ku mpera y'ukwezi. Emeza umushahara wawe hepfo kugira rishike ku mushahara uzokurikira.",
+    "noUpcoming": "Nta cyishyurwa citezwe gushika ico gihe.",
+    "late": "Cari citezwe, ariko ntikiraboneka mu bikorwa",
+    "pending": "Amafaranga ataratangwa",
+    "tontine": "Ikibina",
+    "recurring": "Icyishyurwa gisubiramwo",
+    "proposed": "Ivyishyurwa bisubiramwo vyabonetse ({count})",
+    "howDetected": "Insiguro imwe, amafaranga ajana n'igihe gisanzwe, nibura incuro 3. Emeza ivyo bizosubira: ivyo gusa ni vyo vyinjira mu iteganyagihe.",
+    "noneProposed": "Nta gishasha co gusuzuma.",
+    "confirm": "Emeza",
+    "dismiss": "Birengagize",
+    "seen": "vyabonetse incuro {count}, ubwa nyuma ku wa {date}",
+    "confirmedTitle": "Ivyishyurwa bisubiramwo vyemejwe ({count})",
+    "noneConfirmed": "Nta na kimwe ubu.",
+    "unconfirm": "Kuraho",
+    "weekly": "buri ndwi",
+    "monthly": "buri kwezi"
+  },
+  "categoryBudgets": {
+    "title": "Ingengo y'umurwi (uku kwezi)",
+    "hint": "Amafaranga y'ukwezi atari ngombwa. Ibara ry'icunga kuva kuri 80 %, umutuku kuva kuri 100 %. Siga ubusa kugira ntukurikirane uwo murwi.",
+    "spent": "{amount} vyakoreshejwe",
+    "budgetFor": "Ingengo y'ukwezi ya {category}",
+    "none": "Nta na kimwe",
+    "invalid": "Amafaranga ntabereye."
   }
 }

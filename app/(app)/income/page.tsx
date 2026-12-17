@@ -21,6 +21,7 @@ import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { learnFromCorrections } from "@/app/actions/rules";
 import { bulkDelete } from "@/app/actions/bulk";
 import { BulkActions } from "@/components/shared/bulk-actions";
+import { AccountSelect } from "@/components/shared/account-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +96,7 @@ export default function IncomePage() {
   const openEdit = useCallback((row: Income) => {
     setEditing(row);
     setError(false);
-    setForm({ date: row.date, source: row.source, category: row.category, amount: row.amount, notes: row.notes ?? "" });
+    setForm({ date: row.date, source: row.source, category: row.category, amount: row.amount, notes: row.notes ?? "" , accountId: row.accountId ?? "" });
     setDialogOpen(true);
   }, [setEditing, setError, setForm, setDialogOpen]);
 
@@ -118,11 +119,13 @@ export default function IncomePage() {
       category: form.category || fallbackCategory,
       amount: form.amount,
       notes: form.notes || null,
+      // Only sent when the user can choose (undefined = unchanged).
+      accountId: useFinanceStore.getState().bankAccounts.length > 1 ? form.accountId || null : undefined,
     };
     try {
       if (editing) {
         const updated = await updateIncomeAction(editing.id, payload);
-        updateIncomeCache(editing.id, updated);
+        updateIncomeCache(editing.id, { ...updated, accountId: updated.accountId });
         // Learn from the correction: next time this label gets this category.
         if (updated.category !== editing.category) learnCategory(updated.source, updated.category);
       } else {
@@ -360,6 +363,7 @@ export default function IncomePage() {
             <Input placeholder={t("notesPlaceholder")} value={form.notes ?? ""}
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
           </div>
+          <AccountSelect value={form.accountId ?? ""} onChange={(v) => setForm((f) => ({ ...f, accountId: v }))} />
           {error && <p className="text-sm text-destructive">{tc("errorGeneric")}</p>}
         </div>
       </AddEditDialog>

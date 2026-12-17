@@ -87,27 +87,3 @@ export async function bulkSetAccount(
       : await prisma.expense.updateMany({ where, data: { accountId: target } });
   return { count };
 }
-
-/** Put transactions back on the accounts they had (undo of bulkSetAccount). */
-export async function restoreAccounts(
-  type: "income" | "expense",
-  previous: Record<string, string | null>,
-): Promise<{ count: number }> {
-  const userId = await requireUserId();
-  const t = kind.parse(type);
-  const entries = Object.entries(z.record(z.string().min(1), z.string().max(100).nullable()).parse(previous));
-  // Group by target account so each group is one update.
-  const groups = new Map<string | null, string[]>();
-  for (const [txId, acc] of entries) {
-    const target = (await resolveAccountId(userId, acc)) ?? null;
-    groups.set(target, [...(groups.get(target) ?? []), txId]);
-  }
-  let count = 0;
-  for (const [target, txIds] of groups) {
-    const where = { id: { in: txIds }, userId };
-    count += (t === "income"
-      ? await prisma.income.updateMany({ where, data: { accountId: target } })
-      : await prisma.expense.updateMany({ where, data: { accountId: target } })).count;
-  }
-  return { count };
-}

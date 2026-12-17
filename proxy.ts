@@ -35,6 +35,8 @@ export const config = {
     "/categories/:path*",
     "/rules/:path*",
     "/transfers/:path*",
+    "/accounts/:path*",
+    "/forecast/:path*",
     "/settings/:path*",
   ],
 };

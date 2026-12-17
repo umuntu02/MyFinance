@@ -9,7 +9,7 @@ import { seedDefaultsForUser } from "@/lib/user-seed";
 import { createExpense, updateExpense } from "@/app/actions/expenses";
 import { createIncome } from "@/app/actions/incomes";
 import { importTransactions } from "@/app/actions/import";
-import { bulkSetAccount, createAccount, deleteAccount, restoreAccounts, updateAccount } from "@/app/actions/accounts";
+import { bulkSetAccount, createAccount, deleteAccount, updateAccount } from "@/app/actions/accounts";
 import { decideRecurring, removeRecurring, updateRecurringAmount } from "@/app/actions/recurring";
 import { setCategoryBudget } from "@/app/actions/categories";
 import { createTestUser, removeUsers, type TestUser } from "./helpers/fixtures";
@@ -86,7 +86,6 @@ describe("phase 3 isolation between users", () => {
     await deleteAccount(ids.livret);
     await deleteAccount(ids.main);
     expect(await bulkSetAccount("expense", [ids.expense], null)).toEqual({ count: 0 });
-    expect(await restoreAccounts("expense", { [ids.expense]: null })).toEqual({ count: 0 });
     await expect(updateRecurringAmount(ids.recurring, 1)).rejects.toThrow("NOT_FOUND");
     await removeRecurring(ids.recurring);
     await expect(setCategoryBudget(ids.category, 1)).rejects.toThrow("NOT_FOUND");
@@ -102,10 +101,11 @@ describe("phase 3 isolation between users", () => {
     await expect(importTransactions([{ date: "2026-12-07", amount: 1, type: "expense", description: "X", category: "Other" }], ids.livret)).rejects.toThrow("UNKNOWN_ACCOUNT");
   });
 
-  it("works for the owner: move, undo, delete an account, series decisions", async () => {
+  it("works for the owner: move, back to main, delete an account, series decisions", async () => {
     signInAs(alice);
     expect(await bulkSetAccount("income", [ids.income], ids.livret)).toEqual({ count: 1 });
-    expect(await restoreAccounts("income", { [ids.income]: null })).toEqual({ count: 1 });
+    expect(await bulkSetAccount("income", [ids.income], ids.main)).toEqual({ count: 1 });
+    expect((await getUserData()).incomes.find((i) => i.id === ids.income)?.accountId).toBeUndefined();
     await expect(deleteAccount(ids.main)).rejects.toThrow("CANNOT_DELETE_MAIN");
     await deleteAccount(ids.livret);
     const s = await getUserData();

@@ -70,7 +70,12 @@
     "bulkCategoryTo": "新类别：{category}",
     "bulkDeletedToast": "已删除 {count} 条交易",
     "bulkUpdatedToast": "已将 {count} 条交易移至 {category}",
-    "bulkFailed": "无法保存更改，已撤销。"
+    "bulkFailed": "无法保存更改，已撤销。",
+    "account": "账户",
+    "moveToAccount": "移至账户",
+    "bulkMovedToast": "已将 {count} 笔交易移至 {account}",
+    "bulkAccountTitle": "移动 {count} 笔交易？",
+    "bulkAccountTo": "移至账户：{account}"
   },
   "sidebar": {
     "overview": "概览",
@@ -92,7 +97,9 @@
     "myFinance": "我的财务",
     "import": "Import",
     "rules": "规则",
-    "transfers": "内部转账"
+    "transfers": "内部转账",
+    "accounts": "账户",
+    "forecast": "预测"
   },
   "nav": {
     "dashboard": "仪表板",
@@ -104,7 +111,9 @@
     "settings": "设置",
     "import": "Import",
     "rules": "规则",
-    "transfers": "内部转账"
+    "transfers": "内部转账",
+    "accounts": "账户",
+    "forecast": "预测"
   },
   "dashboard": {
     "title": "仪表板",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "看起来是银行打印的余额或合计行，而不是交易。",
     "hintHeaderLabel": "描述只是一个列名（如“日期”），通常说明此行读取有误。",
     "errorTooLarge": "文件过大（最大 {max} MB）。",
-    "errorTooManyRows": "单次导入的交易过多（最多 {max} 条）。请拆分文件或取消勾选部分行。"
+    "errorTooManyRows": "单次导入的交易过多（最多 {max} 条）。请拆分文件或取消勾选部分行。",
+    "intoAccount": "导入到账户"
   },
   "charts": {
     "income": "收入",
@@ -501,5 +511,72 @@
     "confirmedNote": "两笔交易仍在列表中，但不计入任何合计。不会删除任何内容。",
     "noneConfirmed": "还没有已确认的转账。",
     "unconfirm": "重新计入"
+  },
+  "accounts": {
+    "title": "账户",
+    "subtitle": "您的银行账户及余额",
+    "add": "添加账户",
+    "setMain": "输入主账户余额",
+    "mainDefaultName": "主账户",
+    "totalBalance": "总余额：{amount}",
+    "howComputed": "当前余额 = 您输入的余额（当日结束时）+ 该日期之后的账户交易。未指定账户的交易属于主账户。待付支出尚未扣除。",
+    "empty": "还没有账户。请输入主账户余额以获得预测。",
+    "main": "主账户",
+    "enteredBalance": "{date} 输入 {amount}",
+    "operations": "{count} 笔交易",
+    "edit": "编辑账户",
+    "delete": "删除账户",
+    "dialogDesc": "抄录银行显示的余额以及您查看的日期。",
+    "name": "名称",
+    "balance": "余额",
+    "balanceDate": "余额日期",
+    "balanceHint": "只有该日期之后的交易会改变余额。负余额请加减号。",
+    "invalid": "请输入有效的名称、余额和日期。",
+    "duplicate": "已有同名账户。",
+    "deleteTitle": "删除此账户？",
+    "deleteKeeps": "不会删除任何交易：此账户的交易将回到主账户。"
+  },
+  "forecast": {
+    "title": "预测",
+    "subtitle": "到下次发薪前的余额",
+    "estimate": "估算。",
+    "estimateNote": "根据您输入的余额、已确认的定期付款和待付支出计算。意外支出或尚未导入的交易可能使其不准确。",
+    "noAccountTitle": "余额未知",
+    "noAccount": "要估算余额，请先输入主账户余额。",
+    "goAccounts": "输入我的余额",
+    "negativeAlert": "注意：您的余额可能在 {date} 低于零（最低 {amount}）。",
+    "currentBalance": "当前余额",
+    "untilSalary": "下次发薪",
+    "untilMonthEnd": "月底",
+    "daysLeft": "{count} 天",
+    "endBalance": "该日估算余额",
+    "perDay": "每日可用",
+    "perDayHint": "共 {days} 天",
+    "upcoming": "即将发生的收支（{count}）",
+    "noSalary": "没有已确认的工资：预测截止到月底。在下方确认工资即可预测到下次发薪。",
+    "noUpcoming": "在此之前没有预计付款。",
+    "late": "预计应有，但尚未出现在交易中",
+    "pending": "待付支出",
+    "tontine": "互助会",
+    "recurring": "定期付款",
+    "proposed": "检测到的定期付款（{count}）",
+    "howDetected": "相同描述、相近金额和固定间隔，至少出现 3 次。请确认会继续发生的项目：只有这些会计入预测。",
+    "noneProposed": "没有需要确认的新项目。",
+    "confirm": "确认",
+    "dismiss": "忽略",
+    "seen": "出现 {count} 次，最近一次 {date}",
+    "confirmedTitle": "已确认的定期付款（{count}）",
+    "noneConfirmed": "暂无。",
+    "unconfirm": "移除",
+    "weekly": "每周",
+    "monthly": "每月"
+  },
+  "categoryBudgets": {
+    "title": "分类预算（本月）",
+    "hint": "可选的每月金额。达到 80% 显示橙色，达到 100% 显示红色。留空则不跟踪该分类。",
+    "spent": "已花费 {amount}",
+    "budgetFor": "{category} 的每月预算",
+    "none": "无",
+    "invalid": "金额无效。"
   }
 }

@@ -70,7 +70,12 @@
     "bulkCategoryTo": "New category: {category}",
     "bulkDeletedToast": "{count, plural, one {# operation deleted} other {# operations deleted}}",
     "bulkUpdatedToast": "{count, plural, one {# operation moved} other {# operations moved}} to {category}",
-    "bulkFailed": "The change could not be saved and was undone."
+    "bulkFailed": "The change could not be saved and was undone.",
+    "account": "Account",
+    "moveToAccount": "Move to account",
+    "bulkMovedToast": "{count, plural, one {# operation moved} other {# operations moved}} to {account}",
+    "bulkAccountTitle": "Move {count, plural, one {# operation} other {# operations}}?",
+    "bulkAccountTo": "To account: {account}"
   },
   "sidebar": {
     "overview": "OVERVIEW",
@@ -92,7 +97,9 @@
     "myFinance": "MyFinance",
     "import": "Import",
     "rules": "Rules",
-    "transfers": "Transfers"
+    "transfers": "Transfers",
+    "accounts": "Accounts",
+    "forecast": "Forecast"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -104,7 +111,9 @@
     "settings": "Settings",
     "import": "Import",
     "rules": "Rules",
-    "transfers": "Transfers"
+    "transfers": "Transfers",
+    "accounts": "Accounts",
+    "forecast": "Forecast"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "looks like a balance or total line printed by the bank, not an operation.",
     "hintHeaderLabel": "its label is only a column name (e.g. \"Date\"), which usually means a misread line.",
     "errorTooLarge": "This file is too large ({max} MB maximum).",
-    "errorTooManyRows": "Too many operations in one import ({max} maximum). Split the file or uncheck some lines."
+    "errorTooManyRows": "Too many operations in one import ({max} maximum). Split the file or uncheck some lines.",
+    "intoAccount": "Import into account"
   },
   "charts": {
     "income": "Income",
@@ -501,5 +511,72 @@
     "confirmedNote": "Both operations stay in your lists but are left out of all totals. Nothing is deleted.",
     "noneConfirmed": "No confirmed transfer yet.",
     "unconfirm": "Count again"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "subtitle": "Your bank accounts and their balance",
+    "add": "Add an account",
+    "setMain": "Enter your main account balance",
+    "mainDefaultName": "Main account",
+    "totalBalance": "Total balance: {amount}",
+    "howComputed": "Current balance = the balance you entered (end of that day) + the account's operations dated after it. Operations without an account belong to the main account. Pending expenses are not deducted yet.",
+    "empty": "No account yet. Enter your main account balance to get the forecast.",
+    "main": "Main",
+    "enteredBalance": "{amount} entered on {date}",
+    "operations": "{count, plural, =0 {no operations} one {# operation} other {# operations}}",
+    "edit": "Edit account",
+    "delete": "Delete account",
+    "dialogDesc": "Copy the balance shown by your bank, and the date you read it.",
+    "name": "Name",
+    "balance": "Balance",
+    "balanceDate": "Balance date",
+    "balanceHint": "Only operations dated after that day change the balance. Enter a negative balance with a minus sign.",
+    "invalid": "Enter a valid name, balance and date.",
+    "duplicate": "An account already has this name.",
+    "deleteTitle": "Delete this account?",
+    "deleteKeeps": "No operation is deleted: this account's operations go back to the main account."
+  },
+  "forecast": {
+    "title": "Forecast",
+    "subtitle": "Your balance until the next salary",
+    "estimate": "Estimate.",
+    "estimateNote": "Based on the balances you entered, the recurring payments you confirmed and pending expenses. Unexpected spending or operations not imported yet can make it wrong.",
+    "noAccountTitle": "Balance unknown",
+    "noAccount": "To estimate your balance, first enter your main account balance.",
+    "goAccounts": "Enter my balance",
+    "negativeAlert": "Warning: your balance may go below zero on {date} (down to {amount}).",
+    "currentBalance": "Current balance",
+    "untilSalary": "Next salary",
+    "untilMonthEnd": "End of month",
+    "daysLeft": "{count, plural, one {# day} other {# days}}",
+    "endBalance": "Estimated balance on that date",
+    "perDay": "Left per day",
+    "perDayHint": "over {days} d",
+    "upcoming": "Upcoming movements ({count})",
+    "noSalary": "No confirmed salary: the forecast stops at the end of the month. Confirm your salary below to run to the next one.",
+    "noUpcoming": "No payment expected until then.",
+    "late": "Expected, not seen in your operations yet",
+    "pending": "Pending expense",
+    "tontine": "Tontine",
+    "recurring": "Recurring payment",
+    "proposed": "Recurring payments detected ({count})",
+    "howDetected": "Same label, close amount and regular interval, at least 3 times. Confirm the ones that will come back: only those go into the forecast.",
+    "noneProposed": "Nothing new to review.",
+    "confirm": "Confirm",
+    "dismiss": "Ignore",
+    "seen": "seen {count} times, last on {date}",
+    "confirmedTitle": "Confirmed recurring payments ({count})",
+    "noneConfirmed": "None yet.",
+    "unconfirm": "Remove",
+    "weekly": "weekly",
+    "monthly": "monthly"
+  },
+  "categoryBudgets": {
+    "title": "Budget per category (this month)",
+    "hint": "Optional monthly amount. Orange from 80 %, red from 100 %. Leave empty not to track the category.",
+    "spent": "{amount} spent",
+    "budgetFor": "Monthly budget for {category}",
+    "none": "None",
+    "invalid": "Invalid amount."
   }
 }

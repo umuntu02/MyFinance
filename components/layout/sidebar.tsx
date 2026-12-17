@@ -25,6 +25,8 @@ import {
   Upload,
   ArrowRightLeft,
   Wand2,
+  Landmark,
+  CalendarClock,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -48,6 +50,8 @@ export function AppSidebar() {
       label: t("overview"),
       items: [
         { title: tn("dashboard"), href: "/dashboard", icon: LayoutDashboard },
+        { title: tn("forecast"), href: "/forecast", icon: CalendarClock },
+        { title: tn("accounts"), href: "/accounts", icon: Landmark },
       ],
     },
     {

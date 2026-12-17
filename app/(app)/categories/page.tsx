@@ -20,6 +20,7 @@ import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getIcon } from "@/lib/icon-map";
+import { CategoryBudgets } from "@/components/categories/category-budgets";
 import type { Category, CategoryKind } from "@/types";
 
 // Icons offered when creating a category (all present in lib/icon-map).
@@ -184,6 +185,8 @@ export default function CategoriesPage() {
           )}
         </SectionCard>
       </div>
+
+      <CategoryBudgets />
 
       {/* Add Category Dialog */}
       <ConfirmDialog

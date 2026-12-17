@@ -22,6 +22,7 @@ import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { learnFromCorrections } from "@/app/actions/rules";
 import { bulkDelete } from "@/app/actions/bulk";
 import { BulkActions } from "@/components/shared/bulk-actions";
+import { AccountSelect } from "@/components/shared/account-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -108,7 +109,7 @@ export default function ExpensesPage() {
   const openEdit = useCallback((row: Expense) => {
     setEditing(row);
     setError(false);
-    setForm({ date: row.date, description: row.description, category: row.category, amount: row.amount, status: row.status });
+    setForm({ date: row.date, description: row.description, category: row.category, amount: row.amount, status: row.status , accountId: row.accountId ?? "" });
     setDialogOpen(true);
   }, [setEditing, setError, setForm, setDialogOpen]);
 
@@ -131,11 +132,13 @@ export default function ExpensesPage() {
       category: form.category || fallbackCategory,
       amount: form.amount,
       status: form.status,
+      // Only sent when the user can choose (undefined = unchanged).
+      accountId: useFinanceStore.getState().bankAccounts.length > 1 ? form.accountId || null : undefined,
     };
     try {
       if (editing) {
         const updated = await updateExpenseAction(editing.id, payload);
-        updateExpenseCache(editing.id, updated);
+        updateExpenseCache(editing.id, { ...updated, accountId: updated.accountId });
         // Learn from the correction: next time this label gets this category.
         if (updated.category !== editing.category) learnCategory(updated.description, updated.category);
       } else {
@@ -388,6 +391,7 @@ export default function ExpensesPage() {
               </select>
             </div>
           </div>
+          <AccountSelect value={form.accountId ?? ""} onChange={(v) => setForm((f) => ({ ...f, accountId: v }))} />
           {error && <p className="text-sm text-destructive">{tc("errorGeneric")}</p>}
         </div>
       </AddEditDialog>

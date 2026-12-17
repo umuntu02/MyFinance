@@ -70,7 +70,12 @@
     "bulkCategoryTo": "新しいカテゴリ：{category}",
     "bulkDeletedToast": "{count} 件の取引を削除しました",
     "bulkUpdatedToast": "{count} 件の取引を {category} に移動しました",
-    "bulkFailed": "変更を保存できなかったため、元に戻しました。"
+    "bulkFailed": "変更を保存できなかったため、元に戻しました。",
+    "account": "口座",
+    "moveToAccount": "口座へ移動",
+    "bulkMovedToast": "{count} 件の取引を {account} に移動しました",
+    "bulkAccountTitle": "{count} 件の取引を移動しますか？",
+    "bulkAccountTo": "移動先の口座：{account}"
   },
   "sidebar": {
     "overview": "概要",
@@ -92,7 +97,9 @@
     "myFinance": "マイファイナンス",
     "import": "Import",
     "rules": "ルール",
-    "transfers": "口座間振替"
+    "transfers": "口座間振替",
+    "accounts": "口座",
+    "forecast": "予測"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -104,7 +111,9 @@
     "settings": "設定",
     "import": "Import",
     "rules": "ルール",
-    "transfers": "口座間振替"
+    "transfers": "口座間振替",
+    "accounts": "口座",
+    "forecast": "予測"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "取引ではなく、銀行が出力した残高または合計の行のようです。",
     "hintHeaderLabel": "摘要が列名（例：「日付」）だけで、読み取りミスの可能性があります。",
     "errorTooLarge": "ファイルが大きすぎます（最大 {max} MB）。",
-    "errorTooManyRows": "1 回のインポートには多すぎます（最大 {max} 件）。ファイルを分割するか、一部の行のチェックを外してください。"
+    "errorTooManyRows": "1 回のインポートには多すぎます（最大 {max} 件）。ファイルを分割するか、一部の行のチェックを外してください。",
+    "intoAccount": "インポート先の口座"
   },
   "charts": {
     "income": "収入",
@@ -501,5 +511,72 @@
     "confirmedNote": "両方の取引は一覧に残りますが、すべての合計から除外されます。何も削除されません。",
     "noneConfirmed": "確認済みの振替はまだありません。",
     "unconfirm": "再び集計する"
+  },
+  "accounts": {
+    "title": "口座",
+    "subtitle": "銀行口座と残高",
+    "add": "口座を追加",
+    "setMain": "メイン口座の残高を入力",
+    "mainDefaultName": "メイン口座",
+    "totalBalance": "合計残高：{amount}",
+    "howComputed": "現在の残高 = 入力した残高（その日の終わり時点）+ それ以降の口座の取引。口座のない取引はメイン口座に属します。保留中の支出はまだ差し引かれません。",
+    "empty": "口座がありません。予測を見るにはメイン口座の残高を入力してください。",
+    "main": "メイン",
+    "enteredBalance": "{date} に {amount} を入力",
+    "operations": "{count} 件の取引",
+    "edit": "口座を編集",
+    "delete": "口座を削除",
+    "dialogDesc": "銀行に表示されている残高と、それを確認した日付を入力してください。",
+    "name": "名前",
+    "balance": "残高",
+    "balanceDate": "残高の日付",
+    "balanceHint": "その日以降の取引だけが残高を変えます。マイナス残高はマイナス記号を付けて入力してください。",
+    "invalid": "有効な名前、残高、日付を入力してください。",
+    "duplicate": "同じ名前の口座がすでにあります。",
+    "deleteTitle": "この口座を削除しますか？",
+    "deleteKeeps": "取引は削除されません。この口座の取引はメイン口座に戻ります。"
+  },
+  "forecast": {
+    "title": "予測",
+    "subtitle": "次の給料日までの残高",
+    "estimate": "見積もりです。",
+    "estimateNote": "入力した残高、確認済みの定期支払い、保留中の支出から計算しています。予期しない支出や未インポートの取引で変わることがあります。",
+    "noAccountTitle": "残高が不明です",
+    "noAccount": "残高を見積もるには、まずメイン口座の残高を入力してください。",
+    "goAccounts": "残高を入力",
+    "negativeAlert": "注意：{date} に残高がマイナスになるおそれがあります（最低 {amount}）。",
+    "currentBalance": "現在の残高",
+    "untilSalary": "次の給料日",
+    "untilMonthEnd": "月末",
+    "daysLeft": "{count} 日",
+    "endBalance": "その日の見込み残高",
+    "perDay": "1日あたりの残り",
+    "perDayHint": "{days} 日間",
+    "upcoming": "今後の入出金（{count}）",
+    "noSalary": "確認済みの給与がないため、予測は月末までです。下で給与を確認すると次の給料日まで予測します。",
+    "noUpcoming": "それまでの支払い予定はありません。",
+    "late": "予定日を過ぎていますが、取引にまだ見当たりません",
+    "pending": "保留中の支出",
+    "tontine": "頼母子講",
+    "recurring": "定期支払い",
+    "proposed": "検出された定期支払い（{count}）",
+    "howDetected": "同じ明細、近い金額、一定の間隔で3回以上。今後も続くものを確認してください。確認したものだけが予測に入ります。",
+    "noneProposed": "新しく確認するものはありません。",
+    "confirm": "確認",
+    "dismiss": "無視",
+    "seen": "{count} 回、最終 {date}",
+    "confirmedTitle": "確認済みの定期支払い（{count}）",
+    "noneConfirmed": "まだありません。",
+    "unconfirm": "外す",
+    "weekly": "毎週",
+    "monthly": "毎月"
+  },
+  "categoryBudgets": {
+    "title": "カテゴリ別予算（今月）",
+    "hint": "任意の月額です。80% でオレンジ、100% で赤になります。空欄ならそのカテゴリは追跡しません。",
+    "spent": "{amount} 使用",
+    "budgetFor": "{category} の月予算",
+    "none": "なし",
+    "invalid": "金額が正しくありません。"
   }
 }

@@ -110,6 +110,9 @@ export function ImportWizard() {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [importedCount, setImportedCount] = useState(0);
+  // Phase 3: account receiving the imported lines ("" = main account).
+  const bankAccounts = useFinanceStore((s) => s.bankAccounts);
+  const [importAccount, setImportAccount] = useState("");
 
   const table = useMemo(
     () => (allRows.length ? extractTable(allRows, headerRowIndex) : null),
@@ -225,7 +228,7 @@ export function ImportWizard() {
     setImporting(true);
     setImportError(null);
     try {
-      const fresh = await importTransactions(toImport);
+      const fresh = await importTransactions(toImport, importAccount || null);
       // Learn from the categories the user corrected in the preview. Best
       // effort: the import itself is already saved.
       const corrections = previewRows
@@ -295,6 +298,22 @@ export function ImportWizard() {
           onBack={reset}
           onContinue={goToPreview}
         />
+      )}
+
+      {step === "preview" && bankAccounts.length > 1 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <label htmlFor="import-account" className="font-medium">{t("intoAccount")}</label>
+          <select
+            id="import-account"
+            className="rounded-md border border-input bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
+            value={importAccount}
+            onChange={(e) => setImportAccount(e.target.value)}
+          >
+            {bankAccounts.map((a) => (
+              <option key={a.id} value={a.isMain ? "" : a.id}>{a.name}</option>
+            ))}
+          </select>
+        </div>
       )}
 
       {step === "preview" && (

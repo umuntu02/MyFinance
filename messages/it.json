@@ -70,7 +70,12 @@
     "bulkCategoryTo": "Nuova categoria: {category}",
     "bulkDeletedToast": "{count, plural, one {# operazione eliminata} other {# operazioni eliminate}}",
     "bulkUpdatedToast": "{count, plural, one {# operazione spostata} other {# operazioni spostate}} in {category}",
-    "bulkFailed": "Impossibile salvare la modifica: è stata annullata."
+    "bulkFailed": "Impossibile salvare la modifica: è stata annullata.",
+    "account": "Conto",
+    "moveToAccount": "Sposta nel conto",
+    "bulkMovedToast": "{count, plural, one {# operazione spostata} other {# operazioni spostate}} in {account}",
+    "bulkAccountTitle": "Spostare {count, plural, one {# operazione} other {# operazioni}}?",
+    "bulkAccountTo": "Nel conto: {account}"
   },
   "sidebar": {
     "overview": "PANORAMICA",
@@ -92,7 +97,9 @@
     "myFinance": "Le Mie Finanze",
     "import": "Import",
     "rules": "Regole",
-    "transfers": "Trasferimenti interni"
+    "transfers": "Trasferimenti interni",
+    "accounts": "Conti",
+    "forecast": "Previsione"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -104,7 +111,9 @@
     "settings": "Impostazioni",
     "import": "Import",
     "rules": "Regole",
-    "transfers": "Trasferimenti interni"
+    "transfers": "Trasferimenti interni",
+    "accounts": "Conti",
+    "forecast": "Previsione"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -440,7 +449,8 @@
     "hintSummaryRow": "sembra una riga di saldo o totale stampata dalla banca, non un'operazione.",
     "hintHeaderLabel": "la descrizione è solo un nome di colonna (es. «Data»), segno di una riga letta male.",
     "errorTooLarge": "Questo file è troppo grande (massimo {max} MB).",
-    "errorTooManyRows": "Troppe operazioni in un'unica importazione (massimo {max}). Dividi il file o deseleziona alcune righe."
+    "errorTooManyRows": "Troppe operazioni in un'unica importazione (massimo {max}). Dividi il file o deseleziona alcune righe.",
+    "intoAccount": "Importa nel conto"
   },
   "charts": {
     "income": "Entrate",
@@ -501,5 +511,72 @@
     "confirmedNote": "Entrambe le operazioni restano negli elenchi ma sono escluse da tutti i totali. Nulla viene eliminato.",
     "noneConfirmed": "Ancora nessun trasferimento confermato.",
     "unconfirm": "Conta di nuovo"
+  },
+  "accounts": {
+    "title": "Conti",
+    "subtitle": "I tuoi conti bancari e il loro saldo",
+    "add": "Aggiungi un conto",
+    "setMain": "Inserisci il saldo del conto principale",
+    "mainDefaultName": "Conto principale",
+    "totalBalance": "Saldo totale: {amount}",
+    "howComputed": "Saldo attuale = il saldo inserito (a fine giornata) + le operazioni del conto successive. Le operazioni senza conto appartengono al conto principale. Le spese in sospeso non sono ancora detratte.",
+    "empty": "Nessun conto. Inserisci il saldo del conto principale per ottenere la previsione.",
+    "main": "Principale",
+    "enteredBalance": "{amount} inserito il {date}",
+    "operations": "{count, plural, =0 {nessuna operazione} one {# operazione} other {# operazioni}}",
+    "edit": "Modifica il conto",
+    "delete": "Elimina il conto",
+    "dialogDesc": "Copia il saldo mostrato dalla tua banca e la data in cui l'hai letto.",
+    "name": "Nome",
+    "balance": "Saldo",
+    "balanceDate": "Data del saldo",
+    "balanceHint": "Solo le operazioni successive a quel giorno modificano il saldo. Un saldo negativo si scrive con il segno meno.",
+    "invalid": "Indica un nome, un saldo e una data validi.",
+    "duplicate": "Esiste già un conto con questo nome.",
+    "deleteTitle": "Eliminare questo conto?",
+    "deleteKeeps": "Nessuna operazione viene eliminata: quelle di questo conto tornano al conto principale."
+  },
+  "forecast": {
+    "title": "Previsione",
+    "subtitle": "Il tuo saldo fino al prossimo stipendio",
+    "estimate": "Stima.",
+    "estimateNote": "Calcolata dai saldi inseriti, dai pagamenti ricorrenti confermati e dalle spese in sospeso. Spese impreviste o operazioni non ancora importate possono falsarla.",
+    "noAccountTitle": "Saldo sconosciuto",
+    "noAccount": "Per stimare il saldo, inserisci prima il saldo del conto principale.",
+    "goAccounts": "Inserisci il mio saldo",
+    "negativeAlert": "Attenzione: il saldo potrebbe scendere sotto zero il {date} (fino a {amount}).",
+    "currentBalance": "Saldo attuale",
+    "untilSalary": "Prossimo stipendio",
+    "untilMonthEnd": "Fine del mese",
+    "daysLeft": "{count, plural, one {# giorno} other {# giorni}}",
+    "endBalance": "Saldo stimato a quella data",
+    "perDay": "Disponibile al giorno",
+    "perDayHint": "su {days} g",
+    "upcoming": "Movimenti previsti ({count})",
+    "noSalary": "Nessuno stipendio confermato: la previsione si ferma a fine mese. Conferma lo stipendio qui sotto per arrivare al prossimo.",
+    "noUpcoming": "Nessun pagamento previsto fino ad allora.",
+    "late": "Atteso, non ancora visto nelle operazioni",
+    "pending": "Spesa in sospeso",
+    "tontine": "Tontina",
+    "recurring": "Pagamento ricorrente",
+    "proposed": "Pagamenti ricorrenti rilevati ({count})",
+    "howDetected": "Stessa descrizione, importo simile e intervallo regolare, almeno 3 volte. Conferma quelli che torneranno: solo questi entrano nella previsione.",
+    "noneProposed": "Niente di nuovo da verificare.",
+    "confirm": "Conferma",
+    "dismiss": "Ignora",
+    "seen": "visto {count} volte, l'ultima il {date}",
+    "confirmedTitle": "Pagamenti ricorrenti confermati ({count})",
+    "noneConfirmed": "Nessuno per ora.",
+    "unconfirm": "Rimuovi",
+    "weekly": "ogni settimana",
+    "monthly": "ogni mese"
+  },
+  "categoryBudgets": {
+    "title": "Budget per categoria (questo mese)",
+    "hint": "Importo mensile facoltativo. Arancione dall'80 %, rosso dal 100 %. Lascia vuoto per non seguire la categoria.",
+    "spent": "{amount} spesi",
+    "budgetFor": "Budget mensile per {category}",
+    "none": "Nessuno",
+    "invalid": "Importo non valido."
   }
 }
