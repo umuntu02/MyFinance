@@ -147,7 +147,7 @@
     "thisMonth": "Mwezi Huu",
     "monthlyBudget": "Bajeti ya Mwezi",
     "budgetUsed": "Bajeti Iliyotumika",
-    "overBudget": "Umezidi bajeti",
+    "overBudget": "Bajeti imezidi",
     "onTrack": "Uko kwenye mpango",
     "searchPlaceholder": "Tafuta kwa maelezo, kategoria…",
     "colDate": "Tarehe",
@@ -160,7 +160,9 @@
     "editDesc": "Sasisha rekodi ya matumizi.",
     "addTitle": "Ongeza Matumizi",
     "addDesc": "Rekodi ingizo jipya la matumizi.",
-    "descriptionPlaceholder": "mf. ununuzi wa vyakula"
+    "descriptionPlaceholder": "mf. ununuzi wa vyakula",
+    "budgetWarning": "Tahadhari: {percent} imetumika",
+    "noBudget": "Hakuna bajeti"
   },
   "savingsGoals": {
     "title": "Malengo ya Akiba",

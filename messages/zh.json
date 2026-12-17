@@ -160,7 +160,9 @@
     "editDesc": "更新支出记录。",
     "addTitle": "添加支出",
     "addDesc": "记录一笔新的支出。",
-    "descriptionPlaceholder": "例如：购买食品杂货"
+    "descriptionPlaceholder": "例如：购买食品杂货",
+    "budgetWarning": "注意：已使用 {percent}",
+    "noBudget": "未设置预算"
   },
   "savingsGoals": {
     "title": "储蓄目标",

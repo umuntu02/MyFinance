@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/expenses";
 import { totalExpenses, thisMonthExpenses, monthlyAvg } from "@/lib/selectors";
 import { useFormat } from "@/hooks/use-format";
+import { budgetUsage, type BudgetStatus } from "@/lib/budget";
 import { useCategoryLabel } from "@/hooks/use-category-label";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -21,6 +22,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import type { Expense, ExpenseCategoryName } from "@/types";
+
+// Budget indicator: colour AND text for each threshold (see lib/budget.ts).
+const BUDGET_ICON: Record<BudgetStatus, string> = {
+  ok: "bg-income/10 text-income",
+  warning: "bg-brand-gold/15 text-brand-gold",
+  over: "bg-expense/10 text-expense",
+  none: "bg-muted text-muted-foreground",
+};
+const BUDGET_BADGE: Record<BudgetStatus, "positive" | "warning" | "negative" | "neutral"> = {
+  ok: "positive",
+  warning: "warning",
+  over: "negative",
+  none: "neutral",
+};
+const BUDGET_TEXT: Record<BudgetStatus, string> = {
+  ok: "onTrack",
+  warning: "budgetWarning",
+  over: "overBudget",
+  none: "noBudget",
+};
 
 function emptyForm(): Omit<Expense, "id"> {
   return { date: "", description: "", category: "", amount: 0, status: "Paid" };
@@ -44,7 +65,7 @@ export default function ExpensesPage() {
   const totalExp   = useMemo(() => totalExpenses(expenses), [expenses]);
   const thisMonth  = useMemo(() => thisMonthExpenses(expenses), [expenses]);
   const avgData    = useMemo(() => monthlyAvg(incomes, expenses), [incomes, expenses]);
-  const budgetUsed = monthlyBudget > 0 ? (thisMonth / monthlyBudget) * 100 : 0;
+  const budget = budgetUsage(thisMonth, monthlyBudget);
 
   const [search, setSearch]         = useState("");
   const [filterDate, setFilterDate] = useState("");
@@ -209,12 +230,12 @@ export default function ExpensesPage() {
         />
         <StatCard
           label={t("budgetUsed")}
-          value={fmt.percent(budgetUsed)}
+          value={fmt.percent(budget.percent)}
           icon={Percent}
-          iconClassName={budgetUsed > 90 ? "bg-expense/10 text-expense" : "bg-income/10 text-income"}
+          iconClassName={BUDGET_ICON[budget.status]}
           badge={{
-            text: budgetUsed > 100 ? t("overBudget") : t("onTrack"),
-            variant: budgetUsed > 100 ? "negative" : "positive",
+            text: t(BUDGET_TEXT[budget.status], { percent: fmt.percent(budget.percent, 0) }),
+            variant: BUDGET_BADGE[budget.status],
           }}
         />
       </div>

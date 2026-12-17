@@ -147,7 +147,7 @@
     "thisMonth": "Ce mois-ci",
     "monthlyBudget": "Budget mensuel",
     "budgetUsed": "Budget utilisé",
-    "overBudget": "Dépassement",
+    "overBudget": "Budget dépassé",
     "onTrack": "Dans les limites",
     "searchPlaceholder": "Rechercher par description, catégorie…",
     "colDate": "Date",
@@ -160,7 +160,9 @@
     "editDesc": "Mettre à jour la dépense.",
     "addTitle": "Ajouter une dépense",
     "addDesc": "Enregistrer une nouvelle dépense.",
-    "descriptionPlaceholder": "ex. Courses alimentaires"
+    "descriptionPlaceholder": "ex. Courses alimentaires",
+    "budgetWarning": "Attention : {percent} utilisés",
+    "noBudget": "Aucun budget défini"
   },
   "savingsGoals": {
     "title": "Objectifs d'épargne",

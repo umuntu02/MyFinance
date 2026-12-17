@@ -160,7 +160,9 @@
     "editDesc": "खर्च रिकॉर्ड अपडेट करें।",
     "addTitle": "खर्च जोड़ें",
     "addDesc": "नया खर्च दर्ज करें।",
-    "descriptionPlaceholder": "उदा. किराने की खरीदारी"
+    "descriptionPlaceholder": "उदा. किराने की खरीदारी",
+    "budgetWarning": "ध्यान दें: {percent} उपयोग हुआ",
+    "noBudget": "कोई बजट तय नहीं"
   },
   "savingsGoals": {
     "title": "बचत लक्ष्य",

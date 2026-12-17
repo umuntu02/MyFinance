@@ -147,7 +147,7 @@
     "thisMonth": "Questo mese",
     "monthlyBudget": "Budget Mensile",
     "budgetUsed": "Budget Utilizzato",
-    "overBudget": "Oltre il budget",
+    "overBudget": "Budget superato",
     "onTrack": "In linea",
     "searchPlaceholder": "Cerca per descrizione, categoria…",
     "colDate": "Data",
@@ -160,7 +160,9 @@
     "editDesc": "Aggiorna il record della spesa.",
     "addTitle": "Aggiungi Spesa",
     "addDesc": "Registra una nuova spesa.",
-    "descriptionPlaceholder": "es. Spesa alimentare"
+    "descriptionPlaceholder": "es. Spesa alimentare",
+    "budgetWarning": "Attenzione: {percent} usato",
+    "noBudget": "Nessun budget impostato"
   },
   "savingsGoals": {
     "title": "Obiettivi di Risparmio",

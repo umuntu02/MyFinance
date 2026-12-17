@@ -160,7 +160,9 @@
     "editDesc": "支出記録を更新します。",
     "addTitle": "支出を追加",
     "addDesc": "新しい支出を記録します。",
-    "descriptionPlaceholder": "例：食料品の買い物"
+    "descriptionPlaceholder": "例：食料品の買い物",
+    "budgetWarning": "注意：{percent} 使用済み",
+    "noBudget": "予算未設定"
   },
   "savingsGoals": {
     "title": "貯蓄目標",

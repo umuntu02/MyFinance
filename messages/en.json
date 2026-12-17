@@ -160,7 +160,9 @@
     "editDesc": "Update the expense record.",
     "addTitle": "Add Expense",
     "addDesc": "Record a new expense entry.",
-    "descriptionPlaceholder": "e.g. Grocery shopping"
+    "descriptionPlaceholder": "e.g. Grocery shopping",
+    "budgetWarning": "Watch out: {percent} used",
+    "noBudget": "No budget set"
   },
   "savingsGoals": {
     "title": "Savings Goals",

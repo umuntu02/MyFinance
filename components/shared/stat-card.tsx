@@ -1,7 +1,7 @@
 import type { ElementType } from "react";
 import { cn } from "@/lib/utils";
 
-export type BadgeVariant = "positive" | "negative" | "neutral";
+export type BadgeVariant = "positive" | "negative" | "warning" | "neutral";
 
 // A stat-card badge: short text, a colour variant, and an optional leading icon
 // (e.g. an up/down arrow for a month-over-month variation).
@@ -23,6 +23,7 @@ type StatCardProps = {
 const BADGE_STYLES: Record<BadgeVariant, string> = {
   positive: "bg-income/10 text-income",
   negative: "bg-expense/10 text-expense",
+  warning:  "bg-brand-gold/15 text-brand-gold",
   neutral:  "bg-muted text-muted-foreground",
 };
 

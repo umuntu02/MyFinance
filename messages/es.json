@@ -147,7 +147,7 @@
     "thisMonth": "Este mes",
     "monthlyBudget": "Presupuesto mensual",
     "budgetUsed": "Presupuesto utilizado",
-    "overBudget": "Fuera de presupuesto",
+    "overBudget": "Presupuesto superado",
     "onTrack": "Dentro de lo previsto",
     "searchPlaceholder": "Buscar por descripción, categoría…",
     "colDate": "Fecha",
@@ -160,7 +160,9 @@
     "editDesc": "Actualizar el registro de gasto.",
     "addTitle": "Agregar gasto",
     "addDesc": "Registrar un nuevo gasto.",
-    "descriptionPlaceholder": "p. ej. Compra de comestibles"
+    "descriptionPlaceholder": "p. ej. Compra de comestibles",
+    "budgetWarning": "Atención: {percent} usado",
+    "noBudget": "Sin presupuesto"
   },
   "savingsGoals": {
     "title": "Objetivos de ahorro",
