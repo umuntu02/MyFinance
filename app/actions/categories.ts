@@ -45,3 +45,15 @@ export async function deleteCategory(id: string): Promise<{ ok: true }> {
   await prisma.category.deleteMany({ where: { id, userId } });
   return { ok: true };
 }
+
+/** Set (or clear, with null) the monthly budget of one of the user's expense categories. */
+export async function setCategoryBudget(id: string, budget: number | null): Promise<Category> {
+  const userId = await requireUserId();
+  const value = z.number().finite().nonnegative().max(1e9).nullable().parse(budget);
+  const { count } = await prisma.category.updateMany({
+    where: { id: z.string().min(1).parse(id), userId, type: "expense" },
+    data: { monthlyBudget: value && value > 0 ? value : null },
+  });
+  if (count === 0) throw new Error("NOT_FOUND");
+  return serializeCategory(await prisma.category.findFirstOrThrow({ where: { id, userId } }));
+}

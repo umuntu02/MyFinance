@@ -42,6 +42,8 @@ model User {
   importProfiles ImportProfile[]
   categoryRules  CategoryRule[]
   transfers      Transfer[]
+  bankAccounts   BankAccount[]
+  recurrings     Recurring[]
 
   @@map("user")
 }
@@ -68,6 +70,11 @@ model Income {
 
   transfer Transfer?
 
+  // Phase 3: bank account. NULL = the user's main account (implicit), so rows
+  // created before phase 3 need no change.
+  accountId String?
+  account   BankAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
   @@index([userId])
 }
 
@@ -85,6 +92,10 @@ model Expense {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   transfer Transfer?
+
+  // Phase 3: see Income.accountId.
+  accountId String?
+  account   BankAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
   @@index([userId])
 }
@@ -112,13 +123,15 @@ model SavingsGoal {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Category {
-  id        String       @id @default(cuid())
-  name      String
-  icon      String
-  type      CategoryType
-  isDefault Boolean      @default(false)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id            String       @id @default(cuid())
+  name          String
+  icon          String
+  type          CategoryType
+  isDefault     Boolean      @default(false)
+  // Phase 3: optional monthly budget (expense categories only).
+  monthlyBudget Decimal?     @db.Decimal(12, 2)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -133,20 +146,20 @@ model Category {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model UserPrefs {
-  id            String   @id @default(cuid())
-  currency      String   @default("USD")
-  language      String   @default("en")
-  theme         String   @default("system")
-  displayName   String   @default("")
-  logoUrl       String?
-  avatarUrl     String?
-  monthlyBudget Decimal  @default(3500) @db.Decimal(12, 2)
+  id                       String   @id @default(cuid())
+  currency                 String   @default("USD")
+  language                 String   @default("en")
+  theme                    String   @default("system")
+  displayName              String   @default("")
+  logoUrl                  String?
+  avatarUrl                String?
+  monthlyBudget            Decimal  @default(3500) @db.Decimal(12, 2)
   // Version of the default category set already added to this account. New
   // defaults (phase 2: Family, Donations…) are added once, then never again,
   // so a category the user deleted does not come back.
-  defaultCategoriesVersion Int @default(1)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  defaultCategoriesVersion Int      @default(1)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -279,4 +292,65 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 3: forecast.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// A bank account. Its balance is entered by the user at a date (end of that
+// day); the current balance adds the account's transactions dated after it.
+// Exactly one account per user is the main one (isMain): transactions without
+// an account belong to it.
+model BankAccount {
+  id          String   @id @default(cuid())
+  name        String
+  isMain      Boolean  @default(false)
+  balance     Decimal  @db.Decimal(12, 2)
+  balanceDate DateTime @db.Date
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  incomes  Income[]
+  expenses Expense[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+enum RecurringStatus {
+  confirmed
+  dismissed
+}
+
+enum RecurringFrequency {
+  weekly
+  monthly
+}
+
+// A recurring payment (rent, subscription) or income (salary), detected from
+// the history and confirmed — or dismissed — by the user. `signature` is the
+// normalised label that identifies its occurrences.
+model Recurring {
+  id        String             @id @default(cuid())
+  type      CategoryType
+  signature String
+  label     String
+  category  String
+  amount    Decimal            @db.Decimal(12, 2)
+  frequency RecurringFrequency
+  // Date of the last occurrence seen when the user decided.
+  lastDate  DateTime           @db.Date
+  status    RecurringStatus
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, signature])
+  @@index([userId])
 }

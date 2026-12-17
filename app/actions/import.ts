@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserData } from "@/lib/data";
 import type { FinanceSnapshot } from "@/store/useFinanceStore";
 import { requireUserId } from "./_session";
+import { resolveAccountId } from "./_accounts";
 import { MAX_IMPORT_ROWS } from "@/lib/import/limits";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -32,8 +33,11 @@ export type ImportRowInput = z.infer<typeof importRow>;
 
 export async function importTransactions(
   rows: ImportRowInput[],
+  account?: string | null,
 ): Promise<FinanceSnapshot> {
   const userId = await requireUserId();
+  // Phase 3: every imported line goes to the chosen account (main by default).
+  const accountId = (await resolveAccountId(userId, account ?? null)) ?? null;
 
   // Refuse (instead of silently truncating) a batch over the limit: the wizard
   // blocks it beforehand, so this only guards direct calls.
@@ -60,6 +64,7 @@ export async function importTransactions(
     .filter((r) => r.type === "income")
     .map((r) => ({
       userId,
+      accountId,
       date: new Date(r.date),
       source: r.description,
       category: r.category,
@@ -71,6 +76,7 @@ export async function importTransactions(
     .filter((r) => r.type === "expense")
     .map((r) => ({
       userId,
+      accountId,
       date: new Date(r.date),
       description: r.description,
       category: r.category,

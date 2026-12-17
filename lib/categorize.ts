@@ -68,6 +68,17 @@ export function keywordFor(label: string): string | null {
   return null;
 }
 
+/**
+ * What identifies the occurrences of one recurring payment: up to three
+ * meaningful words of its label, without numbers (dates, references change
+ * every month). "PRLV SEPA FREE MOBILE 123456" → "free mobile". Null when
+ * nothing usable remains.
+ */
+export function signatureFor(label: string): string | null {
+  const kept = words(label).filter((w) => w.length >= 2 && !NOISE.has(w) && !/\d/.test(w));
+  return kept.length ? kept.slice(0, 3).join(" ") : null;
+}
+
 // Built-in rules. Keep keywords specific: a wrong automatic category is worse
 // than "Other" (ambiguous words such as "casino", "action" or "april" are
 // deliberately left out). Categories must be default category names (lib/user-seed.ts).

@@ -14,6 +14,8 @@ import {
   serializeImportProfile,
   serializeRule,
   serializeTransfer,
+  serializeAccount,
+  serializeRecurring,
 } from "@/lib/serialize";
 import { ensureDefaultCategories } from "@/lib/user-seed";
 
@@ -43,7 +45,7 @@ export async function getUserData(): Promise<FinanceSnapshot> {
   if (version) await ensureDefaultCategories(userId, version.defaultCategoriesVersion);
 
   const transferSelect = { select: { id: true, status: true } } as const;
-  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers] = await Promise.all([
+  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings] = await Promise.all([
     prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -52,6 +54,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     prisma.userPrefs.findUnique({ where: { userId } }),
     prisma.categoryRule.findMany({ where: { userId }, orderBy: { keyword: "asc" } }),
     prisma.transfer.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    prisma.bankAccount.findMany({ where: { userId }, orderBy: [{ isMain: "desc" }, { name: "asc" }] }),
+    prisma.recurring.findMany({ where: { userId }, orderBy: { label: "asc" } }),
   ]);
 
   const allCategories = categories.map(serializeCategory);
@@ -65,6 +69,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     importProfiles: importProfiles.map(serializeImportProfile),
     categoryRules: rules.map(serializeRule),
     transfers: transfers.map(serializeTransfer),
+    bankAccounts: accounts.map(serializeAccount),
+    recurrings: recurrings.map(serializeRecurring),
     prefs: prefs
       ? serializePrefs(prefs)
       : { ...DEFAULT_PREFS, displayName: session.user.name ?? DEFAULT_PREFS.displayName },

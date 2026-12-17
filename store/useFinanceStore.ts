@@ -8,6 +8,8 @@ import type {
   ImportProfile,
   CategoryRule,
   TransferLink,
+  BankAccount,
+  Recurring,
 } from "@/types";
 import { DEFAULT_PREFS } from "@/lib/seed";
 
@@ -33,6 +35,8 @@ export type FinanceSnapshot = {
   importProfiles: ImportProfile[];
   categoryRules: CategoryRule[];
   transfers: TransferLink[];
+  bankAccounts: BankAccount[];
+  recurrings: Recurring[];
   prefs: UserPrefs;
 };
 
@@ -45,7 +49,9 @@ export type ListKey =
   | "incomeCategories"
   | "expenseCategories"
   | "importProfiles"
-  | "categoryRules";
+  | "categoryRules"
+  | "bankAccounts"
+  | "recurrings";
 
 export type ListItem<K extends ListKey> = FinanceSnapshot[K][number];
 
@@ -89,6 +95,14 @@ type FinanceStore = FinanceSnapshot & {
   addTransfer: (link: TransferLink) => void;
   removeTransfer: (id: string) => void;
 
+  // Bank accounts and recurring decisions (phase 3): insert or replace by id.
+  upsertAccount: (account: BankAccount) => void;
+  upsertRecurring: (recurring: Recurring) => void;
+  // Move transactions to an account (undefined = main account).
+  patchAccounts: (key: "incomes" | "expenses", accounts: Record<string, string | undefined>) => void;
+  // Set a category's monthly budget (undefined = none).
+  setCategoryBudget: (id: string, budget: number | undefined) => void;
+
   // Prefs cache (server persists; this only reflects the change locally)
   updatePrefs: (updates: Partial<UserPrefs>) => void;
 
@@ -107,6 +121,8 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
   importProfiles: [],
   categoryRules: [],
   transfers: [],
+  bankAccounts: [],
+  recurrings: [],
   prefs: DEFAULT_PREFS,
   hydrated: false,
 
@@ -214,6 +230,47 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
         incomes: s.incomes.map(strip),
       };
     }),
+
+  upsertAccount: (account) =>
+    set((s) => {
+      const others = s.bankAccounts.filter((a) => a.id !== account.id);
+      return {
+        bankAccounts: [...others, account].sort(
+          (a, b) => Number(b.isMain) - Number(a.isMain) || a.name.localeCompare(b.name),
+        ),
+      };
+    }),
+  upsertRecurring: (recurring) =>
+    set((s) => ({
+      recurrings: [
+        ...s.recurrings.filter(
+          (r) => r.id !== recurring.id && !(r.type === recurring.type && r.signature === recurring.signature),
+        ),
+        recurring,
+      ],
+    })),
+  patchAccounts: (key, accounts) =>
+    set((s) => {
+      const patch = <T extends { id: string; accountId?: string }>(list: T[]): T[] =>
+        list.map((x) => {
+          if (!Object.prototype.hasOwnProperty.call(accounts, x.id)) return x;
+          const copy = { ...x };
+          if (accounts[x.id]) copy.accountId = accounts[x.id];
+          else delete copy.accountId;
+          return copy;
+        });
+      return key === "incomes" ? { incomes: patch(s.incomes) } : { expenses: patch(s.expenses) };
+    }),
+  setCategoryBudget: (id, budget) =>
+    set((s) => ({
+      expenseCategories: s.expenseCategories.map((c) => {
+        if (c.id !== id) return c;
+        const copy = { ...c };
+        if (budget !== undefined) copy.monthlyBudget = budget;
+        else delete copy.monthlyBudget;
+        return copy;
+      }),
+    })),
 
   updatePrefs: (updates) =>
     set((s) => ({ prefs: { ...s.prefs, ...updates } })),

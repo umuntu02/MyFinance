@@ -8,6 +8,8 @@ import type {
   ImportMapping,
   CategoryRule,
   TransferLink,
+  BankAccount,
+  Recurring,
 } from "@/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -41,6 +43,7 @@ type IncomeRow = {
   category: string;
   amount: DecimalLike;
   notes: string | null;
+  accountId?: string | null;
   transfer?: { id: string; status: string } | null;
 };
 
@@ -51,6 +54,7 @@ type ExpenseRow = {
   category: string;
   amount: DecimalLike;
   status: "Paid" | "Pending";
+  accountId?: string | null;
   transfer?: { id: string; status: string } | null;
 };
 
@@ -69,6 +73,7 @@ type CategoryRow = {
   icon: string;
   type: "income" | "expense";
   isDefault: boolean;
+  monthlyBudget?: DecimalLike | null;
 };
 
 type PrefsRow = {
@@ -89,6 +94,7 @@ export function serializeIncome(row: IncomeRow): Income {
     category: row.category,
     amount: toNumber(row.amount),
     notes: row.notes ?? undefined,
+    ...(row.accountId ? { accountId: row.accountId } : {}),
     ...confirmedTransfer(row.transfer),
   };
 }
@@ -101,6 +107,7 @@ export function serializeExpense(row: ExpenseRow): Expense {
     category: row.category,
     amount: toNumber(row.amount),
     status: row.status,
+    ...(row.accountId ? { accountId: row.accountId } : {}),
     ...confirmedTransfer(row.transfer),
   };
 }
@@ -140,6 +147,7 @@ export function serializeCategory(row: CategoryRow): Category {
     icon: row.icon,
     type: row.type,
     isDefault: row.isDefault,
+    ...(row.monthlyBudget != null ? { monthlyBudget: toNumber(row.monthlyBudget) } : {}),
   };
 }
 
@@ -168,5 +176,45 @@ export function serializePrefs(row: PrefsRow): UserPrefs {
     logoUrl: row.logoUrl ?? undefined,
     avatarUrl: row.avatarUrl ?? undefined,
     monthlyBudget: toNumber(row.monthlyBudget),
+  };
+}
+
+export function serializeAccount(row: {
+  id: string;
+  name: string;
+  isMain: boolean;
+  balance: DecimalLike;
+  balanceDate: Date;
+}): BankAccount {
+  return {
+    id: row.id,
+    name: row.name,
+    isMain: row.isMain,
+    balance: toNumber(row.balance),
+    balanceDate: toDateString(row.balanceDate),
+  };
+}
+
+export function serializeRecurring(row: {
+  id: string;
+  type: "income" | "expense";
+  signature: string;
+  label: string;
+  category: string;
+  amount: DecimalLike;
+  frequency: "weekly" | "monthly";
+  lastDate: Date;
+  status: "confirmed" | "dismissed";
+}): Recurring {
+  return {
+    id: row.id,
+    type: row.type,
+    signature: row.signature,
+    label: row.label,
+    category: row.category,
+    amount: toNumber(row.amount),
+    frequency: row.frequency,
+    lastDate: toDateString(row.lastDate),
+    status: row.status,
   };
 }

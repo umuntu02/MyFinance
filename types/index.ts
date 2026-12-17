@@ -35,6 +35,8 @@ export type Category = {
   icon: string; // lucide icon name (string, serialisable)
   type: CategoryKind;
   isDefault: boolean;
+  /** Optional monthly budget (expense categories, phase 3). */
+  monthlyBudget?: number;
 };
 
 export type Income = {
@@ -44,6 +46,8 @@ export type Income = {
   category: IncomeCategoryName;
   amount: number;
   notes?: string;
+  /** Bank account (phase 3). Absent = the main account. */
+  accountId?: string;
   /** Set when this income is one leg of a CONFIRMED internal transfer: it is
    *  listed but left out of every total. */
   transferId?: string;
@@ -56,6 +60,8 @@ export type Expense = {
   category: ExpenseCategoryName;
   amount: number;
   status: "Paid" | "Pending";
+  /** Bank account (phase 3). Absent = the main account. */
+  accountId?: string;
   /** Set when this expense is one leg of a CONFIRMED internal transfer. */
   transferId?: string;
 };
@@ -74,6 +80,31 @@ export type TransferLink = {
   id: string;
   expenseId: string;
   incomeId: string;
+  status: "confirmed" | "dismissed";
+};
+
+// Phase 3: a bank account. `balance` is what the user read on their bank at
+// the end of `balanceDate`; the current balance adds later transactions.
+export type BankAccount = {
+  id: string;
+  name: string;
+  isMain: boolean;
+  balance: number;
+  balanceDate: string; // "YYYY-MM-DD"
+};
+
+// Phase 3: a recurring payment or income, confirmed or dismissed by the user.
+export type RecurringFrequency = "weekly" | "monthly";
+
+export type Recurring = {
+  id: string;
+  type: "income" | "expense";
+  signature: string;
+  label: string;
+  category: string;
+  amount: number;
+  frequency: RecurringFrequency;
+  lastDate: string; // "YYYY-MM-DD"
   status: "confirmed" | "dismissed";
 };
 
