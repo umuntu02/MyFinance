@@ -658,7 +658,20 @@
     "convNewDay": "Nuevo cargo mensual, el día {day}",
     "convTontineRound": "Vinculado al turno {round} de «{name}» ({beneficiary}): se cuenta una sola vez",
     "convKeywords": "Palabras clave:",
-    "convKeywordsHint": "Palabras clave sugeridas a partir de tus operaciones pasadas, separadas por comas: modifícalas si hace falta."
+    "convKeywordsHint": "Palabras clave sugeridas a partir de tus operaciones pasadas, separadas por comas: modifícalas si hace falta.",
+    "hideMonth": "Ocultar este mes",
+    "showMonth": "Mostrar",
+    "hideItem": "Ocultar hasta el 1 de {month}",
+    "hideItemHint": "Fuera del saldo estimado hasta el 1 de {month}; luego vuelve sola. No se borra ni se paga, y se sigue reconociendo al importar si la pagas antes.",
+    "unhide": "Volver a mostrar",
+    "monthHidden": "{month}: {count, plural, one {# vencimiento oculto} other {# vencimientos ocultos}} · {amount}",
+    "hiddenNote": "{count, plural, one {# vencimiento oculto} other {# vencimientos ocultos}}, {amount} no contados en el saldo estimado.",
+    "showHidden": "Ver ocultos ({count})",
+    "foldHidden": "Plegar ocultos",
+    "cancelOccHint": "Cancelar este vencimiento: no se pagará, sale del saldo estimado y ya no se espera al importar. El cargo sigue los meses siguientes. Para solo ocultarlo, usa «Ocultar».",
+    "cancelOccRestore": "«Restablecer», en «Ya pasados este mes», lo recupera.",
+    "hideAlways": "Ocultar siempre el mes siguiente",
+    "hideAlwaysHint": "Guardado en tu cuenta. «Mostrar» permite ver el mes sin cambiar este ajuste. Todo vuelve el día 1 del mes (hora de París)."
   },
   "categoryBudgets": {
     "title": "Presupuesto por categoría (este mes)",

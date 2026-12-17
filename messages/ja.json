@@ -658,7 +658,20 @@
     "convNewDay": "新しい毎月の支払い、毎月{day}日",
     "convTontineRound": "「{name}」の第{round}回（{beneficiary}）に関連付け：1回だけ計上",
     "convKeywords": "キーワード：",
-    "convKeywordsHint": "過去の取引から提案したキーワード（カンマ区切り）。必要なら変更してください。"
+    "convKeywordsHint": "過去の取引から提案したキーワード（カンマ区切り）。必要なら変更してください。",
+    "hideMonth": "この月を非表示",
+    "showMonth": "表示",
+    "hideItem": "{month}1日まで非表示",
+    "hideItemHint": "{month}1日まで予想残高に含めず、その後自動で再表示されます。削除も支払いもされず、早めに支払った場合も取り込み時に照合されます。",
+    "unhide": "再表示",
+    "monthHidden": "{month}：非表示の予定 {count} 件 · {amount}",
+    "hiddenNote": "非表示の予定 {count} 件、{amount} は予想残高に含まれていません。",
+    "showHidden": "非表示を見る（{count}）",
+    "foldHidden": "非表示を閉じる",
+    "cancelOccHint": "この予定を取り消します：支払われず、予想残高から外れ、取り込み時の照合対象にもなりません。翌月以降の請求は続きます。隠すだけなら「非表示」を使ってください。",
+    "cancelOccRestore": "「今月すでに過ぎたもの」の「元に戻す」で戻せます。",
+    "hideAlways": "翌月を常に非表示",
+    "hideAlwaysHint": "アカウントに保存されます。「表示」でこの設定を変えずに月を確認できます。月の1日（パリ時間）にすべて戻ります。"
   },
   "categoryBudgets": {
     "title": "カテゴリ別予算（今月）",

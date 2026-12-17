@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_PREFS } from "@/lib/seed";
+import { parisToday } from "@/lib/dates";
 import type { FinanceSnapshot } from "@/store/useFinanceStore";
 import type { ConversionState } from "@/types";
 import {
@@ -54,7 +55,11 @@ export async function getUserData(): Promise<FinanceSnapshot> {
   await syncOccurrences(userId);
 
   const transferSelect = { select: { id: true, status: true } } as const;
-  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings, tontines, couple, occurrences, conversion] = await Promise.all([
+  // Phase 5.2: hidden items whose month has started (in Paris) are shown again;
+  // their rows are no longer needed.
+  await prisma.forecastHide.deleteMany({ where: { userId, month: { lte: parisToday().slice(0, 7) } } });
+
+  const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings, tontines, couple, occurrences, conversion, hides] = await Promise.all([
     prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -69,6 +74,7 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     loadCoupleState(userId, session.user.email ?? ""),
     prisma.occurrence.findMany({ where: { userId }, orderBy: { dueDate: "asc" } }),
     prisma.legacyConversion.findFirst({ where: { userId }, orderBy: { createdAt: "desc" } }),
+    prisma.forecastHide.findMany({ where: { userId }, orderBy: [{ month: "asc" }, { itemKey: "asc" }] }),
   ]);
 
   const allCategories = categories.map(serializeCategory);
@@ -87,6 +93,7 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     tontines: tontines.map(serializeTontine),
     occurrences: occurrences.map(serializeOccurrence),
     conversion: conversion ? conversionState(conversion) : null,
+    forecastHides: hides.map((h) => ({ month: h.month, key: h.itemKey })),
     couple,
     prefs: prefs
       ? serializePrefs(prefs)

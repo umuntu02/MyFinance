@@ -658,7 +658,20 @@
     "convNewDay": "New monthly charge, on day {day}",
     "convTontineRound": "Linked to round {round} of “{name}” ({beneficiary}): counted once",
     "convKeywords": "Keywords:",
-    "convKeywordsHint": "Keywords suggested from your past operations, comma-separated: edit them if needed."
+    "convKeywordsHint": "Keywords suggested from your past operations, comma-separated: edit them if needed.",
+    "hideMonth": "Hide this month",
+    "showMonth": "Show",
+    "hideItem": "Hide until {month} 1",
+    "hideItemHint": "Left out of the estimated balance until {month} 1, then shown again by itself. Nothing is deleted or paid, and it is still recognised at import if you pay it early.",
+    "unhide": "Show again",
+    "monthHidden": "{month}: {count, plural, one {# hidden item} other {# hidden items}} · {amount}",
+    "hiddenNote": "{count, plural, one {# hidden item} other {# hidden items}}, {amount} not counted in the estimated balance.",
+    "showHidden": "See hidden ({count})",
+    "foldHidden": "Fold hidden items",
+    "cancelOccHint": "Cancel this item: it will not be paid, leaves the estimated balance and is no longer expected at import. The charge goes on in the following months. To only hide it, use “Hide”.",
+    "cancelOccRestore": "“Restore”, under “Already passed this month”, brings it back.",
+    "hideAlways": "Always hide next month",
+    "hideAlwaysHint": "Saved on your account. “Show” lets you look at the month without changing this setting. Everything comes back on the 1st of the month (Paris time)."
   },
   "categoryBudgets": {
     "title": "Budget per category (this month)",

@@ -14,6 +14,7 @@ import type {
   CoupleState,
   Occurrence,
   ConversionState,
+  ForecastHide,
 } from "@/types";
 import { DEFAULT_PREFS } from "@/lib/seed";
 
@@ -45,6 +46,8 @@ export type FinanceSnapshot = {
   /** Phase 5: scheduled payments, and the "À payer" conversion that can still be undone. */
   occurrences: Occurrence[];
   conversion: ConversionState;
+  /** Phase 5.2: forecast items hidden until the 1st of their month. */
+  forecastHides: ForecastHide[];
   couple: CoupleState;
   prefs: UserPrefs;
 };
@@ -140,6 +143,7 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
   tontines: [],
   occurrences: [],
   conversion: null,
+  forecastHides: [],
   couple: { link: null, received: [] },
   prefs: DEFAULT_PREFS,
   hydrated: false,

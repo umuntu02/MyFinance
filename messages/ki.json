@@ -658,7 +658,20 @@
     "convNewDay": "Nouvelle charge mensuelle, {day, select, 1 {le 1er} other {le {day}}}",
     "convTontineRound": "Reliée au tour n°{round} de « {name} » ({beneficiary}) : comptée une seule fois",
     "convKeywords": "Mots-clés :",
-    "convKeywordsHint": "Mots-clés proposés d'après vos opérations passées, séparés par des virgules : modifiez-les si besoin."
+    "convKeywordsHint": "Mots-clés proposés d'après vos opérations passées, séparés par des virgules : modifiez-les si besoin.",
+    "hideMonth": "Masquer ce mois",
+    "showMonth": "Afficher",
+    "hideItem": "Masquer jusqu'au 1er {month}",
+    "hideItemHint": "Retirée du solde estimé jusqu'au 1er {month}, puis réaffichée toute seule. Rien n'est supprimé ni payé, et elle reste reconnue à l'import si vous la payez avant.",
+    "unhide": "Réafficher",
+    "monthHidden": "{month} : {count, plural, one {# échéance masquée} other {# échéances masquées}} · {amount}",
+    "hiddenNote": "{count, plural, one {# échéance masquée} other {# échéances masquées}}, {amount} non comptés dans le solde estimé.",
+    "showHidden": "Voir les masquées ({count})",
+    "foldHidden": "Replier les masquées",
+    "cancelOccHint": "Annuler cette échéance : elle ne sera pas payée, sort du solde estimé et n'est plus attendue à l'import. La charge continue les mois suivants. Pour la cacher seulement, utilisez « Masquer ».",
+    "cancelOccRestore": "« Rétablir », dans « Déjà passés ce mois-ci », la remet.",
+    "hideAlways": "Toujours masquer le mois suivant",
+    "hideAlwaysHint": "Enregistré sur votre compte. « Afficher » permet de consulter le mois sans changer ce réglage. Tout revient le 1er du mois (heure de Paris)."
   },
   "categoryBudgets": {
     "title": "Ingengo y'umurwi (uku kwezi)",

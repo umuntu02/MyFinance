@@ -20,7 +20,8 @@ import { requireUserId } from "./_session";
 //           payments (with their scheduled occurrences, phase 5) and tontines.
 //           The couple space is NOT exported: it links two people and holds
 //           the partner's name and e-mail; the undo record of the "À payer"
-//           conversion is not exported either (it refers to old ids).
+//           conversion is not exported either (it refers to old ids), nor
+//           the forecast items hidden until next month (display only).
 // Restore — validates an uploaded backup (zod) and REPLACES the current user's
 //           data in a single Prisma transaction. Strictly userId-scoped.
 //           Incoming ids are never reused: fresh ids are generated and the
@@ -30,7 +31,7 @@ import { requireUserId } from "./_session";
 // Reset   — wipes the user's data and restores default categories + prefs.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type BackupData = Omit<FinanceSnapshot, "couple" | "conversion">;
+export type BackupData = Omit<FinanceSnapshot, "couple" | "conversion" | "forecastHides">;
 
 export type BackupFile = {
   app: "MyFinance";
@@ -44,6 +45,7 @@ export async function exportUserData(): Promise<BackupFile> {
   const snapshot: Partial<FinanceSnapshot> = await getUserData();
   delete snapshot.couple;
   delete snapshot.conversion;
+  delete snapshot.forecastHides;
   return {
     app: "MyFinance",
     version: 3,
@@ -103,6 +105,7 @@ const prefsSchema = z
     theme: z.enum(["light", "dark", "system"]),
     displayName: z.string().trim().max(120),
     monthlyBudget: z.number().finite().nonnegative(),
+    hideNextMonth: z.boolean(),
   })
   .partial();
 
@@ -321,6 +324,7 @@ export async function restoreUserData(input: unknown): Promise<FinanceSnapshot> 
     // refers to old ids: dropped.
     prisma.occurrence.deleteMany({ where: { userId } }),
     prisma.legacyConversion.deleteMany({ where: { userId } }),
+    prisma.forecastHide.deleteMany({ where: { userId } }),
     // Clear what the file replaces (transfers go with their operations)…
     prisma.income.deleteMany({ where: { userId } }),
     prisma.expense.deleteMany({ where: { userId } }),

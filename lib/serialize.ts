@@ -88,6 +88,7 @@ type PrefsRow = {
   logoUrl: string | null;
   avatarUrl: string | null;
   monthlyBudget: DecimalLike;
+  hideNextMonth?: boolean;
 };
 
 export function serializeIncome(row: IncomeRow): Income {
@@ -182,6 +183,7 @@ export function serializePrefs(row: PrefsRow): UserPrefs {
     logoUrl: row.logoUrl ?? undefined,
     avatarUrl: row.avatarUrl ?? undefined,
     monthlyBudget: toNumber(row.monthlyBudget),
+    hideNextMonth: row.hideNextMonth ?? false,
   };
 }
 

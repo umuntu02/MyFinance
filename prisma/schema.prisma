@@ -49,6 +49,7 @@ model User {
   tontines       Tontine[]
   occurrences    Occurrence[]
   conversions    LegacyConversion[]
+  forecastHides  ForecastHide[]
 
   @@map("user")
 }
@@ -175,6 +176,8 @@ model UserPrefs {
   // defaults (phase 2: Family, Donations…) are added once, then never again,
   // so a category the user deleted does not come back.
   defaultCategoriesVersion Int      @default(1)
+  // Phase 5.2: the forecast always hides next month (shown on demand).
+  hideNextMonth            Boolean  @default(false)
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 
@@ -514,4 +517,23 @@ model LegacyConversion {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ForecastHide — phase 5.2. An item of a LATER month hidden from the forecast
+// until the 1st of that month (Europe/Paris), or the whole month (itemKey "").
+// Display only: the occurrence, expense or tontine round is left untouched, and
+// a row whose month has started is simply ignored (then cleaned up).
+// itemKey: "occ:<occurrenceId>", "pending:<expenseId>", "tontine:<id>:<round|pot>".
+// ─────────────────────────────────────────────────────────────────────────────
+model ForecastHide {
+  id        String   @id @default(cuid())
+  month     String // "YYYY-MM"
+  itemKey   String   @default("")
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month, itemKey])
 }

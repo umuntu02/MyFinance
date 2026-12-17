@@ -31,6 +31,15 @@ export function endOfMonth(date: string): string {
   return format(Date.UTC(y, m, 0));
 }
 
+/**
+ * Today in Paris (Europe/Paris, summer time included), as "YYYY-MM-DD",
+ * wherever the code runs. Used where a rule is tied to the French calendar:
+ * hidden forecast items come back on the 1st of their month in Paris.
+ */
+export function parisToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 /** Today in the user's local calendar, as "YYYY-MM-DD". */
 export function localToday(now = new Date()): string {
   const y = now.getFullYear();

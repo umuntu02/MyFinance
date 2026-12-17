@@ -658,7 +658,20 @@
     "convNewDay": "Gharama mpya ya kila mwezi, tarehe {day}",
     "convTontineRound": "Imeunganishwa na zamu ya {round} ya “{name}” ({beneficiary}): inahesabiwa mara moja",
     "convKeywords": "Maneno muhimu:",
-    "convKeywordsHint": "Maneno muhimu yaliyopendekezwa kutoka kwa miamala yako ya awali, yakitenganishwa kwa koma: yabadilishe ikihitajika."
+    "convKeywordsHint": "Maneno muhimu yaliyopendekezwa kutoka kwa miamala yako ya awali, yakitenganishwa kwa koma: yabadilishe ikihitajika.",
+    "hideMonth": "Ficha mwezi huu",
+    "showMonth": "Onyesha",
+    "hideItem": "Ficha hadi tarehe 1 {month}",
+    "hideItemHint": "Haihesabiwi kwenye salio linalokadiriwa hadi tarehe 1 {month}, kisha inarudi yenyewe. Hakuna kinachofutwa wala kulipwa, na bado inatambuliwa wakati wa kuingiza ukiilipa mapema.",
+    "unhide": "Onyesha tena",
+    "monthHidden": "{month}: {count, plural, one {malipo # yamefichwa} other {malipo # yamefichwa}} · {amount}",
+    "hiddenNote": "{count, plural, one {malipo # yamefichwa} other {malipo # yamefichwa}}, {amount} hayahesabiwi kwenye salio linalokadiriwa.",
+    "showHidden": "Tazama yaliyofichwa ({count})",
+    "foldHidden": "Kunja yaliyofichwa",
+    "cancelOccHint": "Ghairi malipo haya: hayatalipwa, yanatoka kwenye salio linalokadiriwa na hayatarajiwi tena wakati wa kuingiza. Gharama inaendelea miezi inayofuata. Ili kuyaficha tu, tumia «Ficha».",
+    "cancelOccRestore": "«Rejesha», kwenye «Yaliyopita mwezi huu», yanayarudisha.",
+    "hideAlways": "Ficha mwezi ujao kila wakati",
+    "hideAlwaysHint": "Imehifadhiwa kwenye akaunti yako. «Onyesha» hukuruhusu kuona mwezi bila kubadilisha mpangilio huu. Kila kitu kinarudi tarehe 1 ya mwezi (saa za Paris)."
   },
   "categoryBudgets": {
     "title": "Bajeti kwa kundi (mwezi huu)",

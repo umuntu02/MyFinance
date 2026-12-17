@@ -10,8 +10,8 @@ import { decideRecurring } from "@/app/actions/recurring";
 import { loadSnapshot } from "@/app/actions/schedule";
 import { buildForecast } from "@/lib/forecast";
 import { findRecurringCandidates, type RecurringCandidate } from "@/lib/recurring";
-import { addDays, localToday } from "@/lib/dates";
-import { displayName, horizonOf } from "@/lib/schedule";
+import { addDays, localToday, parisToday } from "@/lib/dates";
+import { displayName, horizonOf, nextMonth } from "@/lib/schedule";
 import { tontineForecastItems } from "@/lib/tontine";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -33,6 +33,9 @@ import { useCategoryLabel } from "@/hooks/use-category-label";
 // grouped by month, with the balance after each. "Déjà dépensé" (real
 // spending) and "Reste à payer" are shown apart. Recurring series detected in
 // the history are proposed here, never activated without confirmation.
+// Phase 5.2: items of next month can be hidden until its 1st in Paris (one by
+// one, the whole month, or always by an account setting); hidden items are
+// left out of every total and the amount left out is always shown.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ForecastPage() {
@@ -43,6 +46,8 @@ export default function ForecastPage() {
   const recurrings = useFinanceStore((s) => s.recurrings);
   const occurrences = useFinanceStore((s) => s.occurrences);
   const tontines = useFinanceStore((s) => s.tontines);
+  const forecastHides = useFinanceStore((s) => s.forecastHides);
+  const hideNext = useFinanceStore((s) => s.prefs.hideNextMonth ?? false);
   const hydrate = useFinanceStore((s) => s.hydrate);
   const t = useTranslations("forecast");
   const tc = useTranslations("common");
@@ -53,14 +58,28 @@ export default function ForecastPage() {
   const [error, setError] = useState<string | null>(null);
 
   const today = useMemo(() => localToday(), []);
+  // Hidden items come back on the 1st of their month in Paris: worked out
+  // here, at display time, from today's date in Paris (no scheduled task).
+  const parisNow = parisToday();
+  // "Afficher" on a month hidden by the account setting: shown for this visit only.
+  const [peek, setPeek] = useState(false);
+  const hide = useMemo(() => {
+    const next = nextMonth(today.slice(0, 7));
+    return {
+      now: parisNow,
+      months: [...forecastHides.filter((h) => h.key === "").map((h) => h.month), ...(hideNext && !peek ? [next] : [])],
+      keys: forecastHides.filter((h) => h.key !== "").map((h) => h.key),
+    };
+  }, [parisNow, today, forecastHides, hideNext, peek]);
   const forecast = useMemo(
     () =>
       buildForecast({
         today, accounts, incomes, expenses, recurrings, occurrences,
         // Tontine rounds and pot, from the Tontines page (until the end of next month).
         extra: tontineForecastItems(tontines, today, addDays(horizonOf(today), 1)),
+        hide,
       }),
-    [today, accounts, incomes, expenses, recurrings, occurrences, tontines],
+    [today, accounts, incomes, expenses, recurrings, occurrences, tontines, hide],
   );
   const candidates = useMemo(
     () => findRecurringCandidates(incomes, expenses, recurrings, today),
@@ -156,7 +175,7 @@ export default function ForecastPage() {
           </div>
 
           <SuggestionsCard run={run} busy={busy} />
-          <ScheduleSection forecast={forecast} today={today} run={run} busy={busy} />
+          <ScheduleSection forecast={forecast} today={today} parisNow={parisNow} peek={peek} setPeek={setPeek} run={run} busy={busy} />
         </>
       )}
 

@@ -658,7 +658,20 @@
     "convNewDay": "新的月度支出，每月 {day} 日",
     "convTontineRound": "已关联到「{name}」第 {round} 轮（{beneficiary}）：只计算一次",
     "convKeywords": "关键词：",
-    "convKeywordsHint": "根据你过去的交易建议的关键词，用逗号分隔：如有需要可修改。"
+    "convKeywordsHint": "根据你过去的交易建议的关键词，用逗号分隔：如有需要可修改。",
+    "hideMonth": "隐藏本月",
+    "showMonth": "显示",
+    "hideItem": "隐藏至{month}1日",
+    "hideItemHint": "在{month}1日之前不计入预计余额，之后自动重新显示。不会删除或标记为已付，提前付款时导入仍会识别。",
+    "unhide": "重新显示",
+    "monthHidden": "{month}：已隐藏 {count} 项 · {amount}",
+    "hiddenNote": "已隐藏 {count} 项，{amount} 未计入预计余额。",
+    "showHidden": "查看已隐藏（{count}）",
+    "foldHidden": "收起已隐藏",
+    "cancelOccHint": "取消此项：不会付款，移出预计余额，导入时也不再匹配。之后几个月的费用照常。只想隐藏请用「隐藏」。",
+    "cancelOccRestore": "在「本月已过」中点「恢复」即可还原。",
+    "hideAlways": "始终隐藏下个月",
+    "hideAlwaysHint": "保存在您的账户中。「显示」可查看该月而不更改此设置。每月1日（巴黎时间）全部恢复。"
   },
   "categoryBudgets": {
     "title": "分类预算（本月）",

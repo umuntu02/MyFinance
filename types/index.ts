@@ -219,7 +219,12 @@ export type UserPrefs = {
   avatarUrl?: string;
   displayName: string;
   monthlyBudget: number;
+  /** Phase 5.2: the forecast always hides next month (shown on demand). */
+  hideNextMonth?: boolean;
 };
+
+/** Phase 5.2: an item (or, with key "", a whole month) hidden from the forecast until the 1st of `month`. */
+export type ForecastHide = { month: string; key: string };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Generic bank-statement import (no per-bank rules).

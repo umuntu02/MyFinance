@@ -658,7 +658,20 @@
     "convNewDay": "Nuovo addebito mensile, il giorno {day}",
     "convTontineRound": "Collegato al turno {round} di «{name}» ({beneficiary}): contato una sola volta",
     "convKeywords": "Parole chiave:",
-    "convKeywordsHint": "Parole chiave suggerite dalle tue operazioni passate, separate da virgole: modificale se serve."
+    "convKeywordsHint": "Parole chiave suggerite dalle tue operazioni passate, separate da virgole: modificale se serve.",
+    "hideMonth": "Nascondi questo mese",
+    "showMonth": "Mostra",
+    "hideItem": "Nascondi fino al 1° {month}",
+    "hideItemHint": "Esclusa dal saldo stimato fino al 1° {month}, poi torna da sola. Niente viene eliminato o pagato, e resta riconosciuta all'importazione se la paghi prima.",
+    "unhide": "Mostra di nuovo",
+    "monthHidden": "{month}: {count, plural, one {# scadenza nascosta} other {# scadenze nascoste}} · {amount}",
+    "hiddenNote": "{count, plural, one {# scadenza nascosta} other {# scadenze nascoste}}, {amount} non contati nel saldo stimato.",
+    "showHidden": "Vedi nascoste ({count})",
+    "foldHidden": "Richiudi nascoste",
+    "cancelOccHint": "Annulla questa scadenza: non sarà pagata, esce dal saldo stimato e non è più attesa all'importazione. L'addebito continua nei mesi successivi. Per nasconderla soltanto, usa «Nascondi».",
+    "cancelOccRestore": "«Ripristina», in «Già passati questo mese», la rimette.",
+    "hideAlways": "Nascondi sempre il mese successivo",
+    "hideAlwaysHint": "Salvato sul tuo account. «Mostra» permette di vedere il mese senza cambiare questa impostazione. Tutto torna il 1° del mese (ora di Parigi)."
   },
   "categoryBudgets": {
     "title": "Budget per categoria (questo mese)",
