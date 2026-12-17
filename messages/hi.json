@@ -55,7 +55,8 @@
     "previous": "पिछला",
     "next": "अगला",
     "pageOf": "पृष्ठ {page} / {count}",
-    "rangeOf": "{total} में से {from}–{to}"
+    "rangeOf": "{total} में से {from}–{to}",
+    "viewAll": "सभी देखें"
   },
   "sidebar": {
     "overview": "अवलोकन",

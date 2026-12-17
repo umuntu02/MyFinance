@@ -55,7 +55,8 @@
     "previous": "Précédent",
     "next": "Suivant",
     "pageOf": "Page {page} sur {count}",
-    "rangeOf": "{from}–{to} sur {total}"
+    "rangeOf": "{from}–{to} sur {total}",
+    "viewAll": "Tout voir"
   },
   "sidebar": {
     "overview": "APERÇU",

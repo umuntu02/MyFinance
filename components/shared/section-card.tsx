@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,11 +18,12 @@ type SectionCardProps = {
 export function SectionCard({
   title,
   viewAllHref,
-  viewAllLabel = "View all",
+  viewAllLabel,
   children,
   className,
   headerExtra,
 }: SectionCardProps) {
+  const tc = useTranslations("common");
   return (
     <div
       className={cn(
@@ -36,7 +40,7 @@ export function SectionCard({
               href={viewAllHref}
               className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              {viewAllLabel}
+              {viewAllLabel ?? tc("viewAll")}
               <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           )}

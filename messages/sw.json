@@ -55,7 +55,8 @@
     "previous": "Iliyotangulia",
     "next": "Inayofuata",
     "pageOf": "Ukurasa {page} kati ya {count}",
-    "rangeOf": "{from}–{to} kati ya {total}"
+    "rangeOf": "{from}–{to} kati ya {total}",
+    "viewAll": "Tazama zote"
   },
   "sidebar": {
     "overview": "MUHTASARI",

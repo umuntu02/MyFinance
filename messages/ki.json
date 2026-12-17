@@ -55,7 +55,8 @@
     "previous": "Iyaheze",
     "next": "Ikurikira",
     "pageOf": "Urupapuro {page} kuri {count}",
-    "rangeOf": "{from}–{to} kuri {total}"
+    "rangeOf": "{from}–{to} kuri {total}",
+    "viewAll": "Raba vyose"
   },
   "sidebar": {
     "overview": "INCAMAKE",

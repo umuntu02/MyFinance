@@ -55,7 +55,8 @@
     "previous": "前へ",
     "next": "次へ",
     "pageOf": "{page} / {count} ページ",
-    "rangeOf": "{total} 件中 {from}–{to} 件"
+    "rangeOf": "{total} 件中 {from}–{to} 件",
+    "viewAll": "すべて表示"
   },
   "sidebar": {
     "overview": "概要",
