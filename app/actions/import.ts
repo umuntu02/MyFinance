@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserData } from "@/lib/data";
 import type { FinanceSnapshot } from "@/store/useFinanceStore";
 import { requireUserId } from "./_session";
+import { MAX_IMPORT_ROWS } from "@/lib/import/limits";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Import insertion (generic import feature).
@@ -29,18 +30,20 @@ const importRow = z.object({
 
 export type ImportRowInput = z.infer<typeof importRow>;
 
-const MAX_ROWS = 5000;
-
 export async function importTransactions(
   rows: ImportRowInput[],
 ): Promise<FinanceSnapshot> {
   const userId = await requireUserId();
 
+  // Refuse (instead of silently truncating) a batch over the limit: the wizard
+  // blocks it beforehand, so this only guards direct calls.
+  if (!Array.isArray(rows) || rows.length > MAX_IMPORT_ROWS) throw new Error("TOO_MANY_ROWS");
+
   // Bulk import must be tolerant: normalise + clamp each row (labels from
   // concatenated bank columns routinely exceed the manual-entry cap) and skip
   // anything malformed, so one bad/over-long row never fails the whole batch.
   const valid: ImportRowInput[] = [];
-  for (const raw of Array.isArray(rows) ? rows : []) {
+  for (const raw of rows) {
     const normalised = {
       date: typeof raw?.date === "string" ? raw.date : "",
       amount: typeof raw?.amount === "number" ? raw.amount : NaN,
@@ -50,7 +53,6 @@ export async function importTransactions(
     };
     const parsed = importRow.safeParse(normalised);
     if (parsed.success) valid.push(parsed.data);
-    if (valid.length >= MAX_ROWS) break;
   }
   if (valid.length === 0) throw new Error("NO_VALID_ROWS");
 

@@ -20,7 +20,27 @@ export type SheetTable = {
 };
 
 // Why a row was excluded / flagged. UI maps these to i18n strings.
-export type ImportIssue = "noDate" | "noAmount" | "duplicate";
+//
+// Blocking (the row cannot be imported):
+//   noDate, noAmount  — unreadable or missing date / amount
+//   headerRow         — a repeated header line inside the data (e.g. a
+//                       multi-page export) — never a real operation
+// Unchecked by default, but the user may re-check them:
+//   duplicateExisting — same date + amount + label as an operation already saved
+//   duplicateInFile   — same as another line above in this very file (two
+//                       identical purchases the same day CAN be real)
+//   summaryRow        — looks like a balance/total line ("Solde au…", "Total")
+//   headerLabel       — its label is just a column name ("Date", "Montant")
+export type ImportIssue =
+  | "noDate"
+  | "noAmount"
+  | "headerRow"
+  | "duplicateExisting"
+  | "duplicateInFile"
+  | "summaryRow"
+  | "headerLabel";
+
+export const BLOCKING_ISSUES: ImportIssue[] = ["noDate", "noAmount", "headerRow"];
 
 // One reviewable row in the preview, before insertion.
 export type PreviewRow = {
@@ -34,14 +54,15 @@ export type PreviewRow = {
   category: string;
   duplicate: boolean;
   issues: ImportIssue[];
-  valid: boolean; // has a date, an amount and a resolved type
-  included: boolean; // user toggle (defaults to `valid`)
+  valid: boolean; // importable: date + amount + type, and no blocking issue
+  included: boolean; // user toggle (defaults to valid AND not flagged)
 };
 
 export type PreviewSummary = {
   incomes: number;
   expenses: number;
   ignored: number; // not included (invalid or unchecked)
+  invalid: number; // cannot be imported (blocking issue)
   duplicates: number;
   importable: number; // included rows that will be written
 };

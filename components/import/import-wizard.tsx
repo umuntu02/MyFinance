@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CheckCircle2, FileSpreadsheet } from "lucide-react";
@@ -16,6 +16,8 @@ import {
   suggestMapping,
   reconcileMapping,
   buildPreview,
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_ROWS,
 } from "@/lib/import";
 import type { Cell, PreviewRow } from "@/lib/import";
 import {
@@ -115,8 +117,12 @@ export function ImportWizard() {
 
   // ── Step 1: read the file in the browser ──
   async function handleFile(file: File) {
-    setParsing(true);
     setParseError(null);
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      setParseError(t("errorTooLarge", { max: MAX_IMPORT_FILE_BYTES / (1024 * 1024) }));
+      return;
+    }
+    setParsing(true);
     try {
       const rows = await readSpreadsheet(file);
       const meaningful = rows.filter((r) => r.some((c) => c !== null && String(c).trim() !== ""));
@@ -177,15 +183,17 @@ export function ImportWizard() {
     setStep("preview");
   }
 
-  function toggleRow(id: string) {
+  // Stable callbacks: preview rows are memoised, so toggling one line only
+  // re-renders that line (statements can hold thousands of them).
+  const toggleRow = useCallback((id: string) => {
     setPreviewRows((rows) =>
       rows.map((r) => (r.id === id && r.valid ? { ...r, included: !r.included } : r)),
     );
-  }
+  }, []);
 
-  function changeCategory(id: string, category: string) {
+  const changeCategory = useCallback((id: string, category: string) => {
     setPreviewRows((rows) => rows.map((r) => (r.id === id ? { ...r, category } : r)));
-  }
+  }, []);
 
   async function handleImport() {
     const toImport = previewRows
@@ -206,8 +214,12 @@ export function ImportWizard() {
       hydrate(fresh);
       setImportedCount(toImport.length);
       setStep("done");
-    } catch {
-      setImportError(t("errorImport"));
+    } catch (e) {
+      setImportError(
+        e instanceof Error && e.message === "TOO_MANY_ROWS"
+          ? t("errorTooManyRows", { max: MAX_IMPORT_ROWS })
+          : t("errorImport"),
+      );
     } finally {
       setImporting(false);
     }

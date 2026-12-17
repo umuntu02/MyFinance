@@ -1,10 +1,11 @@
 import type { ImportMapping } from "@/types";
-import type {
-  ExistingEntry,
-  ImportIssue,
-  PreviewRow,
-  PreviewSummary,
-  SheetTable,
+import {
+  BLOCKING_ISSUES,
+  type ExistingEntry,
+  type ImportIssue,
+  type PreviewRow,
+  type PreviewSummary,
+  type SheetTable,
 } from "./types";
 import { cellToString, normalize } from "./text";
 import { parseDate } from "./date";
@@ -38,6 +39,42 @@ function cleanupLabel(label: string, pattern: string): string {
   return cleaned || label;
 }
 
+// Column names commonly found in statement headers (normalised). A label that
+// is exactly one of these is a header fragment, not a merchant.
+const HEADER_WORDS = new Set([
+  "date", "date operation", "date valeur", "date de valeur", "libelle", "label",
+  "description", "montant", "amount", "debit", "credit", "operation", "valeur",
+  "solde", "balance", "categorie", "category", "reference", "type", "devise",
+  "currency", "fecha", "importe", "concepto", "data", "importo", "causale",
+]);
+
+// Balance / total lines printed inside some exports. Strict patterns only:
+// "TOTALENERGIES" or "TOTAL ACCESS" are real merchants and must not match.
+const SUMMARY_PATTERNS = [
+  /^solde$/,
+  /^(ancien|nouveau) solde\b/,
+  /^solde (crediteur|debiteur|au|initial|final|precedent|de cloture|d'ouverture)\b/,
+  /^total$/,
+  /^total (des|general|operations|mouvements|debit|credit)\b/,
+  /^sous[- ]total\b/,
+  /^report a nouveau\b/,
+  /^(opening|closing|previous|new) balance\b/,
+  /^balance (brought|carried) forward\b/,
+];
+
+// A line that repeats the header (multi-page exports reprint it): at least two
+// cells equal to their column name, or the date cell equal to its column name.
+function isHeaderRepeat(cells: string[], headers: string[], dateIdx: number): boolean {
+  let matches = 0;
+  for (let i = 0; i < headers.length; i++) {
+    const c = normalize(cells[i] ?? "");
+    if (c && c === normalize(headers[i])) matches++;
+  }
+  if (matches >= 2) return true;
+  return dateIdx >= 0 && normalize(cells[dateIdx] ?? "") !== "" &&
+    normalize(cells[dateIdx] ?? "") === normalize(headers[dateIdx]);
+}
+
 export function buildPreview(
   table: SheetTable,
   mapping: ImportMapping,
@@ -59,8 +96,13 @@ export function buildPreview(
   );
   const batchKeys = new Set<string>();
 
+  const headerWords = new Set([...HEADER_WORDS, ...headers.map((h) => normalize(h))]);
+
   const rows: PreviewRow[] = dataRows.map((row, sourceIndex) => {
     const issues: ImportIssue[] = [];
+    const cells = row.map(cellToString);
+
+    if (isHeaderRepeat(cells, headers, dateIdx)) issues.push("headerRow");
 
     const date = dateIdx >= 0 ? parseDate(row[dateIdx], mapping.dateFormat) : null;
     if (!date) issues.push("noDate");
@@ -98,22 +140,34 @@ export function buildPreview(
     const rawCategory = categoryIdx >= 0 ? cellToString(row[categoryIdx]) : "";
     const category = rawCategory || DEFAULT_CATEGORY;
 
-    const valid = Boolean(date) && amount !== null && type !== null;
+    // A repeated header line only needs that one explanation.
+    if (issues.includes("headerRow")) issues.splice(0, issues.length, "headerRow");
+
+    const valid =
+      Boolean(date) && amount !== null && type !== null &&
+      !issues.some((i) => BLOCKING_ISSUES.includes(i));
 
     let duplicate = false;
     if (valid && date && amount !== null) {
       const key = dedupeKey(date, amount, description);
-      if (existingKeys.has(key) || batchKeys.has(key)) {
+      if (existingKeys.has(key)) {
         duplicate = true;
-        issues.push("duplicate");
+        issues.push("duplicateExisting");
+      } else if (batchKeys.has(key)) {
+        duplicate = true;
+        issues.push("duplicateInFile");
       }
       batchKeys.add(key);
+
+      const label = normalize(description);
+      if (SUMMARY_PATTERNS.some((re) => re.test(label))) issues.push("summaryRow");
+      else if (headerWords.has(label)) issues.push("headerLabel");
     }
 
     return {
       id: `row-${sourceIndex}`,
       sourceIndex,
-      cells: row.map(cellToString),
+      cells,
       date,
       amount,
       type,
@@ -122,7 +176,10 @@ export function buildPreview(
       duplicate,
       issues,
       valid,
-      included: valid, // corrupt/empty/amount-less rows start excluded
+      // Invalid rows can't be imported; probable duplicates and suspicious
+      // lines start UNCHECKED (the user can re-check them — two identical
+      // purchases on the same day may be real).
+      included: valid && issues.length === 0,
     };
   });
 
@@ -133,9 +190,11 @@ export function summarize(rows: PreviewRow[]): PreviewSummary {
   let incomes = 0;
   let expenses = 0;
   let ignored = 0;
+  let invalid = 0;
   let duplicates = 0;
   for (const r of rows) {
     if (r.duplicate) duplicates++;
+    if (!r.valid) invalid++;
     if (!r.included) {
       ignored++;
       continue;
@@ -143,5 +202,5 @@ export function summarize(rows: PreviewRow[]): PreviewSummary {
     if (r.type === "income") incomes++;
     else if (r.type === "expense") expenses++;
   }
-  return { incomes, expenses, ignored, duplicates, importable: incomes + expenses };
+  return { incomes, expenses, ignored, invalid, duplicates, importable: incomes + expenses };
 }
