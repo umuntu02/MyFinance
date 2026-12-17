@@ -46,7 +46,11 @@
     "records": "{count} रिकॉर्ड",
     "complete": "{percent} पूरा",
     "left": "{amount} शेष",
-    "noRecords": "कोई रिकॉर्ड नहीं।"
+    "noRecords": "कोई रिकॉर्ड नहीं।",
+    "undo": "पूर्ववत करें",
+    "deletedToast": "हटाया गया: {label}",
+    "deleteUndoHint": "आप कुछ सेकंड तक इसे पूर्ववत कर सकते हैं।",
+    "deleteFailed": "हटाना विफल रहा। आइटम वापस ला दिया गया है।"
   },
   "sidebar": {
     "overview": "अवलोकन",
@@ -137,7 +141,8 @@
     "sourceDesc": "स्रोत / विवरण",
     "sourcePlaceholder": "उदा. मासिक वेतन",
     "notesOptional": "नोट्स (वैकल्पिक)",
-    "notesPlaceholder": "कोई अतिरिक्त नोट्स…"
+    "notesPlaceholder": "कोई अतिरिक्त नोट्स…",
+    "deleteTitle": "यह आय हटाएँ?"
   },
   "expenses": {
     "title": "खर्च",
@@ -162,7 +167,8 @@
     "addDesc": "नया खर्च दर्ज करें।",
     "descriptionPlaceholder": "उदा. किराने की खरीदारी",
     "budgetWarning": "ध्यान दें: {percent} उपयोग हुआ",
-    "noBudget": "कोई बजट तय नहीं"
+    "noBudget": "कोई बजट तय नहीं",
+    "deleteTitle": "यह खर्च हटाएँ?"
   },
   "savingsGoals": {
     "title": "बचत लक्ष्य",
@@ -186,7 +192,8 @@
     "amountSaved": "बचाई गई राशि",
     "goalAmount": "लक्ष्य राशि",
     "targetDateLabel": "लक्ष्य तिथि",
-    "icon": "आइकन"
+    "icon": "आइकन",
+    "deleteTitle": "यह लक्ष्य हटाएँ?"
   },
   "monthlyReport": {
     "title": "मासिक रिपोर्ट",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "यह श्रेणी हटाएँ?",
+    "deleteKeepsTransactions": "{count} लेनदेन इस श्रेणी का नाम बनाए रखेंगे।"
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "यह आयात प्रोफ़ाइल हटाएँ?"
   },
   "charts": {
     "income": "आय",

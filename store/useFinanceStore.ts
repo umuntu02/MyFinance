@@ -32,6 +32,18 @@ export type FinanceSnapshot = {
   prefs: UserPrefs;
 };
 
+// Lists of id-bearing items that support generic remove / re-insert (used by
+// undoable deletions: remove now, put back at the same place on "Undo").
+export type ListKey =
+  | "incomes"
+  | "expenses"
+  | "savingsGoals"
+  | "incomeCategories"
+  | "expenseCategories"
+  | "importProfiles";
+
+export type ListItem<K extends ListKey> = FinanceSnapshot[K][number];
+
 type FinanceStore = FinanceSnapshot & {
   hydrated: boolean;
 
@@ -63,6 +75,11 @@ type FinanceStore = FinanceSnapshot & {
 
   // Prefs cache (server persists; this only reflects the change locally)
   updatePrefs: (updates: Partial<UserPrefs>) => void;
+
+  // Generic list helpers for undoable deletions.
+  removeItems: (key: ListKey, ids: string[]) => void;
+  /** Put items back at their former positions (entries sorted by index). */
+  reinsertItems: <K extends ListKey>(key: K, entries: { item: ListItem<K>; index: number }[]) => void;
 };
 
 export const useFinanceStore = create<FinanceStore>()((set) => ({
@@ -134,4 +151,19 @@ export const useFinanceStore = create<FinanceStore>()((set) => ({
 
   updatePrefs: (updates) =>
     set((s) => ({ prefs: { ...s.prefs, ...updates } })),
+
+  removeItems: (key, ids) =>
+    set((s) => {
+      const drop = new Set(ids);
+      return { [key]: (s[key] as { id: string }[]).filter((x) => !drop.has(x.id)) } as Partial<FinanceSnapshot>;
+    }),
+  reinsertItems: (key, entries) =>
+    set((s) => {
+      const list = [...(s[key] as { id: string }[])];
+      for (const { item, index } of [...entries].sort((a, b) => a.index - b.index)) {
+        if (list.some((x) => x.id === (item as { id: string }).id)) continue;
+        list.splice(Math.min(index, list.length), 0, item as { id: string });
+      }
+      return { [key]: list } as Partial<FinanceSnapshot>;
+    }),
 }));

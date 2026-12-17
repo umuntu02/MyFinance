@@ -46,7 +46,11 @@
     "records": "{count} vyanditswe",
     "complete": "{percent} vyarangiye",
     "left": "Hasigaye {amount}",
-    "noRecords": "Nta kintu kirimwo."
+    "noRecords": "Nta kintu kirimwo.",
+    "undo": "Subiza inyuma",
+    "deletedToast": "Vyafutswe: {label}",
+    "deleteUndoHint": "Urashobora gusubiza inyuma mu masegonda makeyi.",
+    "deleteFailed": "Gufuta vyanse. Ikintu casubijweho."
   },
   "sidebar": {
     "overview": "INCAMAKE",
@@ -137,7 +141,8 @@
     "sourceDesc": "Inkomoko / Insiguro",
     "sourcePlaceholder": "akarorero: Umushahara w'ukwezi",
     "notesOptional": "Ivyitonderwa (si ngombwa)",
-    "notesPlaceholder": "Andika ibindi vyiyumviro…"
+    "notesPlaceholder": "Andika ibindi vyiyumviro…",
+    "deleteTitle": "Gufuta iki cinjira?"
   },
   "expenses": {
     "title": "Amafaranga Asohoka",
@@ -162,7 +167,8 @@
     "addDesc": "Andika amafaranga mashasha asohoka.",
     "descriptionPlaceholder": "akarorero: Guhaha ibifungurwa",
     "budgetWarning": "Witonde: {percent} vyakoreshejwe",
-    "noBudget": "Nta ngengo yashizweho"
+    "noBudget": "Nta ngengo yashizweho",
+    "deleteTitle": "Gufuta iki gisohoka?"
   },
   "savingsGoals": {
     "title": "Intumbero zo Kuziganya",
@@ -186,7 +192,8 @@
     "amountSaved": "Amahera Yaziganywe",
     "goalAmount": "Amahera y'Intumbero",
     "targetDateLabel": "Itariki y'Intumbero",
-    "icon": "Ikimenyetso"
+    "icon": "Ikimenyetso",
+    "deleteTitle": "Gufuta iyi ntumbero?"
   },
   "monthlyReport": {
     "title": "Raporo y'Ukwezi",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "Gufuta uyu murwi?",
+    "deleteKeepsTransactions": "Ibikorwa {count} bigumana iri zina ry'umurwi."
   },
   "settings": {
     "title": "Amagenamiterere",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "Gufuta iyi porofili yo kwinjiza?"
   },
   "charts": {
     "income": "Amafaranga Yinjira",

@@ -17,6 +17,8 @@ import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
 import { DataTable, type TableColumn } from "@/components/shared/data-table";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +32,9 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other:      "bg-muted text-muted-foreground",
 };
 
+const deleteIncomesOnServer = (ids: string[]) =>
+  Promise.all(ids.map((id) => deleteIncomeAction(id)));
+
 function emptyForm(): Omit<Income, "id"> {
   return { date: "", source: "", category: "", amount: 0, notes: "" };
 }
@@ -40,7 +45,6 @@ export default function IncomePage() {
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addIncome = useFinanceStore((s) => s.addIncome);
   const updateIncomeCache = useFinanceStore((s) => s.updateIncome);
-  const deleteIncomeCache = useFinanceStore((s) => s.deleteIncome);
   const t  = useTranslations("income");
   const tc = useTranslations("common");
   const fmt = useFormat();
@@ -121,13 +125,13 @@ export default function IncomePage() {
     }
   }
 
-  async function handleDelete(row: Income) {
-    try {
-      await deleteIncomeAction(row.id);
-      deleteIncomeCache(row.id);
-    } catch {
-      // keep the row if the server rejected the delete
-    }
+  // Delete = confirm, then remove with a few seconds to undo (UndoProvider).
+  const [toDelete, setToDelete] = useState<Income | null>(null);
+  const deleteIncomes = useUndoableDelete("incomes", deleteIncomesOnServer);
+
+  function confirmDelete() {
+    if (!toDelete) return;
+    deleteIncomes([toDelete], tc("deletedToast", { label: toDelete.source }));
   }
 
   const columns: TableColumn<Income>[] = [
@@ -245,9 +249,26 @@ export default function IncomePage() {
         data={filtered}
         keyExtractor={(r) => r.id}
         onEdit={openEdit}
-        onDelete={handleDelete}
+        onDelete={setToDelete}
         emptyText={t("noRecords")}
       />
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={t("deleteTitle")}
+        onConfirm={confirmDelete}
+      >
+        {toDelete && (
+          <p>
+            <span className="font-medium">{toDelete.source}</span>
+            {" · "}
+            {fmt.date(toDelete.date)}
+            {" · "}
+            {fmt.signedMoney(toDelete.amount, "+")}
+          </p>
+        )}
+      </ConfirmDialog>
 
       {/* Add / Edit Dialog */}
       <AddEditDialog

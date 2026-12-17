@@ -46,7 +46,11 @@
     "records": "{count} 件",
     "complete": "{percent} 達成",
     "left": "残り {amount}",
-    "noRecords": "記録がありません。"
+    "noRecords": "記録がありません。",
+    "undo": "元に戻す",
+    "deletedToast": "削除しました：{label}",
+    "deleteUndoHint": "数秒間は元に戻せます。",
+    "deleteFailed": "削除に失敗しました。項目を復元しました。"
   },
   "sidebar": {
     "overview": "概要",
@@ -137,7 +141,8 @@
     "sourceDesc": "収入源 / 説明",
     "sourcePlaceholder": "例：月給",
     "notesOptional": "メモ（任意）",
-    "notesPlaceholder": "追加メモを入力…"
+    "notesPlaceholder": "追加メモを入力…",
+    "deleteTitle": "この収入を削除しますか？"
   },
   "expenses": {
     "title": "支出",
@@ -162,7 +167,8 @@
     "addDesc": "新しい支出を記録します。",
     "descriptionPlaceholder": "例：食料品の買い物",
     "budgetWarning": "注意：{percent} 使用済み",
-    "noBudget": "予算未設定"
+    "noBudget": "予算未設定",
+    "deleteTitle": "この支出を削除しますか？"
   },
   "savingsGoals": {
     "title": "貯蓄目標",
@@ -186,7 +192,8 @@
     "amountSaved": "貯蓄額",
     "goalAmount": "目標金額",
     "targetDateLabel": "目標日",
-    "icon": "アイコン"
+    "icon": "アイコン",
+    "deleteTitle": "この目標を削除しますか？"
   },
   "monthlyReport": {
     "title": "月次レポート",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "このカテゴリを削除しますか？",
+    "deleteKeepsTransactions": "{count} 件の取引はこのカテゴリ名を保持します。"
   },
   "settings": {
     "title": "設定",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "このインポート設定を削除しますか？"
   },
   "charts": {
     "income": "収入",

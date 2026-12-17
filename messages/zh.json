@@ -46,7 +46,11 @@
     "records": "{count} 条记录",
     "complete": "已完成 {percent}",
     "left": "剩余 {amount}",
-    "noRecords": "暂无记录。"
+    "noRecords": "暂无记录。",
+    "undo": "撤销",
+    "deletedToast": "已删除：{label}",
+    "deleteUndoHint": "几秒钟内可以撤销。",
+    "deleteFailed": "删除失败，已恢复该项目。"
   },
   "sidebar": {
     "overview": "概览",
@@ -137,7 +141,8 @@
     "sourceDesc": "来源 / 描述",
     "sourcePlaceholder": "例如：月薪",
     "notesOptional": "备注（可选）",
-    "notesPlaceholder": "填写其他备注信息…"
+    "notesPlaceholder": "填写其他备注信息…",
+    "deleteTitle": "删除这笔收入？"
   },
   "expenses": {
     "title": "支出",
@@ -162,7 +167,8 @@
     "addDesc": "记录一笔新的支出。",
     "descriptionPlaceholder": "例如：购买食品杂货",
     "budgetWarning": "注意：已使用 {percent}",
-    "noBudget": "未设置预算"
+    "noBudget": "未设置预算",
+    "deleteTitle": "删除这笔支出？"
   },
   "savingsGoals": {
     "title": "储蓄目标",
@@ -186,7 +192,8 @@
     "amountSaved": "已储蓄金额",
     "goalAmount": "目标金额",
     "targetDateLabel": "目标日期",
-    "icon": "图标"
+    "icon": "图标",
+    "deleteTitle": "删除这个目标？"
   },
   "monthlyReport": {
     "title": "月度报告",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "删除这个类别？",
+    "deleteKeepsTransactions": "{count} 笔交易将保留此类别名称。"
   },
   "settings": {
     "title": "设置",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "删除这个导入配置？"
   },
   "charts": {
     "income": "收入",

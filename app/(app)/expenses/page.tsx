@@ -18,6 +18,8 @@ import { PageLoading } from "@/components/shared/page-loading";
 import { StatCard } from "@/components/shared/stat-card";
 import { DataTable, type TableColumn } from "@/components/shared/data-table";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +45,9 @@ const BUDGET_TEXT: Record<BudgetStatus, string> = {
   none: "noBudget",
 };
 
+const deleteExpensesOnServer = (ids: string[]) =>
+  Promise.all(ids.map((id) => deleteExpenseAction(id)));
+
 function emptyForm(): Omit<Expense, "id"> {
   return { date: "", description: "", category: "", amount: 0, status: "Paid" };
 }
@@ -55,7 +60,6 @@ export default function ExpensesPage() {
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addExpense = useFinanceStore((s) => s.addExpense);
   const updateExpenseCache = useFinanceStore((s) => s.updateExpense);
-  const deleteExpenseCache = useFinanceStore((s) => s.deleteExpense);
   const monthlyBudget = prefs.monthlyBudget;
   const t  = useTranslations("expenses");
   const tc = useTranslations("common");
@@ -136,13 +140,13 @@ export default function ExpensesPage() {
     }
   }
 
-  async function handleDelete(row: Expense) {
-    try {
-      await deleteExpenseAction(row.id);
-      deleteExpenseCache(row.id);
-    } catch {
-      // keep the row if the server rejected the delete
-    }
+  // Delete = confirm, then remove with a few seconds to undo (UndoProvider).
+  const [toDelete, setToDelete] = useState<Expense | null>(null);
+  const deleteExpenses = useUndoableDelete("expenses", deleteExpensesOnServer);
+
+  function confirmDelete() {
+    if (!toDelete) return;
+    deleteExpenses([toDelete], tc("deletedToast", { label: toDelete.description }));
   }
 
   const columns: TableColumn<Expense>[] = [
@@ -265,9 +269,26 @@ export default function ExpensesPage() {
         data={filtered}
         keyExtractor={(r) => r.id}
         onEdit={openEdit}
-        onDelete={handleDelete}
+        onDelete={setToDelete}
         emptyText={t("noRecords")}
       />
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={t("deleteTitle")}
+        onConfirm={confirmDelete}
+      >
+        {toDelete && (
+          <p>
+            <span className="font-medium">{toDelete.description}</span>
+            {" · "}
+            {fmt.date(toDelete.date)}
+            {" · "}
+            {fmt.signedMoney(toDelete.amount, "-")}
+          </p>
+        )}
+      </ConfirmDialog>
 
       {/* Add / Edit Dialog */}
       <AddEditDialog

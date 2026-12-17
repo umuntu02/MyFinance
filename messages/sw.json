@@ -46,7 +46,11 @@
     "records": "{count, plural, one {rekodi #} other {rekodi #}}",
     "complete": "{percent} imekamilika",
     "left": "Imebaki {amount}",
-    "noRecords": "Hakuna rekodi."
+    "noRecords": "Hakuna rekodi.",
+    "undo": "Tendua",
+    "deletedToast": "Imefutwa: {label}",
+    "deleteUndoHint": "Unaweza kutendua kwa sekunde chache.",
+    "deleteFailed": "Kufuta kumeshindikana. Kipengee kimerejeshwa."
   },
   "sidebar": {
     "overview": "MUHTASARI",
@@ -137,7 +141,8 @@
     "sourceDesc": "Chanzo / Maelezo",
     "sourcePlaceholder": "mf. mshahara wa mwezi",
     "notesOptional": "Maelezo (hiari)",
-    "notesPlaceholder": "Maelezo ya ziada…"
+    "notesPlaceholder": "Maelezo ya ziada…",
+    "deleteTitle": "Futa mapato haya?"
   },
   "expenses": {
     "title": "Matumizi",
@@ -162,7 +167,8 @@
     "addDesc": "Rekodi ingizo jipya la matumizi.",
     "descriptionPlaceholder": "mf. ununuzi wa vyakula",
     "budgetWarning": "Tahadhari: {percent} imetumika",
-    "noBudget": "Hakuna bajeti"
+    "noBudget": "Hakuna bajeti",
+    "deleteTitle": "Futa matumizi haya?"
   },
   "savingsGoals": {
     "title": "Malengo ya Akiba",
@@ -186,7 +192,8 @@
     "amountSaved": "Kiasi Kilichookolewa",
     "goalAmount": "Kiasi cha Lengo",
     "targetDateLabel": "Tarehe ya Lengo",
-    "icon": "Ikoni"
+    "icon": "Ikoni",
+    "deleteTitle": "Futa lengo hili?"
   },
   "monthlyReport": {
     "title": "Ripoti ya Mwezi",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "Futa kundi hili?",
+    "deleteKeepsTransactions": "Miamala {count} itabaki na jina la kundi hili."
   },
   "settings": {
     "title": "Mipangilio",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "Futa wasifu huu wa kuingiza?"
   },
   "charts": {
     "income": "Mapato",

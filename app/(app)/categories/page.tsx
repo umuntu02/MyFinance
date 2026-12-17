@@ -15,10 +15,12 @@ import { PageLoading } from "@/components/shared/page-loading";
 import { SectionCard } from "@/components/shared/section-card";
 import { CategoryRow } from "@/components/shared/category-row";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getIcon } from "@/lib/icon-map";
-import type { CategoryKind } from "@/types";
+import type { Category, CategoryKind } from "@/types";
 
 // Icons offered when creating a category (all present in lib/icon-map).
 const CATEGORY_ICONS = [
@@ -27,6 +29,9 @@ const CATEGORY_ICONS = [
   "bar-chart-3", "tag", "circle-dot",
 ];
 
+const deleteCategoriesOnServer = (ids: string[]) =>
+  Promise.all(ids.map((id) => deleteCategoryAction(id)));
+
 export default function CategoriesPage() {
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
@@ -34,7 +39,6 @@ export default function CategoriesPage() {
   const incomeCategories = useFinanceStore((s) => s.incomeCategories);
   const expenseCategories = useFinanceStore((s) => s.expenseCategories);
   const addCategoryCache = useFinanceStore((s) => s.addCategory);
-  const deleteCategoryCache = useFinanceStore((s) => s.deleteCategory);
   const t = useTranslations("categories");
   const tc = useTranslations("common");
   const catLabel = useCategoryLabel();
@@ -102,13 +106,16 @@ export default function CategoriesPage() {
     }
   }
 
-  async function handleDelete(id: string) {
-    try {
-      await deleteCategoryAction(id);
-      deleteCategoryCache(id);
-    } catch {
-      // keep the category if the server rejected the delete
-    }
+  // Delete = confirm, then remove with a few seconds to undo (UndoProvider).
+  // Transactions keep their category label: deleting a category never touches them.
+  const [toDelete, setToDelete] = useState<(Category & { recordCount: number }) | null>(null);
+  const deleteIncomeCategories = useUndoableDelete("incomeCategories", deleteCategoriesOnServer);
+  const deleteExpenseCategories = useUndoableDelete("expenseCategories", deleteCategoriesOnServer);
+
+  function confirmDelete() {
+    if (!toDelete) return;
+    const remove = toDelete.type === "income" ? deleteIncomeCategories : deleteExpenseCategories;
+    remove([toDelete], tc("deletedToast", { label: catLabel(toDelete.name) }));
   }
 
   if (!hydrated) return <PageLoading cards={2} />;
@@ -145,7 +152,7 @@ export default function CategoriesPage() {
                   total={cat.total}
                   percentage={totalInc > 0 ? (cat.total / totalInc) * 100 : 0}
                   iconBgClassName="bg-income/10 text-income"
-                  onDelete={() => handleDelete(cat.id)}
+                  onDelete={() => setToDelete(cat)}
                   deleteLabel={t("deleteCategory")}
                 />
               ))}
@@ -168,7 +175,7 @@ export default function CategoriesPage() {
                   total={cat.total}
                   percentage={totalExp > 0 ? (cat.total / totalExp) * 100 : 0}
                   iconBgClassName="bg-expense/10 text-expense"
-                  onDelete={() => handleDelete(cat.id)}
+                  onDelete={() => setToDelete(cat)}
                   deleteLabel={t("deleteCategory")}
                 />
               ))}
@@ -178,6 +185,24 @@ export default function CategoriesPage() {
       </div>
 
       {/* Add Category Dialog */}
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={t("deleteTitle")}
+        onConfirm={confirmDelete}
+      >
+        {toDelete && (
+          <div className="space-y-1">
+            <p className="font-medium">{catLabel(toDelete.name)}</p>
+            {toDelete.recordCount > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t("deleteKeepsTransactions", { count: toDelete.recordCount })}
+              </p>
+            )}
+          </div>
+        )}
+      </ConfirmDialog>
+
       <AddEditDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

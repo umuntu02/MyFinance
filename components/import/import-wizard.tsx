@@ -27,6 +27,7 @@ import type { ImportMapping, ImportProfile } from "@/types";
 import { FileDrop } from "./file-drop";
 import { MappingStep } from "./mapping-step";
 import { PreviewStep } from "./preview-step";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 
 type Step = "upload" | "mapping" | "preview" | "done";
 type FlowStep = Exclude<Step, "done">;
@@ -71,8 +72,12 @@ function Stepper({ current }: { current: Step }) {
   );
 }
 
+const deleteProfilesOnServer = (ids: string[]) =>
+  Promise.all(ids.map((id) => deleteImportProfileAction(id)));
+
 export function ImportWizard() {
   const t = useTranslations("import");
+  const tc = useTranslations("common");
 
   const incomes = useFinanceStore((s) => s.incomes);
   const expenses = useFinanceStore((s) => s.expenses);
@@ -81,7 +86,6 @@ export function ImportWizard() {
   const importProfiles = useFinanceStore((s) => s.importProfiles);
   const hydrate = useFinanceStore((s) => s.hydrate);
   const upsertProfileCache = useFinanceStore((s) => s.upsertImportProfile);
-  const deleteProfileCache = useFinanceStore((s) => s.deleteImportProfile);
 
   const [step, setStep] = useState<Step>("upload");
   const [fileName, setFileName] = useState("");
@@ -158,9 +162,11 @@ export function ImportWizard() {
     upsertProfileCache(saved);
   }
 
-  async function handleDeleteProfile(id: string) {
-    await deleteImportProfileAction(id);
-    deleteProfileCache(id);
+  // Profile deletion: confirmed in MappingStep, then undoable for a few seconds.
+  const deleteProfiles = useUndoableDelete("importProfiles", deleteProfilesOnServer);
+
+  function handleDeleteProfile(profile: ImportProfile) {
+    deleteProfiles([profile], tc("deletedToast", { label: profile.name }));
   }
 
   function goToPreview() {

@@ -46,7 +46,11 @@
     "records": "{count, plural, one {# opération} other {# opérations}}",
     "complete": "{percent} atteint",
     "left": "Reste {amount}",
-    "noRecords": "Aucune opération."
+    "noRecords": "Aucune opération.",
+    "undo": "Annuler",
+    "deletedToast": "Supprimé : {label}",
+    "deleteUndoHint": "Vous pourrez annuler pendant quelques secondes.",
+    "deleteFailed": "La suppression a échoué. L'élément a été rétabli."
   },
   "sidebar": {
     "overview": "APERÇU",
@@ -137,7 +141,8 @@
     "sourceDesc": "Source / Description",
     "sourcePlaceholder": "ex. Salaire mensuel",
     "notesOptional": "Notes (optionnel)",
-    "notesPlaceholder": "Notes supplémentaires…"
+    "notesPlaceholder": "Notes supplémentaires…",
+    "deleteTitle": "Supprimer ce revenu ?"
   },
   "expenses": {
     "title": "Dépenses",
@@ -162,7 +167,8 @@
     "addDesc": "Enregistrer une nouvelle dépense.",
     "descriptionPlaceholder": "ex. Courses alimentaires",
     "budgetWarning": "Attention : {percent} utilisés",
-    "noBudget": "Aucun budget défini"
+    "noBudget": "Aucun budget défini",
+    "deleteTitle": "Supprimer cette dépense ?"
   },
   "savingsGoals": {
     "title": "Objectifs d'épargne",
@@ -186,7 +192,8 @@
     "amountSaved": "Montant épargné",
     "goalAmount": "Montant de l'objectif",
     "targetDateLabel": "Date cible",
-    "icon": "Icône"
+    "icon": "Icône",
+    "deleteTitle": "Supprimer cet objectif ?"
   },
   "monthlyReport": {
     "title": "Rapport mensuel",
@@ -224,7 +231,9 @@
     "create": "Ajouter la catégorie",
     "deleteCategory": "Supprimer la catégorie",
     "noCategories": "Aucune catégorie pour le moment.",
-    "duplicateError": "Une catégorie portant ce nom existe déjà."
+    "duplicateError": "Une catégorie portant ce nom existe déjà.",
+    "deleteTitle": "Supprimer cette catégorie ?",
+    "deleteKeepsTransactions": "{count, plural, one {# opération garde} other {# opérations gardent}} ce nom de catégorie."
   },
   "settings": {
     "title": "Paramètres",
@@ -392,7 +401,8 @@
     "goToDashboard": "Aller au tableau de bord",
     "labelCleanup": "Nettoyage du libellé",
     "labelCleanupPlaceholder": "ex. CARTE ou PAIEMENT CB",
-    "labelCleanupHint": "Texte à retirer de chaque libellé (insensible à la casse). Laissez vide pour conserver les libellés tels quels."
+    "labelCleanupHint": "Texte à retirer de chaque libellé (insensible à la casse). Laissez vide pour conserver les libellés tels quels.",
+    "deleteProfileTitle": "Supprimer ce profil d'import ?"
   },
   "charts": {
     "income": "Revenus",

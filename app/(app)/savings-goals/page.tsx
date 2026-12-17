@@ -14,6 +14,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { AddEditDialog } from "@/components/shared/add-edit-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getIcon } from "@/lib/icon-map";
@@ -24,6 +26,9 @@ const GOAL_ICONS = [
   "graduation-cap", "baby", "gift", "piggy-bank", "star", "target",
 ];
 
+const deleteGoalsOnServer = (ids: string[]) =>
+  Promise.all(ids.map((id) => deleteGoalAction(id)));
+
 function emptyForm(): Omit<SavingsGoal, "id"> {
   return { name: "", icon: "piggy-bank", saved: 0, target: 0, targetDate: "" };
 }
@@ -33,7 +38,6 @@ export default function SavingsGoalsPage() {
   const hydrated = useFinanceStore((s) => s.hydrated);
   const addGoal = useFinanceStore((s) => s.addGoal);
   const updateGoalCache = useFinanceStore((s) => s.updateGoal);
-  const deleteGoalCache = useFinanceStore((s) => s.deleteGoal);
   const t  = useTranslations("savingsGoals");
   const tc = useTranslations("common");
   const fmt = useFormat();
@@ -84,13 +88,13 @@ export default function SavingsGoalsPage() {
     }
   }
 
-  async function handleDelete(id: string) {
-    try {
-      await deleteGoalAction(id);
-      deleteGoalCache(id);
-    } catch {
-      // keep the goal if the server rejected the delete
-    }
+  // Delete = confirm, then remove with a few seconds to undo (UndoProvider).
+  const [toDelete, setToDelete] = useState<SavingsGoal | null>(null);
+  const deleteGoals = useUndoableDelete("savingsGoals", deleteGoalsOnServer);
+
+  function confirmDelete() {
+    if (!toDelete) return;
+    deleteGoals([toDelete], tc("deletedToast", { label: toDelete.name }));
   }
 
   if (!hydrated) return <PageLoading cards={3} />;
@@ -149,7 +153,8 @@ export default function SavingsGoalsPage() {
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 cursor-pointer text-muted-foreground hover:text-expense"
-                      onClick={() => handleDelete(goal.id)}
+                      onClick={() => setToDelete(goal)}
+                      aria-label={tc("delete")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -204,6 +209,21 @@ export default function SavingsGoalsPage() {
       </div>
 
       {/* Add / Edit Dialog */}
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={t("deleteTitle")}
+        onConfirm={confirmDelete}
+      >
+        {toDelete && (
+          <p>
+            <span className="font-medium">{toDelete.name}</span>
+            {" · "}
+            {fmt.money(toDelete.saved)} / {fmt.money(toDelete.target)}
+          </p>
+        )}
+      </ConfirmDialog>
+
       <AddEditDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

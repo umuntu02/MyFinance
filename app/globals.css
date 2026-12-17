@@ -173,3 +173,12 @@
   .text-brand-gold { color: var(--brand-gold); }
   .bg-brand-gold { background-color: var(--brand-gold); }
 }
+
+/* Undo toast countdown (components/providers/undo-provider.tsx). */
+@keyframes undo-countdown {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="undo-countdown"] { animation: none !important; }
+}

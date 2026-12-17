@@ -46,7 +46,11 @@
     "records": "{count, plural, one {# voce} other {# voci}}",
     "complete": "{percent} completato",
     "left": "Mancano {amount}",
-    "noRecords": "Nessuna voce."
+    "noRecords": "Nessuna voce.",
+    "undo": "Annulla",
+    "deletedToast": "Eliminato: {label}",
+    "deleteUndoHint": "Potrai annullare per qualche secondo.",
+    "deleteFailed": "Eliminazione non riuscita. L'elemento è stato ripristinato."
   },
   "sidebar": {
     "overview": "PANORAMICA",
@@ -137,7 +141,8 @@
     "sourceDesc": "Fonte / Descrizione",
     "sourcePlaceholder": "es. Stipendio mensile",
     "notesOptional": "Note (opzionale)",
-    "notesPlaceholder": "Eventuali note aggiuntive…"
+    "notesPlaceholder": "Eventuali note aggiuntive…",
+    "deleteTitle": "Eliminare questa entrata?"
   },
   "expenses": {
     "title": "Spese",
@@ -162,7 +167,8 @@
     "addDesc": "Registra una nuova spesa.",
     "descriptionPlaceholder": "es. Spesa alimentare",
     "budgetWarning": "Attenzione: {percent} usato",
-    "noBudget": "Nessun budget impostato"
+    "noBudget": "Nessun budget impostato",
+    "deleteTitle": "Eliminare questa spesa?"
   },
   "savingsGoals": {
     "title": "Obiettivi di Risparmio",
@@ -186,7 +192,8 @@
     "amountSaved": "Importo Risparmiato",
     "goalAmount": "Importo Obiettivo",
     "targetDateLabel": "Data Obiettivo",
-    "icon": "Icona"
+    "icon": "Icona",
+    "deleteTitle": "Eliminare questo obiettivo?"
   },
   "monthlyReport": {
     "title": "Report Mensile",
@@ -224,7 +231,9 @@
     "create": "Add Category",
     "deleteCategory": "Delete category",
     "noCategories": "No categories yet.",
-    "duplicateError": "A category with this name already exists."
+    "duplicateError": "A category with this name already exists.",
+    "deleteTitle": "Eliminare questa categoria?",
+    "deleteKeepsTransactions": "{count, plural, one {# movimento mantiene} other {# movimenti mantengono}} questo nome di categoria."
   },
   "settings": {
     "title": "Impostazioni",
@@ -392,7 +401,8 @@
     "goToDashboard": "Go to dashboard",
     "labelCleanup": "Label cleanup",
     "labelCleanupPlaceholder": "e.g. CARTE or PAIEMENT CB",
-    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is."
+    "labelCleanupHint": "Text to remove from every label (case-insensitive). Leave empty to keep labels as-is.",
+    "deleteProfileTitle": "Eliminare questo profilo di importazione?"
   },
   "charts": {
     "income": "Entrate",

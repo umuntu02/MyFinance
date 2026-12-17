@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SectionCard } from "@/components/shared/section-card";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { buildPreview } from "@/lib/import";
 import type { SheetTable } from "@/lib/import";
@@ -28,7 +29,7 @@ type MappingStepProps = {
   profiles: ImportProfile[];
   onLoadProfile: (profile: ImportProfile) => void;
   onSaveProfile: (name: string) => Promise<void>;
-  onDeleteProfile: (id: string) => Promise<void>;
+  onDeleteProfile: (profile: ImportProfile) => void;
   onBack: () => void;
   onContinue: () => void;
 };
@@ -85,7 +86,6 @@ export function MappingStep({
 
   const [profileName, setProfileName] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const update = (patch: Partial<ImportMapping>) => setMapping({ ...mapping, ...patch });
 
@@ -122,14 +122,8 @@ export function MappingStep({
     }
   }
 
-  async function handleDeleteProfile(id: string) {
-    setDeletingId(id);
-    try {
-      await onDeleteProfile(id);
-    } finally {
-      setDeletingId(null);
-    }
-  }
+  // Confirm first; the deletion itself is undoable for a few seconds.
+  const [profileToDelete, setProfileToDelete] = useState<ImportProfile | null>(null);
 
   const dateFormats: { id: DateFormatId; label: string }[] = [
     { id: "auto", label: t("fmtAuto") },
@@ -140,6 +134,15 @@ export function MappingStep({
 
   return (
     <div className="space-y-4">
+      <ConfirmDialog
+        open={profileToDelete !== null}
+        onOpenChange={(open) => !open && setProfileToDelete(null)}
+        title={t("deleteProfileTitle")}
+        onConfirm={() => profileToDelete && onDeleteProfile(profileToDelete)}
+      >
+        {profileToDelete && <p className="font-medium">{profileToDelete.name}</p>}
+      </ConfirmDialog>
+
       {/* Saved profiles */}
       <SectionCard title={t("profiles")}>
         <div className="space-y-3">
@@ -163,14 +166,9 @@ export function MappingStep({
                     type="button"
                     aria-label={t("deleteProfile")}
                     className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-destructive cursor-pointer"
-                    onClick={() => handleDeleteProfile(p.id)}
-                    disabled={deletingId === p.id}
+                    onClick={() => setProfileToDelete(p)}
                   >
-                    {deletingId === p.id ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                    ) : (
-                      <X className="h-3 w-3" />
-                    )}
+                    <X className="h-3 w-3" />
                   </button>
                 </div>
               ))}
