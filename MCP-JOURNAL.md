@@ -13,8 +13,11 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 | B. OAuth + outils de lecture | fait | voir `git log` |
 | C. Outils d'écriture + annulation | fait | voir `git log` |
 | Docs (`docs/mcp.md`) + essai local + `RECAP-MCP.md` | fait | voir `git log` |
+| Fusion + déploiement (demandés le 18/12) | fait | `main` = `d086d8e` |
+| Lot 2 : extraction `lib/core` (règles, virements) | fait | voir `git log` |
+| Lot 2 : outils règles + virements internes | en cours | |
 
-Point de reprise : **terminé**. Reste à faire par toi : voir `RECAP-MCP.md`.
+Point de reprise : **lot 2, outils** (voir « Plan du lot 2 »).
 
 ## Plan (une page)
 
@@ -64,6 +67,30 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 
 **Fin** : `docs/mcp.md`, script d'essai local du parcours OAuth + appel de chaque outil,
 `RECAP-MCP.md`.
+
+## Plan du lot 2 (demandé le 18/12, après la mise en production)
+
+- **Extraction** (commit à part, tests au vert) : `lib/core/transfers.ts` (`loadTransfers`,
+  `decideTransfer`, `removeTransfer`, cœur de `decide()` et `removeTransfer` des Server Actions,
+  qui les appellent après `requireUserId()`), `lib/core/rules.ts` (`loadRules`). `getUserData`
+  les appelle aussi. Aucun changement de comportement.
+- `list_rules` (lecture) : mot-clé, catégorie, type, nombre de transactions de ce type dont le
+  libellé contient le mot-clé (même correspondance que le catégoriseur), dont combien sont dans
+  une autre catégorie, et des signaux de règle absurde : mot grammatical ou bancaire seul
+  (`votre`, `vir`), catégorie qui n'existe plus, aucune transaction touchée. Règles de
+  l'utilisateur seulement (les règles intégrées ne se modifient pas).
+- `list_internal_transfers` (lecture) : paires proposées (`findTransferCandidates`, mêmes
+  entrées que l'écran), confirmées et écartées, avec les deux jambes (date, libellé, montant,
+  compte). Filtre de statut et de période ; nombres exacts par statut, jamais de troncature muette.
+- `confirm_internal_transfer`, `reject_internal_transfer` (écriture) : `decideTransfer`, journalisé
+  dans `McpChange` (avant = décision précédente ou rien, après = décision enregistrée, dates
+  comprises), dans la même transaction.
+- `undo_internal_transfer` (écriture) : `removeTransfer`, journalisé.
+- `undo_change` sait aussi défaire ces entrées : compare l'état actuel de la paire à `after`, sinon
+  `STALE` sans rien toucher ; remet `before` exactement (statut, dates, même id).
+- `create_rule` : **non codé** (contredit « aucun outil MCP ne crée de règle »).
+- Tests : isolation entre utilisateurs, refus (`NOT_FOUND`, montants différents, jambe déjà liée),
+  journal, annulation exacte et `STALE`, aucune `CategoryRule` créée, accès `read` sans écriture.
 
 ## Décisions
 

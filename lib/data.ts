@@ -11,8 +11,6 @@ import {
   serializeGoal,
   serializePrefs,
   serializeImportProfile,
-  serializeRule,
-  serializeTransfer,
   serializeRecurring,
   serializeTontine,
   serializeOccurrence,
@@ -22,7 +20,9 @@ import { ensureDefaultCategories } from "@/lib/user-seed";
 import { loadCoupleState } from "@/lib/couple-server";
 import { loadAccounts } from "@/lib/core/accounts";
 import { loadCategories } from "@/lib/core/categories";
+import { loadRules } from "@/lib/core/rules";
 import { loadExpenses, loadIncomes } from "@/lib/core/transactions";
+import { loadTransfers } from "@/lib/core/transfers";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-side data layer (step 6.3)
@@ -64,8 +64,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     loadCategories(userId),
     prisma.importProfile.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.userPrefs.findUnique({ where: { userId } }),
-    prisma.categoryRule.findMany({ where: { userId }, orderBy: { keyword: "asc" } }),
-    prisma.transfer.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    loadRules(userId),
+    loadTransfers(userId),
     loadAccounts(userId),
     prisma.recurring.findMany({ where: { userId }, orderBy: { label: "asc" } }),
     prisma.tontine.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -84,8 +84,8 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     incomeCategories: allCategories.filter((c) => c.type === "income"),
     expenseCategories: allCategories.filter((c) => c.type === "expense"),
     importProfiles: importProfiles.map(serializeImportProfile),
-    categoryRules: rules.map(serializeRule),
-    transfers: transfers.map(serializeTransfer),
+    categoryRules: rules,
+    transfers,
     bankAccounts: accounts,
     recurrings: recurrings.map(serializeRecurring),
     tontines: tontines.map(serializeTontine),
