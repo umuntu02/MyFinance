@@ -70,7 +70,8 @@ describe("who can write", () => {
   it("a write access sees the write tools, annotated as destructive", () => {
     const tools = toolsFor(writer());
     expect(tools.map((t) => t.name)).toEqual([
-      "list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes", "bulk_update_category", "undo_change",
+      "list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes", "list_rules", "list_internal_transfers",
+      "bulk_update_category", "undo_change", "confirm_internal_transfer", "reject_internal_transfer", "undo_internal_transfer",
     ]);
     for (const t of tools.filter((x) => x.write)) expect(t.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
   });

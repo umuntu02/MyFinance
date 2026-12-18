@@ -143,6 +143,11 @@ try {
      ($2, CURRENT_DATE, 'CB SMOKE FICTIF 2', 'Other', 7.5, 'Paid', $3, now())`,
     [`smoke-${randomBytes(4).toString("hex")}`, `smoke-${randomBytes(4).toString("hex")}`, user.id],
   );
+  // A categorisation rule of the user's, for list_rules (read only over MCP).
+  await db.query(
+    `INSERT INTO "CategoryRule" (id, type, keyword, category, "userId", "updatedAt") VALUES ($1, 'expense', 'smoke', 'Other', $2, now())`,
+    [`smoke-rule-${randomBytes(4).toString("hex")}`, user.id],
+  );
 
   // 2. Discovery.
   const prm = await (await api("/.well-known/oauth-protected-resource/api/mcp")).json();
@@ -156,7 +161,7 @@ try {
   const readTokens = await authorize("read write offline_access", "read offline_access");
   const reader = await mcpClient(readTokens.access_token);
   const readTools = (await reader.listTools()).tools.map((t) => t.name);
-  check("read access sees the 5 read tools only", JSON.stringify(readTools) === JSON.stringify(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes"]), readTools.join(", "));
+  check("read access sees the 7 read tools only", JSON.stringify(readTools) === JSON.stringify(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes", "list_rules", "list_internal_transfers"]), readTools.join(", "));
   const list = await tool(reader, "list_transactions", { limit: 10 });
   check("list_transactions", !list.isError && list.data.total_matching === 2, `${list.data.total_matching} rows`);
   const summary = await tool(reader, "get_summary");
@@ -167,6 +172,10 @@ try {
   check("list_accounts", !accounts.isError && Array.isArray(accounts.data.accounts));
   const changes = await tool(reader, "list_recent_changes");
   check("list_recent_changes", !changes.isError && Array.isArray(changes.data.changes));
+  const rulesList = await tool(reader, "list_rules");
+  check("list_rules", !rulesList.isError && rulesList.data.rules.some((r) => r.keyword === "smoke" && r.matches === 2), `${rulesList.data.total} rule(s)`);
+  const transfers = await tool(reader, "list_internal_transfers");
+  check("list_internal_transfers", !transfers.isError && transfers.data.counts.proposed === 0, JSON.stringify(transfers.data.counts));
   // The SDK itself refuses a tool the server did not list; the server refuses it too.
   const forbidden = await tool(reader, "bulk_update_category", { type: "expense", search: "smoke", category: "Shopping" }).catch(() => ({ isError: true }));
   check("a write tool is refused to a read access", forbidden.isError);
@@ -211,8 +220,34 @@ try {
     check("rows now in the new category", after.data.total_matching === 2);
     const undo = await tool(writer, "undo_change", { change_id: applied.data.change_id });
     check("undo_change puts them back", !undo.isError && undo.data.restored === 2);
+
+    // Internal transfers: a fictitious pair between two of the user's accounts.
+    await db.query(
+      `INSERT INTO "Expense" (id, date, description, category, amount, status, "userId", "updatedAt") VALUES ($1, CURRENT_DATE, 'VIR VERS LIVRET SMOKE', 'Other', 30, 'Paid', $2, now())`,
+      [`smoke-out-${user.id}`, user.id],
+    );
+    await db.query(
+      `INSERT INTO "Income" (id, date, source, category, amount, "userId", "updatedAt") VALUES ($1, CURRENT_DATE, 'VIR RECU SMOKE', 'Other', 30, $2, now())`,
+      [`smoke-in-${user.id}`, user.id],
+    );
+    const proposed = await tool(writer, "list_internal_transfers", { status: "proposed" });
+    const pair = proposed.data.items?.[0];
+    check("the pair is proposed", !proposed.isError && proposed.data.total_matching === 1 && pair?.expense.id === `smoke-out-${user.id}`);
+    const confirmed = await tool(writer, "confirm_internal_transfer", { expense_id: pair?.expense.id, income_id: pair?.income.id });
+    check("confirm_internal_transfer", !confirmed.isError && confirmed.data.status === "confirmed" && !!confirmed.data.change_id);
+    const left = await tool(writer, "list_transactions", { search: "smoke" });
+    check("a confirmed transfer leaves the totals", !left.isError && !left.data.items.some((t) => t.id === pair?.expense.id));
+    const undoConfirm = await tool(writer, "undo_change", { change_id: confirmed.data.change_id });
+    check("undo_change forgets the confirmation", !undoConfirm.isError && undoConfirm.data.restored === 1);
+    const rejected = await tool(writer, "reject_internal_transfer", { expense_id: pair?.expense.id, income_id: pair?.income.id });
+    check("reject_internal_transfer", !rejected.isError && rejected.data.status === "rejected");
+    const forgotten = await tool(writer, "undo_internal_transfer", { transfer_id: rejected.data.transfer_id });
+    check("undo_internal_transfer", !forgotten.isError && forgotten.data.forgotten_status === "rejected");
+    const again = await tool(writer, "list_internal_transfers", { status: "proposed" });
+    check("the pair is proposed again", again.data.total_matching === 1);
+
     const rules = await db.query(`SELECT count(*)::int AS n FROM "CategoryRule" WHERE "userId" = $1`, [user.id]);
-    check("no categorisation rule was created", rules.rows[0].n === 0);
+    check("no categorisation rule was created (only the seeded one)", rules.rows[0].n === 1);
   }
   await writer.close();
 } catch (err) {

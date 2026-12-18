@@ -228,7 +228,7 @@ describe("isolation between users", () => {
 
 describe("read access", () => {
   it("sees only read tools", () => {
-    expect(toolsFor(asAlice()).map((t) => t.name)).toEqual(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes"]);
+    expect(toolsFor(asAlice()).map((t) => t.name)).toEqual(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes", "list_rules", "list_internal_transfers"]);
     expect(toolsFor(asAlice()).every((t) => t.annotations.readOnlyHint && !t.annotations.destructiveHint)).toBe(true);
   });
 });

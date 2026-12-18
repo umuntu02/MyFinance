@@ -75,6 +75,24 @@ const STOP_WORDS = new Set([
 ]);
 
 /**
+ * Whether a categorisation rule's keyword is in a label: the same whole-word
+ * phrase match as the categoriser (read only; used to count what a rule
+ * touches).
+ */
+export function ruleMatchesLabel(label: string, keyword: string): boolean {
+  return containsPhrase(words(label), words(keyword));
+}
+
+/**
+ * Whether a keyword holds only grammar or payment-method words ("votre",
+ * "vir", "de la"): such a rule names no payee and matches unrelated labels.
+ */
+export function isGrammarKeyword(keyword: string): boolean {
+  const w = words(keyword);
+  return w.length > 0 && w.every((x) => STOP_WORDS.has(x) || NOISE.has(x));
+}
+
+/**
  * The keyword to learn from a label the user re-categorised: its first
  * meaningful word (no payment-method noise, no grammar word, no numbers /
  * dates / references). "CB CARREFOUR CITY 12/03 PARIS" → "carrefour";

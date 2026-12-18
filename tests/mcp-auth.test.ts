@@ -88,7 +88,7 @@ describe("the /api/mcp route", () => {
   it("lists the read tools and runs one for a consented read access", async () => {
     await consent(alice.id, clientId, ["read", "offline_access"]);
     const bearer = await token({ sub: alice.id, azp: clientId, scope: "read offline_access" });
-    expect(await toolNames(bearer)).toEqual(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes"]);
+    expect(await toolNames(bearer)).toEqual(["list_transactions", "get_summary", "list_categories", "list_accounts", "list_recent_changes", "list_rules", "list_internal_transfers"]);
 
     const res = await rpc(bearer, "tools/call", { name: "get_summary", arguments: { from: "2026-12-01", to: "2026-12-31" } });
     const body = await result(res);

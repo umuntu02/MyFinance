@@ -7,7 +7,8 @@ import { checkCategory, checkCategoryChange, findTransactions, type TxType } fro
 import type { Db } from "@/lib/core/db";
 import { McpToolError } from "../errors";
 import type { McpAccess } from "../access";
-import { defineTool, filterFields, LABELS_ARE_DATA, money, toFilter, type ToolAnnotations, type ToolDef } from "./shared";
+import { isTransferState, undoTransferChange, type TransferChangeState } from "./transfers";
+import { defineTool, filterFields, LABELS_ARE_DATA, money, toFilter, WRITE, type ToolDef } from "./shared";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Write tools (scope `write`, and never when MCP_READ_ONLY=true). Each change
@@ -19,8 +20,6 @@ import { defineTool, filterFields, LABELS_ARE_DATA, money, toFilter, type ToolAn
 export const MAX_ROWS = 500;
 export const PREVIEW_TTL_MS = 10 * 60 * 1000;
 const SAMPLE_SIZE = 10;
-
-const WRITE: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
 
 /** One row's state in a change log entry. */
 type RowState = { id: string; category: string; updatedAt: string };
@@ -209,8 +208,9 @@ export const undoChange = defineTool({
   name: "undo_change",
   title: "Undo an MCP change",
   description:
-    "Undo one change made through this MCP server (change_id from bulk_update_category or list_recent_changes): every row gets back its exact previous values. " +
-    "Refused with STALE, without touching anything, if a row was modified since that change (the response lists them). Undoing is itself logged and can be undone.",
+    "Undo one change made through this MCP server (change_id from a write tool or list_recent_changes): a category change gives every row back its exact previous category; " +
+    "an internal transfer decision (confirm, reject, forget) is put back exactly as it was. " +
+    "Refused with STALE, without touching anything, if what it changed was modified since (the response lists the ids). Undoing is itself logged and can be undone.",
   write: true,
   annotations: WRITE,
   inputSchema: z.object({
@@ -221,6 +221,38 @@ export const undoChange = defineTool({
     const change = await prisma.mcpChange.findFirst({ where: { id: input.change_id, userId: access.userId } });
     if (!change) throw new McpToolError("NOT_FOUND", "No such change.");
     if (change.undoneAt) throw new McpToolError("ALREADY_UNDONE", "This change was already undone.");
+
+    /** Mark the change undone, put back what it undid if it was an undo, and log the undo. */
+    async function settle(tx: Db, before: Prisma.InputJsonValue, after: Prisma.InputJsonValue, undoneOf: unknown) {
+      const marked = await tx.mcpChange.updateMany({ where: { id: change!.id, undoneAt: null }, data: { undoneAt: new Date() } });
+      if (marked.count !== 1) throw new McpToolError("ALREADY_UNDONE", "This change was already undone.");
+      // Undoing an undo puts the original change back in force: it is no
+      // longer undone (and can be undone again).
+      if (typeof undoneOf === "string") {
+        await tx.mcpChange.updateMany({ where: { id: undoneOf, userId: access.userId }, data: { undoneAt: null } });
+      }
+      return tx.mcpChange.create({
+        data: { userId: access.userId, clientId: access.clientId, tool: "undo_change", summary: `Undo of ${change!.id}: ${change!.summary}`, before, after },
+      });
+    }
+
+    // An internal transfer decision (confirm / reject / undo_internal_transfer).
+    if (isTransferState(change.before) && isTransferState(change.after)) {
+      const before = change.before as TransferChangeState;
+      const after = change.after as TransferChangeState;
+      return prisma.$transaction(async (tx) => {
+        const restored = await undoTransferChange(tx, access.userId, before.transfer, after.transfer);
+        const log = await settle(
+          tx,
+          { kind: "transfer", transfer: after.transfer } satisfies TransferChangeState,
+          { kind: "transfer", transfer: restored, undoes: change.id } satisfies TransferChangeState,
+          after.undoes,
+        );
+        return { undone_change_id: change.id, restored: 1, change_id: log.id };
+      });
+    }
+
+    // A category change (bulk_update_category).
     const before = asState(change.before);
     const after = asState(change.after);
     const type = after.type;
@@ -242,24 +274,13 @@ export const undoChange = defineTool({
           if (!old) throw new McpToolError("INVALID_CHANGE", "This change cannot be undone.");
           await moveRow(tx, access.userId, type, r, old.category, old.updatedAt);
         }
-        const marked = await tx.mcpChange.updateMany({ where: { id: change.id, undoneAt: null }, data: { undoneAt: new Date() } });
-        if (marked.count !== 1) throw new McpToolError("ALREADY_UNDONE", "This change was already undone.");
-        // Undoing an undo puts the original change back in force: it is no
-        // longer undone (and can be undone again).
-        if (typeof after.undoes === "string") {
-          await tx.mcpChange.updateMany({ where: { id: after.undoes, userId: access.userId }, data: { undoneAt: null } });
-        }
         const restored = await currentRows(tx, access.userId, type, ids);
-        const log = await tx.mcpChange.create({
-          data: {
-            userId: access.userId,
-            clientId: access.clientId,
-            tool: "undo_change",
-            summary: `Undo of ${change.id}: ${change.summary}`,
-            before: { type, rows: after.rows } satisfies ChangeState,
-            after: { type, rows: ids.map((i) => restored.get(i)!), undoes: change.id } satisfies ChangeState,
-          },
-        });
+        const log = await settle(
+          tx,
+          { type, rows: after.rows } satisfies ChangeState,
+          { type, rows: ids.map((i) => restored.get(i)!), undoes: change.id } satisfies ChangeState,
+          after.undoes,
+        );
         return { undone_change_id: change.id, restored: ids.length, change_id: log.id };
       },
       { timeout: 30_000 },
