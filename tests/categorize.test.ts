@@ -47,6 +47,19 @@ describe("user rules", () => {
     expect(keywordFor("VIR 12/03 4521")).toBeNull();
   });
 
+  it("never learn a French or English grammar word", () => {
+    expect(keywordFor("VIR DE VOTRE COMPTE LIVRET")).toBe("compte");
+    expect(keywordFor("PAIEMENT POUR NOTRE CRECHE")).toBe("creche");
+    expect(keywordFor("CB CHEZ MON BOUCHER")).toBe("boucher");
+    expect(keywordFor("Virement avec ma soeur")).toBe("soeur");
+    expect(keywordFor("Payment for your Netflix plan")).toBe("netflix");
+    expect(keywordFor("Transfer from the savings")).toBe("transfer");
+    expect(keywordFor("VIR DES NOS VOS MES")).toBeNull();
+    for (const w of ["votre", "notre", "pour", "avec", "chez", "mon", "des", "the", "your", "with", "from"]) {
+      expect(keywordFor(`${w.toUpperCase()} 12/03`)).toBeNull();
+    }
+  });
+
   it("normalise accents, case and punctuation", () => {
     expect(normalizeLabel("  Prélèvement  É.D.F.  ")).toBe("prelevement e d f");
   });

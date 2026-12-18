@@ -58,14 +58,31 @@ function containsPhrase(haystack: string[], needle: string[]): boolean {
   return false;
 }
 
+// Grammar words (French and English) that never name a payee: "VIR DE VOTRE
+// COMPTE" must not teach the rule "votre". Used by keywordFor only, so the
+// signatures and short names of the scheduled payments are unchanged.
+const STOP_WORDS = new Set([
+  // French
+  "votre", "vos", "notre", "nos", "mon", "ma", "mes", "ton", "ta", "tes", "son", "ses", "leur",
+  "leurs", "pour", "avec", "chez", "des", "une", "un", "dans", "sans", "sous", "vers", "entre",
+  "depuis", "apres", "avant", "selon", "que", "qui", "quoi", "dont", "cette", "ces", "cet", "ce",
+  "est", "pas", "plus", "tout", "tous", "toute", "toutes", "autre", "autres", "mme", "mlle", "mr",
+  "monsieur", "madame", "m", "vous", "nous", "moi", "toi", "lui", "elle", "eux", "ici",
+  // English
+  "the", "and", "for", "with", "from", "your", "yours", "our", "ours", "you", "my", "his", "her",
+  "their", "its", "this", "that", "these", "those", "into", "onto", "via", "per", "not", "all",
+  "any", "mrs", "miss", "of", "to", "in", "on", "at", "by", "an",
+]);
+
 /**
  * The keyword to learn from a label the user re-categorised: its first
- * meaningful word (no payment-method noise, no numbers / dates / references).
- * "CB CARREFOUR CITY 12/03 PARIS" → "carrefour". Null when nothing usable.
+ * meaningful word (no payment-method noise, no grammar word, no numbers /
+ * dates / references). "CB CARREFOUR CITY 12/03 PARIS" → "carrefour";
+ * "VIR DE VOTRE COMPTE LIVRET" → "compte". Null when nothing usable.
  */
 export function keywordFor(label: string): string | null {
   for (const w of words(label)) {
-    if (w.length < 3 || NOISE.has(w) || /\d/.test(w)) continue;
+    if (w.length < 3 || NOISE.has(w) || STOP_WORDS.has(w) || /\d/.test(w)) continue;
     return w;
   }
   return null;
