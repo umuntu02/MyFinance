@@ -9,12 +9,12 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 |---|---|---|
 | Plan | fait | (ce fichier) |
 | A. `keywordFor()` : mots vides FR/EN | fait | voir `git log` |
-| B0. Extraction `lib/core` (lot 1) | à faire | |
+| B0. Extraction `lib/core` (lot 1) | fait | voir `git log` |
 | B. OAuth + outils de lecture | à faire | |
 | C. Outils d'écriture + annulation | à faire | |
 | Docs (`docs/mcp.md`) + essai local + `RECAP-MCP.md` | à faire | |
 
-Point de reprise : **B0**.
+Point de reprise : **B** (OAuth + lecture).
 
 ## Plan (une page)
 
@@ -77,6 +77,12 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 5. **Révocation malgré les JWT** : les jetons d'accès MCP sont des JWT non révocables en eux-mêmes.
    Chaque requête vérifie donc en base que le consentement existe encore ; révoquer dans /settings
    supprime le consentement (refus immédiat) et les jetons de rafraîchissement.
+
+6. **ESLint** : lancé sur `app lib tests components` (ou `eslint . --ignore-pattern .claude`) : les
+   seules erreurs du `eslint` nu viennent de copies de travail dans `.claude/worktrees` (hors projet).
+7. **Lectures dans `lib/core`** : l'app n'a pas de Server Action de lecture (tout passe par
+   `getUserData`). `getUserData` appelle donc les mêmes `loadIncomes/loadExpenses/loadCategories/
+   loadAccounts` que le MCP, pour que les chiffres sortent des mêmes lignes.
 
 ## Blocages
 

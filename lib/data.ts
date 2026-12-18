@@ -8,15 +8,11 @@ import { parisToday } from "@/lib/dates";
 import type { FinanceSnapshot } from "@/store/useFinanceStore";
 import type { ConversionState } from "@/types";
 import {
-  serializeIncome,
-  serializeExpense,
   serializeGoal,
-  serializeCategory,
   serializePrefs,
   serializeImportProfile,
   serializeRule,
   serializeTransfer,
-  serializeAccount,
   serializeRecurring,
   serializeTontine,
   serializeOccurrence,
@@ -24,6 +20,9 @@ import {
 import { syncOccurrences } from "@/lib/schedule-server";
 import { ensureDefaultCategories } from "@/lib/user-seed";
 import { loadCoupleState } from "@/lib/couple-server";
+import { loadAccounts } from "@/lib/core/accounts";
+import { loadCategories } from "@/lib/core/categories";
+import { loadExpenses, loadIncomes } from "@/lib/core/transactions";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-side data layer (step 6.3)
@@ -54,21 +53,20 @@ export async function getUserData(): Promise<FinanceSnapshot> {
   // to operations already imported (idempotent).
   await syncOccurrences(userId);
 
-  const transferSelect = { select: { id: true, status: true } } as const;
   // Phase 5.2: hidden items whose month has started (in Paris) are shown again;
   // their rows are no longer needed.
   await prisma.forecastHide.deleteMany({ where: { userId, month: { lte: parisToday().slice(0, 7) } } });
 
   const [incomes, expenses, goals, categories, importProfiles, prefs, rules, transfers, accounts, recurrings, tontines, couple, occurrences, conversion, hides] = await Promise.all([
-    prisma.income.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
-    prisma.expense.findMany({ where: { userId }, orderBy: { date: "desc" }, include: { transfer: transferSelect } }),
+    loadIncomes(userId),
+    loadExpenses(userId),
     prisma.savingsGoal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
-    prisma.category.findMany({ where: { userId }, orderBy: { name: "asc" } }),
+    loadCategories(userId),
     prisma.importProfile.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     prisma.userPrefs.findUnique({ where: { userId } }),
     prisma.categoryRule.findMany({ where: { userId }, orderBy: { keyword: "asc" } }),
     prisma.transfer.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
-    prisma.bankAccount.findMany({ where: { userId }, orderBy: [{ isMain: "desc" }, { name: "asc" }] }),
+    loadAccounts(userId),
     prisma.recurring.findMany({ where: { userId }, orderBy: { label: "asc" } }),
     prisma.tontine.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     loadCoupleState(userId, session.user.email ?? ""),
@@ -77,18 +75,18 @@ export async function getUserData(): Promise<FinanceSnapshot> {
     prisma.forecastHide.findMany({ where: { userId }, orderBy: [{ month: "asc" }, { itemKey: "asc" }] }),
   ]);
 
-  const allCategories = categories.map(serializeCategory);
+  const allCategories = categories;
 
   return {
-    incomes: incomes.map(serializeIncome),
-    expenses: expenses.map(serializeExpense),
+    incomes,
+    expenses,
     savingsGoals: goals.map(serializeGoal),
     incomeCategories: allCategories.filter((c) => c.type === "income"),
     expenseCategories: allCategories.filter((c) => c.type === "expense"),
     importProfiles: importProfiles.map(serializeImportProfile),
     categoryRules: rules.map(serializeRule),
     transfers: transfers.map(serializeTransfer),
-    bankAccounts: accounts.map(serializeAccount),
+    bankAccounts: accounts,
     recurrings: recurrings.map(serializeRecurring),
     tontines: tontines.map(serializeTontine),
     occurrences: occurrences.map(serializeOccurrence),
