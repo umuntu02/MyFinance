@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { DemoDataButton } from "@/components/settings/demo-data-button";
 import { BackupRestore } from "@/components/settings/backup-restore";
 import { CoupleManager } from "@/components/couple/couple-manager";
+import { McpAccesses } from "@/components/settings/mcp-accesses";
 import type { Currency, Language } from "@/types";
 
 const LANGUAGES: { code: Language; label: string }[] = [
@@ -202,6 +203,13 @@ export default function SettingsPage() {
         {/* Couple space (phase 4): invite, answer, change what I share */}
         <div className="lg:col-span-2">
           <CoupleManager />
+        </div>
+
+        {/* AI assistants connected through the MCP server */}
+        <div className="lg:col-span-2">
+          <SectionCard title={t("mcpTitle")}>
+            <McpAccesses />
+          </SectionCard>
         </div>
 
         {/* Backup & Restore — full width */}

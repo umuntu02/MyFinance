@@ -10,11 +10,11 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 | Plan | fait | (ce fichier) |
 | A. `keywordFor()` : mots vides FR/EN | fait | voir `git log` |
 | B0. Extraction `lib/core` (lot 1) | fait | voir `git log` |
-| B. OAuth + outils de lecture | à faire | |
+| B. OAuth + outils de lecture | fait | voir `git log` |
 | C. Outils d'écriture + annulation | à faire | |
 | Docs (`docs/mcp.md`) + essai local + `RECAP-MCP.md` | à faire | |
 
-Point de reprise : **B** (OAuth + lecture).
+Point de reprise : **C** (écriture + annulation).
 
 ## Plan (une page)
 
@@ -83,6 +83,26 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 7. **Lectures dans `lib/core`** : l'app n'a pas de Server Action de lecture (tout passe par
    `getUserData`). `getUserData` appelle donc les mêmes `loadIncomes/loadExpenses/loadCategories/
    loadAccounts` que le MCP, pour que les chiffres sortent des mêmes lignes.
+
+8. **Scopes** : `read`, `write`, `offline_access` (rafraîchissement). Pas d'`openid` : inutile pour
+   MCP ; la découverte passe par RFC 8414. Types d'autorisation limités à `authorization_code` et
+   `refresh_token` (pas de `client_credentials` : tout accès appartient à un utilisateur).
+9. **Inscription des clients** : CIMD seulement. La DCR reste coupée (option `MCP_ALLOW_DCR=true`
+   pour l'activer si claude.ai ne passe pas par CIMD lors de l'essai ; voir `RECAP-MCP.md`).
+10. **Protocole MCP** : `createMcpHandler(..., { legacy: "stateless" })` : accepte la révision
+    2026-07-28 et les clients 2025 sans session. `legacy: "reject"` (conseillé par le README de
+    `@better-auth/mcp`) aurait pu exclure des clients encore en 2025. POST seulement.
+11. **Limite de débit** : 60 requêtes/min par accès (utilisateur + client), en mémoire
+    (`MCP_RATE_LIMIT_PER_MINUTE`). Suffit pour une seule instance (Coolify, un conteneur).
+12. **Budgets dans `get_summary`** : budget mensuel × nombre de mois calendaires touchés par la
+    période (le mois en cours par défaut, donc identique à l'écran).
+13. **Révocation** : supprime le consentement + jetons d'accès/rafraîchissement de l'utilisateur pour
+    ce client ; le client lui-même reste (partagé par tous les utilisateurs de cet assistant).
+14. **Connexion pendant OAuth** : `/login` ne renvoie plus vers le tableau de bord si une requête
+    OAuth signée est en cours ; le lien « Créer un compte » garde la requête.
+15. **Essai local** : `scripts/mcp-smoke.mjs` joue le parcours de Claude Code (son document CIMD
+    public, redirection loopback) contre le serveur de dev, avec un utilisateur jetable supprimé à la
+    fin, et le client MCP officiel (`@modelcontextprotocol/client`, dépendance de dev).
 
 ## Blocages
 

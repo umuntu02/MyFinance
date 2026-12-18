@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "Amakuru y'akarorero ashobora gushirwa gusa kuri konti itarimwo ikintu. Amakuru yawe asanzwe ntasubirizwa."
+    "demoNotEmpty": "Amakuru y'akarorero ashobora gushirwa gusa kuri konti itarimwo ikintu. Amakuru yawe asanzwe ntasubirizwa.",
+    "mcpTitle": "Ateithia a AI (MCP)",
+    "mcpDesc": "Ateithia arĩa ũtĩkĩrĩtie gũthoma akaunti ciaku na seva ya MCP ya MyFinance. Gũtigithia ũhikio nĩ kũũrigaga o rĩmwe.",
+    "mcpNone": "Gũtirĩ mũteithia ũnyitanĩtie.",
+    "mcpRead": "Gũthoma",
+    "mcpWrite": "Kwandĩka",
+    "mcpSince": "Wetĩkĩrio {date}",
+    "mcpRevoke": "Tigithia",
+    "mcpRevokeConfirm": "Tigithia ũhikio ũyũ? Mũteithia nĩ egũũtiga o rĩmwe.",
+    "mcpRevoked": "Ũhikio nĩ watigithio.",
+    "mcpError": "Ũhikio ndwahotire gũtigithio. Geria rĩngĩ."
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "Imigambi ya {name}",
     "noMyCharges": "Nta mafaranga dusangiye yawe uku kwezi.",
     "mySplit": "igice canje: {percent} %"
+  },
+  "oauthConsent": {
+    "title": "Ĩtĩkĩria {client} kũhikia MyFinance?",
+    "subtitle": "Mũteithia wa AI nĩ arenda kũnyitana na akaunti yaku.",
+    "client": "Mũteithia",
+    "redirect": "Nĩ agacooka",
+    "signedInAs": "Ũtonyete ta {email}",
+    "scopesTitle": "Nĩ agahota:",
+    "scopeRead": "Gũthoma maũndũ ma mbeca, mĩthemba, akaunti na mĩigana yaku",
+    "scopeReadHint": "Nĩ kĩbataro",
+    "scopeWrite": "Kũgarũra mũthemba wa maũndũ maku ma mbeca",
+    "scopeWriteHint": "Ti mũhaka. Ũgarũrũku o wothe nĩ wandĩkagwo na no ũcookio. Gũtirĩ mũtabarĩre ũthondekagwo.",
+    "labelsNote": "No ũtigithie ũhikio ũyũ hĩndĩ o yothe kũu Mĩbangĩre.",
+    "allow": "Ĩtĩkĩria",
+    "deny": "Rega",
+    "submitting": "Eterera…",
+    "invalidTitle": "Ũhoro nĩ wathira ihinda",
+    "invalid": "Ũhoro ũyũ wa ũtĩkĩrio ti wa ma kana nĩ wathira ihinda. Ambĩrĩria rĩngĩ kuuma kũrĩ mũteithia waku.",
+    "error": "Hihi nĩ kwagĩa na thĩĩna. Geria rĩngĩ."
   }
 }

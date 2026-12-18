@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "I dati demo possono essere caricati solo in un account vuoto. I tuoi dati esistenti non vengono mai sostituiti."
+    "demoNotEmpty": "I dati demo possono essere caricati solo in un account vuoto. I tuoi dati esistenti non vengono mai sostituiti.",
+    "mcpTitle": "Assistenti IA (MCP)",
+    "mcpDesc": "Gli assistenti a cui hai consentito di leggere i tuoi conti tramite il server MCP di MyFinance. Revocare un accesso lo interrompe subito.",
+    "mcpNone": "Nessun assistente collegato.",
+    "mcpRead": "Lettura",
+    "mcpWrite": "Scrittura",
+    "mcpSince": "Consentito il {date}",
+    "mcpRevoke": "Revoca",
+    "mcpRevokeConfirm": "Revocare questo accesso? L'assistente lo perde subito.",
+    "mcpRevoked": "Accesso revocato.",
+    "mcpError": "Impossibile revocare l'accesso. Riprova."
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "Obiettivi di {name}",
     "noMyCharges": "Nessuna tua spesa comune questo mese.",
     "mySplit": "la mia quota: {percent} %"
+  },
+  "oauthConsent": {
+    "title": "Consentire a {client} di accedere a MyFinance?",
+    "subtitle": "Un assistente IA chiede di collegarsi al tuo account.",
+    "client": "Assistente",
+    "redirect": "Ritorna a",
+    "signedInAs": "Accesso effettuato come {email}",
+    "scopesTitle": "Potrà:",
+    "scopeRead": "Leggere transazioni, categorie, conti e totali",
+    "scopeReadHint": "Obbligatorio",
+    "scopeWrite": "Cambiare la categoria delle tue transazioni",
+    "scopeWriteHint": "Facoltativo. Ogni modifica è registrata e può essere annullata. Nessuna regola viene mai creata.",
+    "labelsNote": "Puoi revocare questo accesso in qualsiasi momento nelle Impostazioni.",
+    "allow": "Consenti",
+    "deny": "Rifiuta",
+    "submitting": "Un momento…",
+    "invalidTitle": "Richiesta scaduta",
+    "invalid": "Questa richiesta di autorizzazione non è valida o è scaduta. Ricomincia dal tuo assistente.",
+    "error": "Qualcosa è andato storto. Riprova."
   }
 }

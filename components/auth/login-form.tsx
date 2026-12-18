@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -19,13 +19,16 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Keep an AI assistant's OAuth authorization going if the user signs up.
+  const search = useSearchParams().toString();
+  const registerHref = search.includes("sig=") ? `/register?${search}` : "/register";
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    const { error } = await signIn.email({ email, password });
+    const { data, error } = await signIn.email({ email, password });
 
     if (error) {
       setError(
@@ -36,6 +39,10 @@ export function LoginForm() {
       setLoading(false);
       return;
     }
+
+    // An AI assistant's OAuth authorization was under way: Better Auth resumes
+    // it and the browser is already being sent on (consent, then back).
+    if (data && "redirect" in data && data.redirect) return;
 
     // Cookie is set on the response (nextCookies plugin); go to the app.
     router.push("/dashboard");
@@ -50,7 +57,7 @@ export function LoginForm() {
         <>
           {t("noAccount")}{" "}
           <Link
-            href="/register"
+            href={registerHref}
             className="font-medium text-primary hover:underline"
           >
             {t("registerLink")}

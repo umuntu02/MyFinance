@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "デモデータは空のアカウントにのみ読み込めます。既存のデータが置き換えられることはありません。"
+    "demoNotEmpty": "デモデータは空のアカウントにのみ読み込めます。既存のデータが置き換えられることはありません。",
+    "mcpTitle": "AI アシスタント（MCP）",
+    "mcpDesc": "MyFinance の MCP サーバー経由で口座の閲覧を許可したアシスタントです。取り消すとすぐに無効になります。",
+    "mcpNone": "接続されているアシスタントはありません。",
+    "mcpRead": "閲覧",
+    "mcpWrite": "書き込み",
+    "mcpSince": "{date} に許可",
+    "mcpRevoke": "取り消す",
+    "mcpRevokeConfirm": "このアクセスを取り消しますか？アシスタントはすぐにアクセスできなくなります。",
+    "mcpRevoked": "アクセスを取り消しました。",
+    "mcpError": "アクセスを取り消せませんでした。もう一度お試しください。"
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "{name} さんの目標",
     "noMyCharges": "今月、あなたの共通の支出はありません。",
     "mySplit": "自分の負担：{percent}%"
+  },
+  "oauthConsent": {
+    "title": "{client} に MyFinance へのアクセスを許可しますか？",
+    "subtitle": "AI アシスタントがあなたのアカウントへの接続を求めています。",
+    "client": "アシスタント",
+    "redirect": "戻り先",
+    "signedInAs": "{email} としてログイン中",
+    "scopesTitle": "できること：",
+    "scopeRead": "取引、カテゴリ、口座、合計の閲覧",
+    "scopeReadHint": "必須",
+    "scopeWrite": "取引のカテゴリの変更",
+    "scopeWriteHint": "任意。すべての変更は記録され、元に戻せます。ルールが作成されることはありません。",
+    "labelsNote": "このアクセスは設定からいつでも取り消せます。",
+    "allow": "許可",
+    "deny": "拒否",
+    "submitting": "お待ちください…",
+    "invalidTitle": "リクエストの期限切れ",
+    "invalid": "この認可リクエストは無効か期限切れです。アシスタントからやり直してください。",
+    "error": "問題が発生しました。もう一度お試しください。"
   }
 }

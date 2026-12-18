@@ -34,7 +34,7 @@ export function RegisterForm() {
 
     // The account is created here; the Better Auth `user.create.after` hook
     // seeds the default categories + preferences for this brand-new user.
-    const { error } = await signUp.email({ name, email, password });
+    const { data, error } = await signUp.email({ name, email, password });
 
     if (error) {
       const exists =
@@ -43,6 +43,9 @@ export function RegisterForm() {
       setLoading(false);
       return;
     }
+
+    // An AI assistant's OAuth authorization was under way: it resumes.
+    if (data && "redirect" in data && data.redirect) return;
 
     router.push("/dashboard");
     router.refresh();

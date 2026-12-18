@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "Los datos de demostración solo se pueden cargar en una cuenta vacía. Tus datos existentes nunca se reemplazan."
+    "demoNotEmpty": "Los datos de demostración solo se pueden cargar en una cuenta vacía. Tus datos existentes nunca se reemplazan.",
+    "mcpTitle": "Asistentes de IA (MCP)",
+    "mcpDesc": "Los asistentes a los que permitiste leer tus cuentas a través del servidor MCP de MyFinance. Revocar un acceso lo corta de inmediato.",
+    "mcpNone": "No hay ningún asistente conectado.",
+    "mcpRead": "Lectura",
+    "mcpWrite": "Escritura",
+    "mcpSince": "Permitido el {date}",
+    "mcpRevoke": "Revocar",
+    "mcpRevokeConfirm": "¿Revocar este acceso? El asistente lo pierde de inmediato.",
+    "mcpRevoked": "Acceso revocado.",
+    "mcpError": "No se pudo revocar el acceso. Inténtalo de nuevo."
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "Objetivos de {name}",
     "noMyCharges": "Ningún gasto común suyo este mes.",
     "mySplit": "mi parte: {percent} %"
+  },
+  "oauthConsent": {
+    "title": "¿Permitir que {client} acceda a MyFinance?",
+    "subtitle": "Un asistente de IA pide conectarse a tu cuenta.",
+    "client": "Asistente",
+    "redirect": "Vuelve a",
+    "signedInAs": "Sesión iniciada como {email}",
+    "scopesTitle": "Podrá:",
+    "scopeRead": "Leer tus transacciones, categorías, cuentas y totales",
+    "scopeReadHint": "Obligatorio",
+    "scopeWrite": "Cambiar la categoría de tus transacciones",
+    "scopeWriteHint": "Opcional. Cada cambio queda registrado y se puede deshacer. Nunca se crea ninguna regla.",
+    "labelsNote": "Puedes revocar este acceso en cualquier momento en Ajustes.",
+    "allow": "Permitir",
+    "deny": "Rechazar",
+    "submitting": "Un momento…",
+    "invalidTitle": "Solicitud caducada",
+    "invalid": "Esta solicitud de autorización no es válida o ha caducado. Empieza de nuevo desde tu asistente.",
+    "error": "Algo salió mal. Inténtalo de nuevo."
   }
 }

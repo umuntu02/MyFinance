@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "Data ya mfano inaweza kupakiwa tu kwenye akaunti tupu. Data yako iliyopo haibadilishwi kamwe."
+    "demoNotEmpty": "Data ya mfano inaweza kupakiwa tu kwenye akaunti tupu. Data yako iliyopo haibadilishwi kamwe.",
+    "mcpTitle": "Wasaidizi wa AI (MCP)",
+    "mcpDesc": "Wasaidizi uliowaruhusu kusoma akaunti zako kupitia seva ya MCP ya MyFinance. Kubatilisha ufikiaji kunaukata mara moja.",
+    "mcpNone": "Hakuna msaidizi aliyeunganishwa.",
+    "mcpRead": "Kusoma",
+    "mcpWrite": "Kuandika",
+    "mcpSince": "Imeruhusiwa tarehe {date}",
+    "mcpRevoke": "Batilisha",
+    "mcpRevokeConfirm": "Batilisha ufikiaji huu? Msaidizi ataupoteza mara moja.",
+    "mcpRevoked": "Ufikiaji umebatilishwa.",
+    "mcpError": "Imeshindikana kubatilisha ufikiaji. Tafadhali jaribu tena."
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "Malengo ya {name}",
     "noMyCharges": "Huna gharama ya pamoja mwezi huu.",
     "mySplit": "sehemu yangu: {percent} %"
+  },
+  "oauthConsent": {
+    "title": "Ruhusu {client} kufikia MyFinance?",
+    "subtitle": "Msaidizi wa AI anaomba kuunganishwa na akaunti yako.",
+    "client": "Msaidizi",
+    "redirect": "Anarudi kwa",
+    "signedInAs": "Umeingia kama {email}",
+    "scopesTitle": "Ataweza:",
+    "scopeRead": "Kusoma miamala, aina, akaunti na jumla zako",
+    "scopeReadHint": "Inahitajika",
+    "scopeWrite": "Kubadilisha aina ya miamala yako",
+    "scopeWriteHint": "Si lazima. Kila badiliko linarekodiwa na linaweza kutenduliwa. Hakuna kanuni inayoundwa kamwe.",
+    "labelsNote": "Unaweza kubatilisha ufikiaji huu wakati wowote katika Mipangilio.",
+    "allow": "Ruhusu",
+    "deny": "Kataa",
+    "submitting": "Subiri kidogo…",
+    "invalidTitle": "Ombi limeisha muda",
+    "invalid": "Ombi hili la idhini si sahihi au limeisha muda. Anza upya kutoka kwa msaidizi wako.",
+    "error": "Hitilafu imetokea. Tafadhali jaribu tena."
   }
 }

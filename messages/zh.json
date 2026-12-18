@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "演示数据只能加载到空账户中。您现有的数据永远不会被替换。"
+    "demoNotEmpty": "演示数据只能加载到空账户中。您现有的数据永远不会被替换。",
+    "mcpTitle": "AI 助手（MCP）",
+    "mcpDesc": "你允许通过 MyFinance 的 MCP 服务器读取账户的助手。撤销后立即失效。",
+    "mcpNone": "没有已连接的助手。",
+    "mcpRead": "读取",
+    "mcpWrite": "写入",
+    "mcpSince": "授权于 {date}",
+    "mcpRevoke": "撤销",
+    "mcpRevokeConfirm": "撤销此访问权限？助手将立即失去访问权限。",
+    "mcpRevoked": "访问权限已撤销。",
+    "mcpError": "无法撤销访问权限，请重试。"
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "{name} 的目标",
     "noMyCharges": "本月您没有共同支出。",
     "mySplit": "我的份额：{percent}%"
+  },
+  "oauthConsent": {
+    "title": "允许 {client} 访问 MyFinance？",
+    "subtitle": "一个 AI 助手请求连接到你的账户。",
+    "client": "助手",
+    "redirect": "返回至",
+    "signedInAs": "已登录：{email}",
+    "scopesTitle": "它将能够：",
+    "scopeRead": "读取你的交易、类别、账户和合计",
+    "scopeReadHint": "必需",
+    "scopeWrite": "更改交易的类别",
+    "scopeWriteHint": "可选。每次更改都会被记录并可撤销。绝不会创建任何规则。",
+    "labelsNote": "你可以随时在设置中撤销此访问权限。",
+    "allow": "允许",
+    "deny": "拒绝",
+    "submitting": "请稍候…",
+    "invalidTitle": "请求已过期",
+    "invalid": "此授权请求无效或已过期。请从你的助手重新开始。",
+    "error": "出了点问题，请重试。"
   }
 }

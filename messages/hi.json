@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "डेमो डेटा केवल खाली खाते में लोड किया जा सकता है। आपका मौजूदा डेटा कभी नहीं बदला जाता।"
+    "demoNotEmpty": "डेमो डेटा केवल खाली खाते में लोड किया जा सकता है। आपका मौजूदा डेटा कभी नहीं बदला जाता।",
+    "mcpTitle": "AI सहायक (MCP)",
+    "mcpDesc": "वे सहायक जिन्हें आपने MyFinance के MCP सर्वर से अपने खाते पढ़ने की अनुमति दी है। पहुँच रद्द करते ही वह तुरंत बंद हो जाती है।",
+    "mcpNone": "कोई सहायक जुड़ा नहीं है।",
+    "mcpRead": "पढ़ना",
+    "mcpWrite": "लिखना",
+    "mcpSince": "{date} को अनुमति दी",
+    "mcpRevoke": "रद्द करें",
+    "mcpRevokeConfirm": "यह पहुँच रद्द करें? सहायक तुरंत पहुँच खो देगा।",
+    "mcpRevoked": "पहुँच रद्द कर दी गई।",
+    "mcpError": "पहुँच रद्द नहीं हो सकी। कृपया फिर से प्रयास करें।"
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "{name} के लक्ष्य",
     "noMyCharges": "इस महीने आपका कोई साझा खर्च नहीं।",
     "mySplit": "मेरा हिस्सा: {percent}%"
+  },
+  "oauthConsent": {
+    "title": "{client} को MyFinance तक पहुँच की अनुमति दें?",
+    "subtitle": "एक AI सहायक आपके खाते से जुड़ने की अनुमति माँग रहा है।",
+    "client": "सहायक",
+    "redirect": "यहाँ लौटेगा",
+    "signedInAs": "{email} के रूप में साइन इन",
+    "scopesTitle": "यह कर सकेगा:",
+    "scopeRead": "आपके लेन-देन, श्रेणियाँ, खाते और कुल योग पढ़ना",
+    "scopeReadHint": "आवश्यक",
+    "scopeWrite": "आपके लेन-देन की श्रेणी बदलना",
+    "scopeWriteHint": "वैकल्पिक। हर बदलाव दर्ज होता है और पूर्ववत किया जा सकता है। कोई नियम कभी नहीं बनाया जाता।",
+    "labelsNote": "आप यह पहुँच कभी भी सेटिंग्स में रद्द कर सकते हैं।",
+    "allow": "अनुमति दें",
+    "deny": "अस्वीकार करें",
+    "submitting": "कृपया प्रतीक्षा करें…",
+    "invalidTitle": "अनुरोध की समय-सीमा समाप्त",
+    "invalid": "यह अनुमति अनुरोध अमान्य है या इसकी समय-सीमा समाप्त हो गई है। अपने सहायक से फिर से शुरू करें।",
+    "error": "कुछ गलत हो गया। कृपया फिर से प्रयास करें।"
   }
 }

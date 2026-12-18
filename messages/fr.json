@@ -331,7 +331,17 @@
     "resetConfirm": "Cela efface tous vos revenus, dépenses, objectifs et catégories personnalisées, et réinitialise vos paramètres par défaut. Continuer ?",
     "resetSuccess": "Compte réinitialisé aux valeurs par défaut.",
     "resetError": "Impossible de réinitialiser votre compte. Veuillez réessayer.",
-    "demoNotEmpty": "Les données de démo ne peuvent être chargées que dans un compte vide. Vos données existantes ne sont jamais remplacées."
+    "demoNotEmpty": "Les données de démo ne peuvent être chargées que dans un compte vide. Vos données existantes ne sont jamais remplacées.",
+    "mcpTitle": "Assistants IA (MCP)",
+    "mcpDesc": "Les assistants que vous avez autorisés à lire vos comptes via le serveur MCP de MyFinance. Révoquer un accès le coupe immédiatement.",
+    "mcpNone": "Aucun assistant n'est connecté.",
+    "mcpRead": "Lecture",
+    "mcpWrite": "Écriture",
+    "mcpSince": "Autorisé le {date}",
+    "mcpRevoke": "Révoquer",
+    "mcpRevokeConfirm": "Révoquer cet accès ? L'assistant le perd immédiatement.",
+    "mcpRevoked": "Accès révoqué.",
+    "mcpError": "Impossible de révoquer l'accès. Veuillez réessayer."
   },
   "login": {
     "title": "Bon retour",
@@ -775,5 +785,24 @@
     "goalsTitle": "Objectifs de {name}",
     "noMyCharges": "Aucune charge commune de votre part ce mois-ci.",
     "mySplit": "ma part : {percent} %"
+  },
+  "oauthConsent": {
+    "title": "Autoriser {client} à accéder à MyFinance ?",
+    "subtitle": "Un assistant IA demande à se connecter à votre compte.",
+    "client": "Assistant",
+    "redirect": "Retour vers",
+    "signedInAs": "Connecté en tant que {email}",
+    "scopesTitle": "Il pourra :",
+    "scopeRead": "Lire vos transactions, catégories, comptes et totaux",
+    "scopeReadHint": "Obligatoire",
+    "scopeWrite": "Changer la catégorie de vos transactions",
+    "scopeWriteHint": "Facultatif. Chaque changement est journalisé et peut être annulé. Aucune règle n'est jamais créée.",
+    "labelsNote": "Vous pouvez révoquer cet accès à tout moment dans Paramètres.",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "submitting": "Un instant…",
+    "invalidTitle": "Demande expirée",
+    "invalid": "Cette demande d'autorisation est invalide ou a expiré. Recommencez depuis votre assistant.",
+    "error": "Une erreur est survenue. Veuillez réessayer."
   }
 }

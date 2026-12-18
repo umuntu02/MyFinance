@@ -331,7 +331,17 @@
     "resetConfirm": "This erases all your incomes, expenses, goals and custom categories, and resets your settings to defaults. Continue?",
     "resetSuccess": "Account reset to defaults.",
     "resetError": "Could not reset your account. Please try again.",
-    "demoNotEmpty": "Demo data can only be loaded into an empty account. Your existing data is never replaced."
+    "demoNotEmpty": "Demo data can only be loaded into an empty account. Your existing data is never replaced.",
+    "mcpTitle": "AI assistants (MCP)",
+    "mcpDesc": "Assistants you allowed to read your accounts through MyFinance's MCP server. Revoking an access cuts it off immediately.",
+    "mcpNone": "No assistant is connected.",
+    "mcpRead": "Read",
+    "mcpWrite": "Write",
+    "mcpSince": "Allowed on {date}",
+    "mcpRevoke": "Revoke",
+    "mcpRevokeConfirm": "Revoke this access? The assistant loses access immediately.",
+    "mcpRevoked": "Access revoked.",
+    "mcpError": "Could not revoke the access. Please try again."
   },
   "login": {
     "title": "Welcome back",
@@ -775,5 +785,24 @@
     "goalsTitle": "{name}'s goals",
     "noMyCharges": "No shared charge from you this month.",
     "mySplit": "my share: {percent}%"
+  },
+  "oauthConsent": {
+    "title": "Allow {client} to access MyFinance?",
+    "subtitle": "An AI assistant asks to connect to your account.",
+    "client": "Assistant",
+    "redirect": "Returns to",
+    "signedInAs": "Signed in as {email}",
+    "scopesTitle": "It will be able to:",
+    "scopeRead": "Read your transactions, categories, accounts and totals",
+    "scopeReadHint": "Required",
+    "scopeWrite": "Change the category of your transactions",
+    "scopeWriteHint": "Optional. Every change is logged and can be undone. No rule is ever created.",
+    "labelsNote": "You can revoke this access at any time in Settings.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "submitting": "Please wait…",
+    "invalidTitle": "Request expired",
+    "invalid": "This authorization request is invalid or has expired. Start again from your assistant.",
+    "error": "Something went wrong. Please try again."
   }
 }
