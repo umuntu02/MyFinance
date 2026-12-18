@@ -11,10 +11,10 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 | A. `keywordFor()` : mots vides FR/EN | fait | voir `git log` |
 | B0. Extraction `lib/core` (lot 1) | fait | voir `git log` |
 | B. OAuth + outils de lecture | fait | voir `git log` |
-| C. Outils d'écriture + annulation | à faire | |
+| C. Outils d'écriture + annulation | fait | voir `git log` |
 | Docs (`docs/mcp.md`) + essai local + `RECAP-MCP.md` | à faire | |
 
-Point de reprise : **C** (écriture + annulation).
+Point de reprise : **Docs** (`docs/mcp.md`, puis `RECAP-MCP.md`).
 
 ## Plan (une page)
 
@@ -54,8 +54,9 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 - Tests : chaque outil, chiffres = selectors, isolation, accès révoqué/expiré, `read` sans écriture.
 
 **C. Écriture + annulation**
-- `bulk_update_category` (aperçu → `preview_token` signé HMAC, usage unique en base, 10 min,
-  lié à user + ids + catégorie + `updatedAt` des lignes ; > 500 lignes refusé ; aucune règle).
+- `bulk_update_category` (aperçu → `preview_token` aléatoire, stocké haché en base, usage unique,
+  10 min, lié à user + client + ids + catégorie + `updatedAt` des lignes ; > 500 lignes refusé ;
+  aucune règle). Voir décisions 16 à 21.
 - `undo_change` (compare l'état actuel à `after`, sinon `STALE` sans rien toucher).
 - Journal `McpChange` écrit dans la même transaction que le changement.
 - Tests : `MCP_READ_ONLY`, `dry_run`, jetons réutilisés/expirés/d'un autre user, ligne modifiée
@@ -103,6 +104,25 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 15. **Essai local** : `scripts/mcp-smoke.mjs` joue le parcours de Claude Code (son document CIMD
     public, redirection loopback) contre le serveur de dev, avec un utilisateur jetable supprimé à la
     fin, et le client MCP officiel (`@modelcontextprotocol/client`, dépendance de dev).
+
+16. **`preview_token`** : 32 octets aléatoires ; seule son empreinte SHA-256 est stockée
+    (`McpPreview`). Lié aussi au client OAuth : un autre assistant du même utilisateur ne peut pas
+    appliquer l'aperçu. Le jeton est brûlé avant l'écriture, même si celle-ci est ensuite refusée
+    (`STALE`) : il faut refaire un aperçu.
+17. **Concurrence** : chaque ligne est déplacée par une mise à jour conditionnelle
+    (`id`, `userId`, catégorie et `updatedAt` vus à l'aperçu). Une seule ligne changée entre-temps
+    → `STALE`, la transaction entière est annulée. `setCategory` n'est pas réutilisé ici pour cette
+    raison ; il reste le cœur de `bulkSetCategory` (écran).
+18. **Sélection** : soit `ids` (1 à 500), soit au moins un filtre ; jamais « tout ». Un id introuvable
+    (ou d'un autre utilisateur) fait refuser tout l'appel (`NOT_FOUND`, liste des ids).
+    Le filtre sur la catégorie actuelle s'appelle `current_category` pour ne pas le confondre avec
+    `category` (la cible).
+19. **Plus de 500 lignes** : `TOO_MANY_ROWS` avec le nombre exact, rien n'est tronqué.
+20. **`undo_change`** : rétablit la catégorie et le `updatedAt` exact d'avant (l'état redevient
+    identique), puis journalise l'annulation comme un nouveau `McpChange` : on peut donc refaire
+    (annuler l'annulation). Refus `STALE` sans rien toucher si une ligne ne correspond plus à `after`.
+21. **Essai local** : le serveur de dev doit être relancé après `prisma generate` (client Prisma en
+    cache) ; sinon les nouveaux modèles sont absents (`TypeError`, vu pendant l'essai).
 
 ## Blocages
 

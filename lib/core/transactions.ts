@@ -43,12 +43,18 @@ export async function checkCategoryChange(
   category: string,
   db: Db = prisma,
 ): Promise<{ type: TxType; ids: string[]; category: string }> {
-  const t = kind.parse(type);
   const list = idList.parse(ids);
+  const v = await checkCategory(userId, type, category, db);
+  return { ...v, ids: list };
+}
+
+/** The type and a category the user has for it; throws UNKNOWN_CATEGORY otherwise. */
+export async function checkCategory(userId: string, type: TxType, category: string, db: Db = prisma): Promise<{ type: TxType; category: string }> {
+  const t = kind.parse(type);
   const name = categoryName.parse(category);
   const owned = await db.category.findFirst({ where: { userId, type: t, name }, select: { id: true } });
   if (!owned) throw new Error("UNKNOWN_CATEGORY");
-  return { type: t, ids: list, category: name };
+  return { type: t, category: name };
 }
 
 /**

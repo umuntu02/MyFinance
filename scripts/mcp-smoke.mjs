@@ -122,7 +122,12 @@ async function mcpClient(accessToken) {
 
 async function tool(client, name, args = {}) {
   const res = await client.callTool({ name, arguments: args });
-  return { isError: !!res.isError, data: JSON.parse(res.content[0].text) };
+  const text = res.content[0].text;
+  try {
+    return { isError: !!res.isError, data: JSON.parse(text) };
+  } catch {
+    return { isError: true, data: { error: { code: "NOT_JSON", message: text.slice(0, 300) } } };
+  }
 }
 
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -199,7 +204,7 @@ try {
   check("read+write access also sees the write tools", writeTools.includes("bulk_update_category") && writeTools.includes("undo_change"), writeTools.join(", "));
   if (writeTools.includes("bulk_update_category")) {
     const preview = await tool(writer, "bulk_update_category", { type: "expense", search: "smoke fictif", category: "Shopping" });
-    check("bulk_update_category preview (dry_run)", !preview.isError && preview.data.count === 2 && !!preview.data.preview_token, `${preview.data.count} rows`);
+    check("bulk_update_category preview (dry_run)", !preview.isError && preview.data.count === 2 && !!preview.data.preview_token, `${preview.data.count} rows${preview.isError ? ` ${JSON.stringify(preview.data).slice(0, 300)}` : ""}`);
     const applied = await tool(writer, "bulk_update_category", { type: "expense", search: "smoke fictif", category: "Shopping", dry_run: false, preview_token: preview.data.preview_token });
     check("bulk_update_category applied", !applied.isError && applied.data.updated === 2 && !!applied.data.change_id);
     const after = await tool(writer, "list_transactions", { category: "Shopping" });

@@ -96,6 +96,23 @@ describe("the /api/mcp route", () => {
     expect(JSON.parse(text)).toMatchObject({ currency: "EUR", income: 3040, expenses: 1010.4 });
   });
 
+  it("shows the write tools to a read+write access, unless MCP_READ_ONLY=true", async () => {
+    const c = await createClient();
+    try {
+      await consent(alice.id, c, ["read", "write"]);
+      const bearer = await token({ sub: alice.id, azp: c, scope: "read write" });
+      expect(await toolNames(bearer)).toContain("bulk_update_category");
+      process.env.MCP_READ_ONLY = "true";
+      expect(await toolNames(bearer)).not.toContain("bulk_update_category");
+      const res = await rpc(bearer, "tools/call", { name: "undo_change", arguments: { change_id: "x" } });
+      const body = await result(res);
+      expect(JSON.stringify(body)).toMatch(/FORBIDDEN|not found/i);
+    } finally {
+      delete process.env.MCP_READ_ONLY;
+      await removeClients([c]);
+    }
+  });
+
   it("refuses an expired token", async () => {
     const past = Math.floor(Date.now() / 1000) - 3600;
     const bearer = await token({ sub: alice.id, azp: clientId, iat: past - 600, exp: past });

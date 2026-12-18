@@ -57,6 +57,7 @@ model User {
   oauthRefreshTokens OauthRefreshToken[]
   oauthConsents      OauthConsent[]
   mcpChanges         McpChange[]
+  mcpPreviews        McpPreview[]
 
   @@map("user")
 }
@@ -761,4 +762,29 @@ model McpChange {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// McpPreview — the preview (dry run) of an MCP bulk change, and its one-time
+// token. `id` is the SHA-256 of the token (the token itself is never stored).
+// Valid 10 minutes, for this user and client, these rows and this category;
+// `rows` holds each row's category and updatedAt at preview time: applying is
+// refused when one changed since. `usedAt` makes it single-use.
+// ─────────────────────────────────────────────────────────────────────────────
+model McpPreview {
+  id        String       @id
+  clientId  String
+  type      CategoryType
+  category  String
+  inputHash String
+  rows      Json
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
