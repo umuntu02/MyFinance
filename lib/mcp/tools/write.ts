@@ -24,7 +24,8 @@ const WRITE: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, ide
 
 /** One row's state in a change log entry. */
 type RowState = { id: string; category: string; updatedAt: string };
-type ChangeState = { type: TxType; rows: RowState[] };
+/** `undoes`: on an undo_change entry, the id of the change it undid. */
+type ChangeState = { type: TxType; rows: RowState[]; undoes?: string };
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -243,6 +244,11 @@ export const undoChange = defineTool({
         }
         const marked = await tx.mcpChange.updateMany({ where: { id: change.id, undoneAt: null }, data: { undoneAt: new Date() } });
         if (marked.count !== 1) throw new McpToolError("ALREADY_UNDONE", "This change was already undone.");
+        // Undoing an undo puts the original change back in force: it is no
+        // longer undone (and can be undone again).
+        if (typeof after.undoes === "string") {
+          await tx.mcpChange.updateMany({ where: { id: after.undoes, userId: access.userId }, data: { undoneAt: null } });
+        }
         const restored = await currentRows(tx, access.userId, type, ids);
         const log = await tx.mcpChange.create({
           data: {
@@ -251,7 +257,7 @@ export const undoChange = defineTool({
             tool: "undo_change",
             summary: `Undo of ${change.id}: ${change.summary}`,
             before: { type, rows: after.rows } satisfies ChangeState,
-            after: { type, rows: ids.map((i) => restored.get(i)!) } satisfies ChangeState,
+            after: { type, rows: ids.map((i) => restored.get(i)!), undoes: change.id } satisfies ChangeState,
           },
         });
         return { undone_change_id: change.id, restored: ids.length, change_id: log.id };

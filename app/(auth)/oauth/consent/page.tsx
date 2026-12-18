@@ -45,7 +45,9 @@ export default async function ConsentPage({ searchParams }: { searchParams: Sear
   return (
     <ConsentForm
       clientName={client.client_name || hostOf(clientId) || clientId}
-      clientHost={hostOf(clientId) ?? hostOf(client.client_uri ?? null)}
+      // Only the CIMD client_id URL is verified (fetched over HTTPS); a
+      // client_uri is whatever the client declared, so it is never shown.
+      clientHost={hostOf(clientId)}
       redirectHost={hostOf(query.get("redirect_uri"))}
       email={session.user.email}
       requested={requested}

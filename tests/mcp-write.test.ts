@@ -185,6 +185,12 @@ describe("bulk_update_category", () => {
     expect((await call<Err>(writer(), "bulk_update_category", { type: "expense", ids: [a.rent], search: "x", category: "Shopping" })).error.code).toBe("INVALID_SELECTION");
   });
 
+  it("refuses a search with no letter or digit left, instead of selecting every row", async () => {
+    for (const search of ["€", " - ", "スーパー", "超市"]) {
+      expect((await call<Err>(writer(), "bulk_update_category", { type: "expense", search, category: "Shopping" })).error.code).toBe("INVALID_SEARCH");
+    }
+  });
+
   it("filters on the current category, and reports rows already in the target", async () => {
     const res = await call<Preview>(writer(), "bulk_update_category", { type: "expense", current_category: "Housing", category: "Shopping" });
     expect(res.count).toBe(1);
@@ -214,13 +220,16 @@ describe("undo_change", () => {
     const listed = await call<{ changes: { id: string; tool: string; undone: boolean }[] }>(writer(), "list_recent_changes", { limit: 2 });
     expect(listed.changes.map((c) => [c.id, c.tool, c.undone])).toEqual([[undone.change_id, "undo_change", false], [changeId, "bulk_update_category", true]]);
 
-    // Undoing the undo redoes the change.
+    // Undoing the undo redoes the change, which is then in force again:
+    // no longer marked undone, and undoable itself.
     await call(writer(), "undo_change", { change_id: undone.change_id });
     expect((await expenseStates(alice.id))[a.rent].category).toBe("Transport");
-    // Back to the start for the next tests: the redo is the latest change.
-    const latest = await call<{ changes: { id: string }[] }>(writer(), "list_recent_changes", { limit: 1 });
-    await call(writer(), "undo_change", { change_id: latest.changes[0].id });
-    expect((await expenseStates(alice.id))[a.rent].category).toBe("Housing");
+    expect((await prisma.mcpChange.findUniqueOrThrow({ where: { id: changeId } })).undoneAt).toBeNull();
+    const relisted = await call<{ changes: { id: string; undone: boolean }[] }>(writer(), "list_recent_changes", { limit: 3 });
+    expect(relisted.changes.find((c) => c.id === changeId)?.undone).toBe(false);
+    // Back to the start for the next tests, by undoing the original change.
+    await call(writer(), "undo_change", { change_id: changeId });
+    expect(await expenseStates(alice.id)).toEqual(before);
   });
 
   it("refuses, touching nothing, when a row was modified since", async () => {

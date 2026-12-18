@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { parisToday, endOfMonth } from "@/lib/dates";
 import { accountBalance } from "@/lib/forecast";
 import { expenseByCategory, incomeByCategory, netSavings, savingsRate, totalExpenses, totalIncome } from "@/lib/selectors";
-import { loadExpenses, loadIncomes } from "@/lib/core/transactions";
+import { findTransactions, loadExpenses, loadIncomes } from "@/lib/core/transactions";
 import { loadAccounts } from "@/lib/core/accounts";
 import { toolsFor } from "@/lib/mcp/server";
 import { createTestUser, removeUsers, type TestUser } from "./helpers/fixtures";
@@ -82,6 +82,13 @@ describe("list_transactions", () => {
     expect(await ids({ status: "paid", type: "expense", ...dec })).toEqual([a.rent, a.groceries, a.dismissedOut].sort());
     expect(await ids({ search: "carrefour" })).toEqual([a.groceries]);
     expect(await ids({ search: "À PAYER" })).toEqual([a.pending]);
+  });
+
+  it("refuses a search with no letter or digit left, and the core never widens it to every row", async () => {
+    for (const search of ["€", "***", "スーパー"]) {
+      expect((await call<Err>(asAlice(), "list_transactions", { search })).error.code).toBe("INVALID_SEARCH");
+      expect(await findTransactions(alice.id, { type: "all", search, includeTransfers: true })).toEqual([]);
+    }
   });
 
   it("pages with a cursor, without gaps or doubles", async () => {

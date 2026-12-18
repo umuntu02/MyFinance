@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import type { TransactionFilter } from "@/lib/core/transactions";
+import { normalizeLabel } from "@/lib/categorize";
 import { McpToolError } from "../errors";
 import type { McpAccess } from "../access";
 
@@ -70,6 +71,12 @@ export function toFilter(type: "income" | "expense" | "all", input: {
   if (input.from && input.to && input.from > input.to) throw new McpToolError("INVALID_PERIOD", "`from` is after `to`.");
   if (input.min_amount !== undefined && input.max_amount !== undefined && input.min_amount > input.max_amount) {
     throw new McpToolError("INVALID_AMOUNTS", "`min_amount` is above `max_amount`.");
+  }
+  if (input.search !== undefined && !normalizeLabel(input.search)) {
+    throw new McpToolError(
+      "INVALID_SEARCH",
+      "`search` has no letter or digit a-z / 0-9 once normalised (labels are compared without accents, case or punctuation). Use a word from the bank label.",
+    );
   }
   return {
     type,

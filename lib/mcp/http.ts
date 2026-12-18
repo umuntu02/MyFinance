@@ -1,7 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 
 import { resolveAccess } from "./access";
-import { mcpResourceUrl } from "./config";
+import { mcpRateLimitPerMinute, mcpResourceUrl } from "./config";
 import { rateLimit } from "./rate-limit";
 import { buildMcpServer } from "./server";
 
@@ -25,6 +25,20 @@ function jsonRpcError(status: number, message: string, headers: Record<string, s
   });
 }
 
+/**
+ * How many JSON-RPC messages the request carries: a 2025-era batch (array)
+ * counts each one against the rate limit. Unreadable bodies count as one and
+ * are left to the MCP handler to refuse.
+ */
+async function countCalls(request: Request): Promise<number> {
+  try {
+    const body: unknown = JSON.parse(await request.clone().text());
+    return Array.isArray(body) ? Math.max(1, body.length) : 1;
+  } catch {
+    return 1;
+  }
+}
+
 export async function serveMcp(request: Request, claims: Record<string, unknown>): Promise<Response> {
   const access = await resolveAccess(claims);
   if (!access) {
@@ -32,7 +46,9 @@ export async function serveMcp(request: Request, claims: Record<string, unknown>
       "www-authenticate": `Bearer error="invalid_token", error_description="access revoked", resource_metadata="${resourceMetadataUrl()}"`,
     });
   }
-  const wait = rateLimit(`${access.userId}|${access.clientId}`);
+  const calls = await countCalls(request);
+  const wait = rateLimit(`${access.userId}|${access.clientId}`, Date.now(), mcpRateLimitPerMinute(), calls);
+  if (wait === Infinity) return jsonRpcError(429, `This batch holds ${calls} calls, more than the ${mcpRateLimitPerMinute()} allowed per minute. Send fewer.`);
   if (wait > 0) return jsonRpcError(429, `Too many requests: retry in ${wait} s.`, { "retry-after": String(wait) });
 
   const handler = createMcpHandler(() => buildMcpServer(access), {

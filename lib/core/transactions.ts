@@ -182,10 +182,14 @@ export async function findTransactions(userId: string, filter: TransactionFilter
     })),
   ];
 
-  const needle = filter.search ? normalizeLabel(filter.search) : "";
+  // A search with nothing left after normalising (only symbols, spaces or a
+  // non-Latin script) matches nothing: it must never widen to every row.
+  const searching = filter.search !== undefined;
+  const needle = searching ? normalizeLabel(filter.search ?? "") : "";
+  if (searching && !needle) return [];
   return rows
     .filter((r) => filter.includeTransfers || r.transferStatus !== "confirmed")
-    .filter((r) => !needle || normalizeLabel(r.label).includes(needle))
+    .filter((r) => !searching || normalizeLabel(r.label).includes(needle))
     .sort(compareRows);
 }
 

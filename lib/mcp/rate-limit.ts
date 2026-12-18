@@ -7,14 +7,20 @@ import { mcpRateLimitPerMinute } from "./config";
 const WINDOW_MS = 60_000;
 const hits = new Map<string, number[]>();
 
-/** Records a request; returns the seconds to wait when over the limit, else 0. */
-export function rateLimit(key: string, now = Date.now(), limit = mcpRateLimitPerMinute()): number {
+/**
+ * Records `weight` calls (a JSON-RPC batch counts each message); returns the
+ * seconds to wait when that would go over the limit, else 0. A batch larger
+ * than the whole limit is always refused (Infinity).
+ */
+export function rateLimit(key: string, now = Date.now(), limit = mcpRateLimitPerMinute(), weight = 1): number {
+  if (weight > limit) return Infinity;
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= limit) {
+  if (recent.length + weight > limit) {
     hits.set(key, recent);
-    return Math.max(1, Math.ceil((recent[0] + WINDOW_MS - now) / 1000));
+    const freeAt = recent[recent.length + weight - limit - 1] ?? recent[0];
+    return Math.max(1, Math.ceil((freeAt + WINDOW_MS - now) / 1000));
   }
-  recent.push(now);
+  for (let i = 0; i < weight; i++) recent.push(now);
   hits.set(key, recent);
   if (hits.size > 10_000) {
     for (const [k, list] of hits) if (list.every((t) => now - t >= WINDOW_MS)) hits.delete(k);

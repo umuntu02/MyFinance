@@ -124,6 +124,15 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 21. **Essai local** : le serveur de dev doit être relancé après `prisma generate` (client Prisma en
     cache) ; sinon les nouveaux modèles sont absents (`TypeError`, vu pendant l'essai).
 
+22. **Revue avant production** (après fusion) : 4 défauts confirmés, corrigés dans un commit à part.
+    `clientPrivileges: () => false` : sans lui, tout compte pouvait créer un client OAuth par
+    `/oauth2/create-client` (qui ignore le réglage DCR) avec un nom choisi, aide au hameçonnage ;
+    la page de consentement et /settings n'affichent plus le `client_uri` déclaré, seulement l'hôte
+    vérifié du `client_id` CIMD. Une recherche vide après normalisation (`€`, `スーパー`) est
+    refusée (`INVALID_SEARCH`) au lieu de tout sélectionner. Annuler une annulation remet le
+    changement d'origine en vigueur (`undoneAt` effacé). La limite de débit compte chaque message
+    d'un lot JSON-RPC.
+
 ## Blocages
 
 Aucun pour l'instant.

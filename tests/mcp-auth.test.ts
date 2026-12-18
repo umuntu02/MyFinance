@@ -152,6 +152,64 @@ describe("the /api/mcp route", () => {
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
   });
+
+  it("counts each message of a JSON-RPC batch against the rate limit", async () => {
+    resetRateLimits();
+    const bearer = await token({ sub: alice.id, azp: other });
+    const batch = (n: number) =>
+      POST(
+        new Request(mcpResourceUrl(), {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+            authorization: `Bearer ${bearer}`,
+          },
+          body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ jsonrpc: "2.0", id: i + 1, method: "tools/list", params: {} }))),
+        }),
+      );
+    // More calls than the whole minute allows: refused outright.
+    expect((await batch(61)).status).toBe(429);
+    // 59 calls in one batch leave room for exactly one more.
+    expect((await batch(59)).status).not.toBe(429);
+    expect(rateLimit(`${alice.id}|${other}`)).toBe(0);
+    expect(rateLimit(`${alice.id}|${other}`)).toBeGreaterThan(0);
+    resetRateLimits();
+  });
+
+  it("weights rate-limit hits", () => {
+    resetRateLimits();
+    expect(rateLimit("k", 0, 10, 8)).toBe(0);
+    expect(rateLimit("k", 1000, 10, 3)).toBeGreaterThan(0);
+    expect(rateLimit("k", 1000, 10, 2)).toBe(0);
+    expect(rateLimit("k", 1000, 10, 11)).toBe(Infinity);
+    expect(rateLimit("k", 61_000, 10, 10)).toBe(0);
+    resetRateLimits();
+  });
+
+  it("lets no signed-in user create, list or read OAuth clients", async () => {
+    const email = `oauth-client-${Date.now()}@example.test`;
+    const signUp = await auth.api.signUpEmail({ body: { email, password: "Fictif-pass-1234", name: "Fictif" }, asResponse: true });
+    const cookie = signUp.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    try {
+      // A real signed-in session, so the 401s below come from the privileges.
+      expect((await auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.email).toBe(email);
+      const base = await issuer();
+      const create = await auth.handler(
+        new Request(`${base}/oauth2/create-client`, {
+          method: "POST",
+          headers: { "content-type": "application/json", cookie, origin: new URL(base).origin },
+          body: JSON.stringify({ client_name: "Claude", client_uri: "https://claude.ai", redirect_uris: ["https://evil.example.test/cb"] }),
+        }),
+      );
+      expect(create.status).toBe(401);
+      const list = await auth.handler(new Request(`${base}/oauth2/get-clients`, { headers: { cookie, origin: new URL(base).origin } }));
+      expect(list.status).toBe(401);
+      expect(await prisma.oauthClient.count({ where: { name: "Claude", uri: "https://claude.ai" } })).toBe(0);
+    } finally {
+      await prisma.user.deleteMany({ where: { email } });
+    }
+  });
 });
 
 describe("resolveAccess", () => {

@@ -75,6 +75,11 @@ export const auth = betterAuth({
       consentPage: "/oauth/consent",
       // Every access belongs to a user who consented: no client_credentials.
       grantTypes: ["authorization_code", "refresh_token"],
+      // Signed-in users never create, list, read, update or delete OAuth
+      // clients: clients come from CIMD (or DCR when MCP_ALLOW_DCR=true).
+      // Without this, any account could register a client with a made-up
+      // name through /oauth2/create-client and phish other users.
+      clientPrivileges: () => false,
       ...(process.env.MCP_ALLOW_DCR === "true"
         ? {
             allowDynamicClientRegistration: true,

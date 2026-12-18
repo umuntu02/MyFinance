@@ -27,7 +27,7 @@ function hostOf(url: string): string | null {
 export async function listAccesses(userId: string): Promise<McpAccessInfo[]> {
   const consents = await prisma.oauthConsent.findMany({
     where: { userId },
-    select: { clientId: true, scopes: true, createdAt: true, client: { select: { name: true, uri: true } } },
+    select: { clientId: true, scopes: true, createdAt: true, client: { select: { name: true } } },
     orderBy: { createdAt: "asc" },
   });
   const byClient = new Map<string, McpAccessInfo>();
@@ -37,7 +37,8 @@ export async function listAccesses(userId: string): Promise<McpAccessInfo[]> {
     byClient.set(c.clientId, {
       clientId: c.clientId,
       name: c.client.name || hostOf(c.clientId) || c.clientId,
-      host: hostOf(c.clientId) ?? (c.client.uri ? hostOf(c.client.uri) : null),
+      // Only the CIMD client_id URL is verified; the declared uri is not shown.
+      host: hostOf(c.clientId),
       scopes: (["read", "write"] as const).filter((s) => scopes.has(s)),
       since: (prev?.since ?? c.createdAt?.toISOString()) ?? new Date(0).toISOString(),
     });
