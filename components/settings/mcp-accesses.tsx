@@ -54,7 +54,7 @@ export function McpAccesses() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{a.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {[a.host, a.scopes.map((s) => t(s === "read" ? "mcpRead" : "mcpWrite")).join(" + "), t("mcpSince", { date: fmt.date(a.since.slice(0, 10)) })]
+                  {[a.host, a.scopes.map((s) => t(s === "read" ? "mcpRead" : s === "write" ? "mcpWrite" : "mcpRules")).join(" + "), t("mcpSince", { date: fmt.date(a.since.slice(0, 10)) })]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>

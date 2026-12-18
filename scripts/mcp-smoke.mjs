@@ -93,6 +93,9 @@ async function authorize(requested, granted) {
   const html = await page.text();
   check("consent page shows the assistant", page.status === 200 && html.includes("Claude Code"), `HTTP ${page.status}`);
   check("write is unticked by default", !/id="scope-write"[^>]*checked/.test(html));
+  if (requested.split(" ").includes("rules")) {
+    check("rules is offered, unticked", html.includes('id="scope-rules"') && !/id="scope-rules"[^>]*checked/.test(html));
+  }
 
   const decided = await api("/api/auth/oauth2/consent", {
     method: "POST",
@@ -207,10 +210,12 @@ try {
   check("revoked access cannot refresh", reRefresh.status >= 400, `HTTP ${reRefresh.status}`);
 
   // 6. Read + write access.
-  const writeTokens = await authorize("read write offline_access", "read write offline_access");
+  // The client asks for every scope; the user ticks Write but not Rules.
+  const writeTokens = await authorize("read write rules offline_access", "read write offline_access");
   const writer = await mcpClient(writeTokens.access_token);
   const writeTools = (await writer.listTools()).tools.map((t) => t.name);
   check("read+write access also sees the write tools", writeTools.includes("bulk_update_category") && writeTools.includes("undo_change"), writeTools.join(", "));
+  check("without the rules scope, no create_rule", !writeTools.includes("create_rule"));
   if (writeTools.includes("bulk_update_category")) {
     const preview = await tool(writer, "bulk_update_category", { type: "expense", search: "smoke fictif", category: "Shopping" });
     check("bulk_update_category preview (dry_run)", !preview.isError && preview.data.count === 2 && !!preview.data.preview_token, `${preview.data.count} rows${preview.isError ? ` ${JSON.stringify(preview.data).slice(0, 300)}` : ""}`);
@@ -246,19 +251,26 @@ try {
     const again = await tool(writer, "list_internal_transfers", { status: "proposed" });
     check("the pair is proposed again", again.data.total_matching === 1);
 
-    // create_rule: refused for a grammar word, previewed, created, undone.
+    // create_rule: a new consent with Rules ticked (the client was registered
+    // before the `rules` scope existed: the migration added it). Then refused
+    // for a grammar word, previewed, created, undone.
+    const rulesTokens = await authorize("read write rules offline_access", "read write rules offline_access");
+    const ruler = await mcpClient(rulesTokens.access_token);
+    check("token carries the rules scope", (rulesTokens.scope ?? "").split(" ").includes("rules"), `scope "${rulesTokens.scope ?? ""}"`);
+    check("with Write and Rules, create_rule is listed", (await ruler.listTools()).tools.some((t) => t.name === "create_rule"));
     const ruleCount = async () => (await db.query(`SELECT count(*)::int AS n FROM "CategoryRule" WHERE "userId" = $1`, [user.id])).rows[0].n;
-    const grammar = await tool(writer, "create_rule", { type: "expense", keyword: "votre", category: "Shopping", dry_run: false });
+    const grammar = await tool(ruler, "create_rule", { type: "expense", keyword: "votre", category: "Shopping", dry_run: false });
     check("create_rule refuses a grammar word", grammar.isError && grammar.data.error?.code === "INVALID_KEYWORD");
-    const rulePreview = await tool(writer, "create_rule", { type: "expense", keyword: "Smoke Fictif", category: "Shopping" });
+    const rulePreview = await tool(ruler, "create_rule", { type: "expense", keyword: "Smoke Fictif", category: "Shopping" });
     check("create_rule preview (dry_run) creates nothing", !rulePreview.isError && rulePreview.data.keyword === "smoke fictif" && rulePreview.data.matches === 2 && (await ruleCount()) === 1, `${rulePreview.data.matches} match(es)`);
-    const created = await tool(writer, "create_rule", { type: "expense", keyword: "Smoke Fictif", category: "Shopping", dry_run: false });
+    const created = await tool(ruler, "create_rule", { type: "expense", keyword: "Smoke Fictif", category: "Shopping", dry_run: false });
     check("create_rule creates the rule", !created.isError && created.data.created === true && !!created.data.change_id && (await ruleCount()) === 2);
-    const listed = await tool(writer, "list_rules");
+    const listed = await tool(ruler, "list_rules");
     check("list_rules shows it", listed.data.rules?.some((r) => r.keyword === "smoke fictif" && r.category === "Shopping"));
-    const undoRule = await tool(writer, "undo_change", { change_id: created.data.change_id });
+    const undoRule = await tool(ruler, "undo_change", { change_id: created.data.change_id });
     check("undo_change deletes the rule", !undoRule.isError && undoRule.data.restored === 1);
 
+    await ruler.close();
     const rules = await ruleCount();
     check("no other categorisation rule was created (only the seeded one)", rules === 1);
   }

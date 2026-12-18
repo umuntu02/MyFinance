@@ -16,8 +16,9 @@ Détail des choix : `MCP-JOURNAL.md`. Mode d'emploi : `docs/mcp.md`.
 
 Outils exposés : `list_transactions`, `get_summary`, `list_categories`, `list_accounts`,
 `list_recent_changes` (lecture) ; `bulk_update_category`, `undo_change` (écriture). Annotations
-`readOnlyHint` / `destructiveHint` sur chacun. Aucun outil ne crée de règle ni n'appelle
-`learnFromCorrections` (vérifié par test : zéro `CategoryRule` après écriture et annulation).
+`readOnlyHint` / `destructiveHint` sur chacun. Aucun outil n'appelle `learnFromCorrections` et
+seul `create_rule` (ajouté ensuite, voir plus bas) crée une règle, celle demandée (vérifié par
+test : zéro `CategoryRule` après les autres écritures et leurs annulations).
 
 ## Résultats des tests
 
@@ -80,9 +81,25 @@ Aucun blocage pendant la nuit. Points qui dépendent de toi :
 
 `list_rules`, `list_internal_transfers`, `confirm_internal_transfer`, `reject_internal_transfer`,
 `undo_internal_transfer`, et `undo_change` étendu aux décisions sur les virements. Détails :
-« Plan du lot 2 » dans `MCP-JOURNAL.md`. `create_rule` n'est **pas** codé (contredit « aucun outil
-MCP ne crée de règle », à rediscuter). Le droit Écriture couvre désormais aussi les virements
+« Plan du lot 2 » dans `MCP-JOURNAL.md`. Le droit Écriture couvre désormais aussi les virements
 internes : le texte de la page de consentement le dit.
+
+## `create_rule` (demandé le 18 décembre)
+
+Ajoute une règle que l'utilisateur demande : aperçu par défaut (mot-clé normalisé, transactions
+existantes touchées), puis création avec `dry_run: false`. Ne remplace ni ne modifie jamais une
+règle (`RULE_EXISTS`), ne change aucune transaction, n'appelle jamais `learnFromCorrections`.
+Refuse un mot-clé de moins de 3 caractères ou fait seulement de mots grammaticaux ou bancaires.
+Journalisé ; `undo_change` supprime la règle si elle n'a pas changé depuis, et annuler cette
+annulation la remet (même id, mêmes dates). La règle d'origine « aucun outil MCP ne crée de règle »
+est levée sur demande pour ce seul outil.
+
+Droit à part **`rules`** (case « Règles », décochée, seulement avec Écriture) : l'ancien texte
+d'Écriture promettait « Aucune règle n'est jamais créée », donc les accès déjà accordés ne
+reçoivent pas `create_rule` ; il faut reconnecter et cocher Règles. Migration de données
+`20261218160000_mcp_rules_scope` (avec `down.sql`) : ajoute `rules` aux clients OAuth et à la
+ressource MCP qui ont `write` (sinon `invalid_scope` à la reconnexion de claude.ai). L'aperçu dit
+aussi quelles transactions iraient à une règle prioritaire.
 
 ## Essai sur préproduction (au réveil)
 

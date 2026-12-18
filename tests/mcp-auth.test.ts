@@ -227,6 +227,24 @@ describe("resolveAccess", () => {
       await removeClients([c]);
     }
   });
+
+  it("keeps `rules` only together with `write`", async () => {
+    const c = await createClient();
+    try {
+      await consent(alice.id, c, ["read", "rules"]);
+      const noWrite = await resolveAccess({ sub: alice.id, azp: c, scope: "read write rules" });
+      expect(noWrite && [...noWrite.scopes]).toEqual(["read"]);
+      await consent(alice.id, c, ["read", "write"]);
+      const both = await resolveAccess({ sub: alice.id, azp: c, scope: "read write rules" });
+      expect(both && [...both.scopes].sort()).toEqual(["read", "rules", "write"]);
+      const tokenWithout = await resolveAccess({ sub: alice.id, azp: c, scope: "read rules" });
+      expect(tokenWithout && [...tokenWithout.scopes]).toEqual(["read"]);
+      await prisma.oauthClient.update({ where: { clientId: c }, data: { disabled: true } });
+      expect(await resolveAccess({ sub: alice.id, azp: c, scope: "read" })).toBeNull();
+    } finally {
+      await removeClients([c]);
+    }
+  });
 });
 
 describe("accesses in /settings", () => {

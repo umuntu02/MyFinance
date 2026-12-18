@@ -85,9 +85,10 @@ describe("who sees what", () => {
     expect(toolsFor(writer()).some((t) => t.write)).toBe(false);
   });
 
-  it("no tool changes or deletes a categorisation rule; only create_rule adds one", () => {
-    const names = toolsFor(writer()).map((t) => t.name);
-    expect(names.filter((n) => /rule/.test(n))).toEqual(["list_rules", "create_rule"]);
+  it("no tool changes or deletes a categorisation rule; only create_rule adds one, with the `rules` scope", () => {
+    expect(toolsFor(writer()).map((t) => t.name).filter((n) => /rule/.test(n))).toEqual(["list_rules"]);
+    const all = toolsFor(accessFor(alice.id, clientId, ["read", "write", "rules"])).map((t) => t.name);
+    expect(all.filter((n) => /rule/.test(n))).toEqual(["list_rules", "create_rule"]);
   });
 });
 

@@ -12,7 +12,7 @@ export type McpAccessInfo = {
   clientId: string;
   name: string;
   host: string | null;
-  scopes: ("read" | "write")[];
+  scopes: ("read" | "write" | "rules")[];
   since: string; // ISO
 };
 
@@ -33,13 +33,13 @@ export async function listAccesses(userId: string): Promise<McpAccessInfo[]> {
   const byClient = new Map<string, McpAccessInfo>();
   for (const c of consents) {
     const prev = byClient.get(c.clientId);
-    const scopes = new Set([...(prev?.scopes ?? []), ...c.scopes.filter((s): s is "read" | "write" => s === "read" || s === "write")]);
+    const scopes = new Set([...(prev?.scopes ?? []), ...c.scopes.filter((s): s is "read" | "write" | "rules" => s === "read" || s === "write" || s === "rules")]);
     byClient.set(c.clientId, {
       clientId: c.clientId,
       name: c.client.name || hostOf(c.clientId) || c.clientId,
       // Only the CIMD client_id URL is verified; the declared uri is not shown.
       host: hostOf(c.clientId),
-      scopes: (["read", "write"] as const).filter((s) => scopes.has(s)),
+      scopes: (["read", "write", "rules"] as const).filter((s) => scopes.has(s) && (s !== "rules" || scopes.has("write"))),
       since: (prev?.since ?? c.createdAt?.toISOString()) ?? new Date(0).toISOString(),
     });
   }

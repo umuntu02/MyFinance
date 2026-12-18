@@ -6,10 +6,11 @@ import { prisma } from "@/lib/prisma";
 // tokens are JWTs, which cannot be revoked once issued, so every request also
 // checks in the database that the user's consent to this client still exists:
 // revoking an access in /settings deletes the consent and takes effect at once.
-// The scopes are those of the token that the consent still grants.
+// The scopes are those of the token that the consent still grants; `rules`
+// (create_rule) only counts together with `write`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type McpScope = "read" | "write";
+export type McpScope = "read" | "write" | "rules";
 
 export type McpAccess = {
   userId: string;
@@ -36,8 +37,9 @@ export async function resolveAccess(claims: Claims): Promise<McpAccess | null> {
   const granted = new Set(consents.flatMap((c) => c.scopes));
   const scopes = new Set<McpScope>();
   for (const s of scopeList(claims.scope)) {
-    if ((s === "read" || s === "write") && granted.has(s)) scopes.add(s);
+    if ((s === "read" || s === "write" || s === "rules") && granted.has(s)) scopes.add(s);
   }
+  if (!scopes.has("write")) scopes.delete("rules");
   // Every tool reads; an access without `read` can do nothing.
   if (!scopes.has("read")) return null;
   return { userId, clientId, scopes };

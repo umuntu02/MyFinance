@@ -31,17 +31,20 @@ export function ConsentForm({
   requested: string[];
 }) {
   const t = useTranslations("oauthConsent");
-  // `write` is never granted unless the user ticks it.
+  // `write` and `rules` are never granted unless the user ticks them; `rules`
+  // (adding categorisation rules) only goes with `write`.
   const [write, setWrite] = useState(false);
+  const [rules, setRules] = useState(false);
   const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
   const [error, setError] = useState(false);
   const canWrite = requested.includes("write");
+  const canRules = canWrite && requested.includes("rules");
 
   async function decide(accept: boolean) {
     setBusy(accept ? "allow" : "deny");
     setError(false);
     const scope = requested
-      .filter((s) => s === "read" || s === "offline_access" || (s === "write" && write))
+      .filter((s) => s === "read" || s === "offline_access" || (s === "write" && write) || (s === "rules" && write && rules))
       .join(" ");
     // On success Better Auth sends the browser back to the assistant.
     const { error: failed } = await authClient.oauth2.consent({ accept, ...(accept ? { scope } : {}) });
@@ -84,12 +87,31 @@ export function ConsentForm({
               id="scope-write"
               type="checkbox"
               checked={write}
-              onChange={(e) => setWrite(e.target.checked)}
+              onChange={(e) => {
+                setWrite(e.target.checked);
+                if (!e.target.checked) setRules(false);
+              }}
               className="mt-1 h-4 w-4 accent-primary"
             />
             <label htmlFor="scope-write" className="text-sm">
               <span className="text-foreground">{t("scopeWrite")}</span>
               <span className="block text-xs text-muted-foreground">{t("scopeWriteHint")}</span>
+            </label>
+          </li>
+        )}
+        {canRules && (
+          <li className="flex items-start gap-3">
+            <input
+              id="scope-rules"
+              type="checkbox"
+              checked={rules}
+              disabled={!write}
+              onChange={(e) => setRules(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-primary"
+            />
+            <label htmlFor="scope-rules" className={`text-sm ${write ? "" : "opacity-60"}`}>
+              <span className="text-foreground">{t("scopeRules")}</span>
+              <span className="block text-xs text-muted-foreground">{t("scopeRulesHint")}</span>
             </label>
           </li>
         )}

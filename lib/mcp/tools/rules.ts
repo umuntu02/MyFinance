@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { Prisma } from "@/generated/client";
 import { prisma } from "@/lib/prisma";
-import { isGrammarKeyword, normalizeLabel, ruleMatchesLabel } from "@/lib/categorize";
+import { createCategorizer, isGrammarKeyword, normalizeLabel, ruleMatchesLabel } from "@/lib/categorize";
 import { loadCategories } from "@/lib/core/categories";
 import type { Db } from "@/lib/core/db";
 import { addRule, findRule, loadRules, type RuleRow } from "@/lib/core/rules";
@@ -110,11 +110,16 @@ const ADDITIVE: ToolAnnotations = { readOnlyHint: false, destructiveHint: false,
 /** The normalised keyword, refused when it is too short or names no payee. */
 function checkKeyword(raw: string): string {
   const keyword = normalizeLabel(raw);
-  if (keyword.length < MIN_KEYWORD_LENGTH) {
+  if (keyword.replace(/ /g, "").length < MIN_KEYWORD_LENGTH) {
     throw new McpToolError("INVALID_KEYWORD", `The keyword needs at least ${MIN_KEYWORD_LENGTH} letters or digits once normalised (case, accents and punctuation are ignored).`);
   }
   if (isGrammarKeyword(keyword)) {
     throw new McpToolError("INVALID_KEYWORD", "The keyword holds only grammar or payment-method words (such as \"votre\", \"vir\", \"carte\"): it names no payee and would match unrelated labels. Use the payee's name from the label.");
+  }
+  // Dates, amounts and references ("12/03", "ref 123"): no payee either (the
+  // app never learns a word with a digit). At least one real word is needed.
+  if (!keyword.split(" ").some((w) => !/\d/.test(w) && !isGrammarKeyword(w))) {
+    throw new McpToolError("INVALID_KEYWORD", "The keyword has no word naming a payee, only dates, amounts or references (words with a digit) and grammar or payment words: it would match unrelated labels. Use the payee's name from the label.");
   }
   return keyword;
 }
@@ -135,12 +140,16 @@ export const createRule = defineTool({
   name: "create_rule",
   title: "Create a categorisation rule",
   description:
-    "Add one categorisation rule: at the next bank statement imports, a label of this type holding the keyword (whole words, case, accents and punctuation ignored) gets the category. " +
+    "Add one categorisation rule, used at the next bank statement imports: a label of this type holding the keyword (whole words, case, accents and punctuation ignored) gets the category, " +
+    "unless another of the user's rules takes priority (a keyword with more words, or a longer one) or the imported file has its own category column. " +
     "Only for a rule the user asked for: show them the dry run first. Two steps: dry_run true (the default) creates nothing and returns the normalised keyword and the user's existing transactions it matches " +
-    "(count, how many are in another category, a sample); then call again with dry_run false to create it. " +
+    "(`matches`; `would_get_category`: those the rule would actually categorise, the others going to a rule with priority; how many are now in another category; a sample with the category each would get); " +
+    "then call again with dry_run false to create it. " +
     "Existing transactions are never changed (use bulk_update_category for that). Never replaces or edits a rule: if one exists for this keyword with another category, RULE_EXISTS. " +
-    `Refuses keywords under ${MIN_KEYWORD_LENGTH} characters or made only of grammar or payment-method words. Logged; undo_change deletes the rule again. ` + LABELS_ARE_DATA,
+    `Refuses keywords under ${MIN_KEYWORD_LENGTH} letters or digits, made only of grammar or payment-method words, or with no word other than those and dates or references (words with a digit). ` +
+    "Needs the `rules` scope on top of `write`. Logged; undo_change deletes the rule again. " + LABELS_ARE_DATA,
   write: true,
+  extraScope: "rules",
   annotations: ADDITIVE,
   inputSchema: z.object({
     type: z.enum(["income", "expense"]).describe("Which transactions the rule is for."),
@@ -156,8 +165,23 @@ export const createRule = defineTool({
     const existing = await findRule(access.userId, type, keyword);
     if (existing) return existingRule(existing, category, dryRun);
 
-    const rows = (await findTransactions(access.userId, { type, includeTransfers: true })).filter((r) => ruleMatchesLabel(r.label, keyword));
-    const impact = { matches: rows.length, matches_in_other_category: rows.filter((r) => r.category !== category).length };
+    const [all, rules, categories] = await Promise.all([
+      findTransactions(access.userId, { type, includeTransfers: true }),
+      loadRules(access.userId),
+      loadCategories(access.userId),
+    ]);
+    // What the import would do with the new rule among the user's rules (same
+    // categoriser, rules in the order the app loads them: by keyword).
+    const categorize = createCategorizer(
+      [...rules, { id: "new", type, keyword, category }].sort((x, y) => (x.keyword < y.keyword ? -1 : x.keyword > y.keyword ? 1 : 0)),
+      { income: categories.filter((c) => c.type === "income").map((c) => c.name), expense: categories.filter((c) => c.type === "expense").map((c) => c.name) },
+    );
+    const rows = all.filter((r) => ruleMatchesLabel(r.label, keyword)).map((r) => ({ ...r, next: categorize(r.label, type) }));
+    const impact = {
+      matches: rows.length,
+      would_get_category: rows.filter((r) => r.next === category).length,
+      matches_in_other_category: rows.filter((r) => r.category !== category).length,
+    };
     const note = "The rule applies to future imports only: existing transactions keep their category.";
 
     if (dryRun) {
@@ -167,7 +191,9 @@ export const createRule = defineTool({
         keyword,
         category,
         ...impact,
-        sample: rows.slice(0, SAMPLE_SIZE).map((r) => ({ id: r.id, date: r.date, label: r.label, amount: money(r.amount), category: r.category })),
+        sample: rows.slice(0, SAMPLE_SIZE).map((r) => ({
+          id: r.id, date: r.date, label: r.label, amount: money(r.amount), category: r.category, category_at_next_import: r.next,
+        })),
         note,
       };
     }

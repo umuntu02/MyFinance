@@ -23,6 +23,8 @@ export type ToolDef<S extends z.ZodObject = z.ZodObject> = {
   title: string;
   description: string;
   write: boolean;
+  /** A scope needed on top of `write` (create_rule: `rules`). */
+  extraScope?: "rules";
   inputSchema: S;
   annotations: ToolAnnotations;
   run: (access: McpAccess, input: z.infer<S>) => Promise<Record<string, unknown>>;

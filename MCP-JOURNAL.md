@@ -16,8 +16,9 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 | Fusion + déploiement (demandés le 18/12) | fait | `main` = `d086d8e` |
 | Lot 2 : extraction `lib/core` (règles, virements) | fait | voir `git log` |
 | Lot 2 : outils règles + virements internes | fait | voir `git log` |
+| `create_rule` (demandé le 18/12) | fait | voir `git log` |
 
-Point de reprise : **terminé** (lot 2 en production). `create_rule` reste à rediscuter.
+Point de reprise : **terminé** (lot 2 et `create_rule` en production).
 
 ## Plan (une page)
 
@@ -88,7 +89,7 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
 - `undo_internal_transfer` (écriture) : `removeTransfer`, journalisé.
 - `undo_change` sait aussi défaire ces entrées : compare l'état actuel de la paire à `after`, sinon
   `STALE` sans rien toucher ; remet `before` exactement (statut, dates, même id).
-- `create_rule` : **non codé** (contredit « aucun outil MCP ne crée de règle »).
+- `create_rule` : non codé dans le lot 2 ; codé ensuite à la demande (décision 26).
 - Tests : isolation entre utilisateurs, refus (`NOT_FOUND`, montants différents, jambe déjà liée),
   journal, annulation exacte et `STALE`, aucune `CategoryRule` créée, accès `read` sans écriture.
 
@@ -168,6 +169,30 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
     Remettre une paire « confirmée » exige encore deux opérations existantes de même montant.
 25. **Droit Écriture élargi** : il couvre aussi les virements internes ; le texte du consentement
     (9 langues) le dit. Les accès déjà accordés gardent leur droit Écriture.
+26. **`create_rule`** (demandé explicitement, ce qui lève pour ce seul outil « aucun outil MCP ne
+    crée de règle ») : droits Écriture + Règles (décision 27), aperçu par défaut, crée seulement la
+    règle demandée.
+    Jamais de remplacement (`RULE_EXISTS` si une règle existe pour ce mot-clé avec une autre
+    catégorie, `unchanged` si c'est la même), aucune transaction touchée, jamais
+    `learnFromCorrections`. Refus des mots-clés de moins de 3 caractères (normalisés) ou faits
+    seulement de mots grammaticaux ou bancaires (`isGrammarKeyword`, comme les alertes de
+    `list_rules`). Création par `createMany … skipDuplicates` (ON CONFLICT DO NOTHING) : une
+    collision ne fait pas échouer la transaction ; deux appels simultanés créent une seule règle et
+    un seul changement. Journal `{ kind: "rule", rule }` ; l'annulation supprime la règle seulement
+    si elle est exactement celle créée (type, mot-clé, catégorie, `updatedAt`), sinon `STALE` ;
+    annuler l'annulation la recrée avec le même id et les mêmes dates si aucune règle n'occupe ce
+    mot-clé et si la catégorie existe encore. Annotations : `destructiveHint: false`,
+    `idempotentHint: true` (elle ne fait qu'ajouter).
+27. **Droit `rules` à part** (revue : défaut confirmé) : le consentement déjà donné à Écriture
+    disait « Aucune règle n'est jamais créée » ; étendre `write` aurait donné `create_rule` sans
+    nouveau consentement. `rules` n'a d'effet qu'avec `write` (`resolveAccess`), case décochée et
+    inactive tant qu'Écriture n'est pas cochée ; le texte d'Écriture devient « Ce droit seul ne
+    crée jamais de règle » (vrai pour les anciens accès). Better Auth refuse à `/authorize` un
+    scope absent de `oauthClient.scopes` (figé à l'inscription CIMD) et la ressource MCP est
+    semée une fois (`insertOnly`) : migration de données qui ajoute `rules` là où `write` est.
+    Aussi : refus des mots-clés sans vrai mot (dates, références), et l'aperçu dit quelles
+    transactions iraient à une règle prioritaire (`would_get_category`, même catégoriseur que
+    l'import, règles dans l'ordre où l'app les charge).
 
 ## Blocages
 

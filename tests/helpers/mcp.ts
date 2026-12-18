@@ -68,7 +68,7 @@ export async function createClient(name = "Assistant fictif"): Promise<string> {
       clientId,
       name,
       redirectUris: ["https://assistant.example.test/callback"],
-      scopes: ["read", "write", "offline_access"],
+      scopes: ["read", "write", "rules", "offline_access"],
       tokenEndpointAuthMethod: "none",
       createdAt: new Date(),
       updatedAt: new Date(),

@@ -2,11 +2,14 @@
 // MCP server settings, all from the environment.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** OAuth scopes of the MCP server. `offline_access` lets clients refresh. */
-export const MCP_SCOPES = ["read", "write", "offline_access"] as const;
+/**
+ * OAuth scopes of the MCP server. `rules` (adding categorisation rules) only
+ * counts together with `write`. `offline_access` lets clients refresh.
+ */
+export const MCP_SCOPES = ["read", "write", "rules", "offline_access"] as const;
 
 /** Scopes the consent page offers (`offline_access` is granted with them). */
-export const MCP_USER_SCOPES = ["read", "write"] as const;
+export const MCP_USER_SCOPES = ["read", "write", "rules"] as const;
 
 /**
  * The MCP endpoint's public URL, exactly as the user types it in Claude

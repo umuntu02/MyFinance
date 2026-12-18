@@ -14,7 +14,8 @@ type Err = { error: { code: string; message: string; details?: Record<string, un
 type PublicRule = { id: string; type: string; keyword: string; category: string };
 type Preview = {
   dry_run: true; type: string; keyword: string; category: string; matches: number; matches_in_other_category: number;
-  sample: { id: string; date: string; label: string; amount: number; category: string }[]; note: string;
+  would_get_category: number;
+  sample: { id: string; date: string; label: string; amount: number; category: string; category_at_next_import: string | null }[]; note: string;
 };
 /** What create_rule answers with dry_run false: created, unchanged, or an error. */
 type Result = { dry_run: boolean; created?: true; unchanged?: true; rule: PublicRule; matches?: number; change_id: string } & Err;
@@ -26,9 +27,10 @@ let bob: TestUser;
 let a: Seeded;
 let clientId: string;
 
-const writer = () => accessFor(alice.id, clientId, ["read", "write"]);
+const writer = () => accessFor(alice.id, clientId, ["read", "write", "rules"]);
+const writeOnly = () => accessFor(alice.id, clientId, ["read", "write"]);
 const reader = () => accessFor(alice.id, clientId, ["read"]);
-const bobWriter = () => accessFor(bob.id, clientId, ["read", "write"]);
+const bobWriter = () => accessFor(bob.id, clientId, ["read", "write", "rules"]);
 
 const rulesOf = (userId: string) => prisma.categoryRule.findMany({ where: { userId }, orderBy: { keyword: "asc" } });
 const changesOf = (userId: string) => prisma.mcpChange.count({ where: { userId } });
@@ -65,6 +67,14 @@ describe("who may create a rule", () => {
     expect(await rulesOf(alice.id)).toEqual([]);
   });
 
+  it("`write` alone is not enough: create_rule needs the `rules` scope", async () => {
+    expect(toolsFor(writeOnly()).map((t) => t.name)).not.toContain("create_rule");
+    const res = await create({ type: "expense", keyword: "carrefour", category: "Food & Dining" }, writeOnly());
+    expect(res.error.code).toBe("FORBIDDEN");
+    expect(res.error.message).toMatch(/`rules` scope/);
+    expect(await rulesOf(alice.id)).toEqual([]);
+  });
+
   it("MCP_READ_ONLY=true turns it off, whatever the scopes", async () => {
     process.env.MCP_READ_ONLY = "true";
     expect(toolsFor(writer()).map((t) => t.name)).not.toContain("create_rule");
@@ -85,10 +95,25 @@ describe("the dry run", () => {
     const res = await call<Preview>(writer(), "create_rule", { type: "expense", keyword: "  CARREFOUR! ", category: "Food & Dining" });
     expect(res).toMatchObject({ dry_run: true, type: "expense", keyword: "carrefour", category: "Food & Dining", matches: 1, matches_in_other_category: 0 });
     // Bob has the same labels: they are not counted.
-    expect(res.sample).toEqual([{ id: a.groceries, date: "2026-12-05", label: "CB Carrefour Fictif 05/12", amount: 120.4, category: "Food & Dining" }]);
+    expect(res.sample).toEqual([
+      { id: a.groceries, date: "2026-12-05", label: "CB Carrefour Fictif 05/12", amount: 120.4, category: "Food & Dining", category_at_next_import: "Food & Dining" },
+    ]);
+    expect(res.would_get_category).toBe(1);
     expect(res.note).toMatch(/future imports only/);
     expect(await rulesOf(alice.id)).toEqual([]);
     expect(await changesOf(alice.id)).toBe(changes);
+  });
+
+  it("says which matches a rule with priority would take (more words, or a longer keyword)", async () => {
+    await prisma.categoryRule.create({ data: { userId: alice.id, type: "expense", keyword: "carrefour fictif", category: "Shopping" } });
+    const res = await call<Preview>(writer(), "create_rule", { type: "expense", keyword: "carrefour", category: "Food & Dining" });
+    expect(res).toMatchObject({ matches: 1, would_get_category: 0, matches_in_other_category: 0 });
+    expect(res.sample[0].category_at_next_import).toBe("Shopping");
+    // A shorter keyword of one word loses to a longer one: "fictif" (6) vs "loyer" (5).
+    await prisma.categoryRule.create({ data: { userId: alice.id, type: "expense", keyword: "fictif", category: "Other" } });
+    const loyer = await call<Preview>(writer(), "create_rule", { type: "expense", keyword: "loyer", category: "Housing" });
+    expect(loyer).toMatchObject({ matches: 1, would_get_category: 0 });
+    expect(loyer.sample[0].category_at_next_import).toBe("Other");
   });
 
   it("matches whole words and phrases, and counts the matches now in another category", async () => {
@@ -100,7 +125,7 @@ describe("the dry run", () => {
 
 describe("what is refused", () => {
   it("keywords too short, without letters, or only grammar or payment words", async () => {
-    for (const keyword of ["ab", "!!!", " é ", "votre", "VIR", "de la", "carte paiement"]) {
+    for (const keyword of ["ab", "a b", "!!!", " é ", "votre", "VIR", "de la", "carte paiement", "12/03", "2024", "ref 123"]) {
       const res = await create({ type: "expense", keyword, category: "Shopping" });
       expect(res.error?.code, keyword).toBe("INVALID_KEYWORD");
     }
@@ -167,6 +192,15 @@ describe("creating", () => {
     const both = await Promise.all([1, 2].map(() => create({ type: "income", keyword: "salaire fictif", category: "Salary" })));
     expect(both.filter((r) => r.created).length).toBe(1);
     expect(both.filter((r) => r.unchanged).length).toBe(1);
+    expect(await rulesOf(alice.id)).toHaveLength(1);
+    expect(await changesOf(alice.id)).toBe(changes + 1);
+  });
+
+  it("two calls at once with different categories: one rule, the other is RULE_EXISTS", async () => {
+    const changes = await changesOf(alice.id);
+    const [x, y] = await Promise.all(["Salary", "Other"].map((category) => create({ type: "income", keyword: "prime fictive", category })));
+    expect([x, y].filter((r) => r.created).length).toBe(1);
+    expect([x, y].filter((r) => r.error?.code === "RULE_EXISTS").length).toBe(1);
     expect(await rulesOf(alice.id)).toHaveLength(1);
     expect(await changesOf(alice.id)).toBe(changes + 1);
   });

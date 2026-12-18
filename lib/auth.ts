@@ -64,8 +64,9 @@ export const auth = betterAuth({
   plugins: [
     jwt({ disableSettingJwtHeader: true }),
     // OAuth 2.1 authorization server for the MCP endpoint (/api/mcp): tokens
-    // are audience-bound to it. Scopes `read` and `write`; the consent page
-    // leaves `write` unticked. Clients register through CIMD only (Dynamic
+    // are audience-bound to it. Scopes `read`, `write` and `rules` (adding
+    // categorisation rules, only with `write`); the consent page leaves
+    // `write` and `rules` unticked. Clients register through CIMD only (Dynamic
     // Client Registration stays off unless MCP_ALLOW_DCR=true).
     mcp({
       resource: mcpResourceUrl(),
