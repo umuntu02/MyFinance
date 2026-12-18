@@ -15,9 +15,9 @@ Cahier des charges : `PROMPT-MCP.md` (non commité). Branche : `mcp-server`, par
 | Docs (`docs/mcp.md`) + essai local + `RECAP-MCP.md` | fait | voir `git log` |
 | Fusion + déploiement (demandés le 18/12) | fait | `main` = `d086d8e` |
 | Lot 2 : extraction `lib/core` (règles, virements) | fait | voir `git log` |
-| Lot 2 : outils règles + virements internes | en cours | |
+| Lot 2 : outils règles + virements internes | fait | voir `git log` |
 
-Point de reprise : **lot 2, outils** (voir « Plan du lot 2 »).
+Point de reprise : **terminé** (lot 2 en production). `create_rule` reste à rediscuter.
 
 ## Plan (une page)
 
@@ -159,6 +159,15 @@ signatures des échéances (`signatureFor`, `shortName`). Tests ajoutés.
     refusée (`INVALID_SEARCH`) au lieu de tout sélectionner. Annuler une annulation remet le
     changement d'origine en vigueur (`undoneAt` effacé). La limite de débit compte chaque message
     d'un lot JSON-RPC.
+
+23. **Lot 2, statut affiché** : l'app stocke `dismissed`, les outils disent `rejected` (comme
+    `reject_internal_transfer`). Redécider une paire déjà dans ce statut ne change ni ne journalise
+    rien (`unchanged: true`).
+24. **Annulation d'une décision de virement** : écritures conditionnelles (statut + `updatedAt`
+    attendus dans le WHERE), donc une décision prise entre-temps n'est jamais écrasée (`STALE`).
+    Remettre une paire « confirmée » exige encore deux opérations existantes de même montant.
+25. **Droit Écriture élargi** : il couvre aussi les virements internes ; le texte du consentement
+    (9 langues) le dit. Les accès déjà accordés gardent leur droit Écriture.
 
 ## Blocages
 

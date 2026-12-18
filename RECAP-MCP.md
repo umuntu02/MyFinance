@@ -76,13 +76,13 @@ Aucun blocage pendant la nuit. Points qui dépendent de toi :
   qu'un conteneur).
 - Les traductions des 8 langues autres que le français et l'anglais sont faites par moi, à relire.
 
-## Ce qui reste (lot 2, non codé)
+## Lot 2 (fait le 18 décembre, après la mise en production)
 
 `list_rules`, `list_internal_transfers`, `confirm_internal_transfer`, `reject_internal_transfer`,
-`undo_internal_transfer`. La place est prête : un outil = une entrée `defineTool` dans
-`lib/mcp/tools/`, ajoutée à `READ_TOOLS` ou `WRITE_TOOLS` ; le journal `McpChange` accepte n'importe
-quel `tool` et des `before`/`after` JSON. `create_rule` n'est **pas** codé (contredit « aucun outil
-MCP ne crée de règle », à rediscuter).
+`undo_internal_transfer`, et `undo_change` étendu aux décisions sur les virements. Détails :
+« Plan du lot 2 » dans `MCP-JOURNAL.md`. `create_rule` n'est **pas** codé (contredit « aucun outil
+MCP ne crée de règle », à rediscuter). Le droit Écriture couvre désormais aussi les virements
+internes : le texte de la page de consentement le dit.
 
 ## Essai sur préproduction (au réveil)
 

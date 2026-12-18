@@ -233,6 +233,17 @@ export const undoInternalTransfer = defineTool({
 
 // ── Undo of a transfer change (used by undo_change) ──────────────────────────
 
+/** STALE unless both legs still exist and have the same amount. */
+async function assertSameAmount(tx: Db, userId: string, s: TransferState): Promise<void> {
+  const [e, i] = await Promise.all([
+    tx.expense.findFirst({ where: { id: s.expenseId, userId }, select: { amount: true } }),
+    tx.income.findFirst({ where: { id: s.incomeId, userId }, select: { amount: true } }),
+  ]);
+  if (!e || !i || !e.amount.equals(i.amount)) {
+    throw new McpToolError("STALE", "A transaction of this pair was deleted or its amount changed since: nothing was undone.", { changed_ids: [s.expenseId, s.incomeId] });
+  }
+}
+
 /**
  * Put a transfer decision back to `before`, only if the pair is still exactly
  * in `after` (same decision, status and updatedAt; or no decision at all).
@@ -255,13 +266,23 @@ export async function undoTransferChange(
     throw new McpToolError("STALE", "This pair was decided again since that change: nothing was undone.", { changed_ids: [cur?.id ?? legs.id] });
   }
 
+  // The writes re-check the state they expect, so a decision made meanwhile
+  // is never overwritten (STALE instead).
+  const stale = () => new McpToolError("STALE", "This pair was decided again since that change: nothing was undone.", { changed_ids: [legs.id] });
   if (before === null) {
-    await tx.transfer.deleteMany({ where: { id: after!.id, userId } });
+    const { count } = await tx.transfer.deleteMany({ where: { id: after!.id, userId, status: after!.status, updatedAt: new Date(after!.updatedAt) } });
+    if (count !== 1) throw stale();
     return null;
   }
+  // A pair is only ever confirmed with equal amounts (as decideTransfer checks).
+  if (before.status === "confirmed") await assertSameAmount(tx, userId, before);
   if (after !== null) {
-    const row = await tx.transfer.update({ where: { id: after.id }, data: { status: before.status, updatedAt: new Date(before.updatedAt) } });
-    return toState(row);
+    const { count } = await tx.transfer.updateMany({
+      where: { id: after.id, userId, status: after.status, updatedAt: new Date(after.updatedAt) },
+      data: { status: before.status, updatedAt: new Date(before.updatedAt) },
+    });
+    if (count !== 1) throw stale();
+    return toState(await tx.transfer.findFirstOrThrow({ where: { id: after.id, userId } }));
   }
   // The decision was forgotten: put it back as it was (same id and dates), if
   // both legs still exist.

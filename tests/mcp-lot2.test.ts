@@ -235,6 +235,15 @@ describe("confirm / reject / forget", () => {
     await removeTransfer(alice.id, now!.id);
   });
 
+  it("undo never brings back a confirmed pair whose amounts now differ", async () => {
+    const res = await call<Decided>(writer(), "confirm_internal_transfer", { expense_id: pOut, income_id: pIn });
+    const forgot = await call<{ change_id: string }>(writer(), "undo_internal_transfer", { transfer_id: res.transfer_id });
+    await prisma.expense.update({ where: { id: pOut }, data: { amount: 151 } });
+    expect((await call<Err>(writer(), "undo_change", { change_id: forgot.change_id })).error.code).toBe("STALE");
+    expect(await transferOf(pOut)).toBeNull();
+    await prisma.expense.update({ where: { id: pOut }, data: { amount: 150 } });
+  });
+
   it("does not let another user undo the change", async () => {
     const res = await call<Decided>(writer(), "confirm_internal_transfer", { expense_id: pOut, income_id: pIn });
     expect((await call<Err>(bobWriter(), "undo_change", { change_id: res.change_id })).error.code).toBe("NOT_FOUND");
