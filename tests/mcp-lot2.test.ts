@@ -80,14 +80,14 @@ describe("who sees what", () => {
   it("annotates every tool, and MCP_READ_ONLY=true hides the transfer writes", () => {
     const tools = toolsFor(writer());
     for (const t of tools) expect(t.annotations.readOnlyHint).toBe(!t.write);
-    for (const t of tools.filter((x) => x.write)) expect(t.annotations.destructiveHint).toBe(true);
+    for (const t of tools.filter((x) => x.write)) expect(t.annotations.destructiveHint).toBe(t.name !== "create_rule");
     process.env.MCP_READ_ONLY = "true";
     expect(toolsFor(writer()).some((t) => t.write)).toBe(false);
   });
 
-  it("no tool creates, changes or deletes a categorisation rule", () => {
+  it("no tool changes or deletes a categorisation rule; only create_rule adds one", () => {
     const names = toolsFor(writer()).map((t) => t.name);
-    expect(names.filter((n) => /rule/.test(n))).toEqual(["list_rules"]);
+    expect(names.filter((n) => /rule/.test(n))).toEqual(["list_rules", "create_rule"]);
   });
 });
 

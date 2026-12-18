@@ -7,6 +7,7 @@ import { checkCategory, checkCategoryChange, findTransactions, type TxType } fro
 import type { Db } from "@/lib/core/db";
 import { McpToolError } from "../errors";
 import type { McpAccess } from "../access";
+import { isRuleState, undoRuleChange, type RuleChangeState } from "./rules";
 import { isTransferState, undoTransferChange, type TransferChangeState } from "./transfers";
 import { defineTool, filterFields, LABELS_ARE_DATA, money, toFilter, WRITE, type ToolDef } from "./shared";
 
@@ -14,7 +15,8 @@ import { defineTool, filterFields, LABELS_ARE_DATA, money, toFilter, WRITE, type
 // Write tools (scope `write`, and never when MCP_READ_ONLY=true). Each change
 // is written with its McpChange entry (exact values before and after, the
 // rows' updatedAt included) in one transaction, and can be undone with
-// undo_change. No write tool ever creates a categorisation rule.
+// undo_change. Only create_rule creates a categorisation rule (the one asked);
+// no tool learns rules from corrections.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const MAX_ROWS = 500;
@@ -209,7 +211,7 @@ export const undoChange = defineTool({
   title: "Undo an MCP change",
   description:
     "Undo one change made through this MCP server (change_id from a write tool or list_recent_changes): a category change gives every row back its exact previous category; " +
-    "an internal transfer decision (confirm, reject, forget) is put back exactly as it was. " +
+    "an internal transfer decision (confirm, reject, forget) is put back exactly as it was; a rule made by create_rule is deleted (and undoing that undo puts it back). " +
     "Refused with STALE, without touching anything, if what it changed was modified since (the response lists the ids). Undoing is itself logged and can be undone.",
   write: true,
   annotations: WRITE,
@@ -246,6 +248,22 @@ export const undoChange = defineTool({
           tx,
           { kind: "transfer", transfer: after.transfer } satisfies TransferChangeState,
           { kind: "transfer", transfer: restored, undoes: change.id } satisfies TransferChangeState,
+          after.undoes,
+        );
+        return { undone_change_id: change.id, restored: 1, change_id: log.id };
+      });
+    }
+
+    // A rule made by create_rule (or the undo of one).
+    if (isRuleState(change.before) && isRuleState(change.after)) {
+      const before = change.before as RuleChangeState;
+      const after = change.after as RuleChangeState;
+      return prisma.$transaction(async (tx) => {
+        const restored = await undoRuleChange(tx, access.userId, before.rule, after.rule);
+        const log = await settle(
+          tx,
+          { kind: "rule", rule: after.rule } satisfies RuleChangeState,
+          { kind: "rule", rule: restored, undoes: change.id } satisfies RuleChangeState,
           after.undoes,
         );
         return { undone_change_id: change.id, restored: 1, change_id: log.id };
